@@ -2,6 +2,7 @@ import { checkKey, deleteWaiter, getMaker, listWaiters, newId, normPhone, saveWa
 
 type Ctx = { params: Promise<{ slug: string }> };
 
+// Visitor joins. Returns a token the visitor keeps to leave the list later.
 export async function POST(req: Request, ctx: Ctx) {
   const { slug } = await ctx.params;
   if (!(await getMaker(slug))) return Response.json({ error: "missing" }, { status: 404 });
@@ -9,9 +10,22 @@ export async function POST(req: Request, ctx: Ctx) {
   if (!b?.consent) return Response.json({ error: "consent" }, { status: 400 });
   const phone = normPhone(b?.phone);
   if (!phone) return Response.json({ error: "phone" }, { status: 400 });
+  const token = crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const existing = (await listWaiters(slug)).find((w) => w.phone === phone);
-  if (!existing) await saveWaiter(slug, { id: newId(), t: Date.now(), phone });
-  return Response.json({ ok: true }, { status: 201 });
+  if (existing) await saveWaiter(slug, { ...existing, token, notified: undefined });
+  else await saveWaiter(slug, { id: newId(), t: Date.now(), phone, token });
+  return Response.json({ ok: true, phone, token }, { status: 201 });
+}
+
+// Visitor leaves: needs the number and the token from joining.
+export async function DELETE(req: Request, ctx: Ctx) {
+  const { slug } = await ctx.params;
+  const b = await req.json().catch(() => null);
+  const phone = normPhone(b?.phone);
+  const w = (await listWaiters(slug)).find((x) => x.phone === phone);
+  if (!w || !b?.token || w.token !== b.token) return Response.json({ error: "missing" }, { status: 404 });
+  await deleteWaiter(slug, w.id);
+  return Response.json({ ok: true });
 }
 
 // Owner: mark notified / un-notify / remove.

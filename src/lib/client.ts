@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type KeptItem = { slug: string; name: string; t: number };
 
@@ -8,6 +8,27 @@ export function getKept(): KeptItem[] {
 }
 export function setKept(list: KeptItem[]) {
   localStorage.setItem("bq-kept", JSON.stringify(list));
+}
+
+// One random token per browser per maker, so a keep is counted once and only a real keep can be undone.
+export function keepToken(slug: string) {
+  const k = `bq-kt-${slug}`;
+  let t = localStorage.getItem(k);
+  if (!t) { t = crypto.randomUUID().replace(/-/g, ""); localStorage.setItem(k, t); }
+  return t;
+}
+
+export type WaitEntry = { phone: string; token: string };
+export function getWait(slug: string): WaitEntry | null {
+  try { return JSON.parse(localStorage.getItem(`bq-wait-${slug}`) || "null"); } catch { return null; }
+}
+export function setWait(slug: string, w: WaitEntry | null) {
+  if (w) localStorage.setItem(`bq-wait-${slug}`, JSON.stringify(w));
+  else localStorage.removeItem(`bq-wait-${slug}`);
+}
+
+export function storedKey(slug: string) {
+  return localStorage.getItem(`bq-key-${slug}`);
 }
 
 export function useJson<T>(url: string | null, headers?: Record<string, string>) {
@@ -19,7 +40,7 @@ export function useJson<T>(url: string | null, headers?: Record<string, string>)
     try {
       const r = await fetch(url, { cache: "no-store", headers: key ? JSON.parse(key) : undefined });
       setStatus(r.status);
-      if (r.ok) setData(await r.json());
+      setData(r.ok ? await r.json() : null);
     } catch {
       setStatus(0);
     }
@@ -43,8 +64,47 @@ export function waLink(phone: string, text: string) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
-export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa") {
+export function localPhone(p: string) {
+  return p.startsWith("971") ? "0" + p.slice(3) : "+" + p;
+}
+
+export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa", token?: string) {
+  const k = storedKey(slug);
   try {
-    await fetch(`/api/makers/${slug}/event`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ e }), keepalive: true });
+    await fetch(`/api/makers/${slug}/event`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(k ? { "x-edit-key": k } : {}) },
+      body: JSON.stringify({ e, token }),
+      keepalive: true,
+    });
   } catch {}
+}
+
+// Undo toast: runs `commit` after `ms` unless undone.
+export function useUndo(ms = 6000) {
+  const [toast, setToast] = useState<{ label: string; undo: () => void } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<(() => void) | null>(null);
+  const flush = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    pending.current?.();
+    pending.current = null;
+    timer.current = null;
+  }, []);
+  useEffect(() => () => flush(), [flush]);
+  const schedule = useCallback((label: string, commit: () => void, revert: () => void) => {
+    flush();
+    pending.current = commit;
+    timer.current = setTimeout(() => { pending.current?.(); pending.current = null; setToast(null); }, ms);
+    setToast({
+      label,
+      undo: () => {
+        if (timer.current) clearTimeout(timer.current);
+        pending.current = null;
+        revert();
+        setToast(null);
+      },
+    });
+  }, [flush, ms]);
+  return { toast, schedule };
 }

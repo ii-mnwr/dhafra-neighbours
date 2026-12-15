@@ -59,6 +59,7 @@ export default function Home() {
             ))}
           </ul>
         </section>
+        <p className="small" style={{ marginTop: 32 }}><Link href="/recover" className="muted">{t.lostLink}</Link></p>
       </main>
     </>
   );

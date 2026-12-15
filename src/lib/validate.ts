@@ -1,5 +1,10 @@
 import { KINDS, TOWNS, normPhone, type Maker } from "./store";
 
+export function parsePin(raw: unknown): string | null {
+  const s = String(raw ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).trim();
+  return /^\d{4,6}$/.test(s) ? s : null;
+}
+
 export function parseMaker(b: Record<string, unknown> | null): Omit<Maker, "slug" | "t"> | string {
   if (!b) return "body";
   const name = String(b.name ?? "").trim().slice(0, 60);

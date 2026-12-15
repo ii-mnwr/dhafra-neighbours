@@ -52,3 +52,13 @@ export function SeasonPill({ months }: { months: boolean[] }) {
   if (s.kind === "next") return <span className="pill">{fill(t.nextReady, { m: t.monthsLong[s.month] })}</span>;
   return <span className="pill">{t.noSeason}</span>;
 }
+
+export function Toast({ toast, undoLabel }: { toast: { label: string; undo: () => void } | null; undoLabel: string }) {
+  if (!toast) return null;
+  return (
+    <div className="toast" role="status">
+      <span>{toast.label}</span>
+      <button className="chip" onClick={toast.undo}>{undoLabel}</button>
+    </div>
+  );
+}

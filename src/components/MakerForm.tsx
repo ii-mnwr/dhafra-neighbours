@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { Months } from "./Bits";
 
-export type FormValue = { name: string; nameAr: string; kind: string; town: string; phone: string; line: string; photo?: string; months: boolean[] };
+export type FormValue = { name: string; nameAr: string; kind: string; town: string; phone: string; line: string; photo?: string; months: boolean[]; pin?: string };
 export const emptyForm: FormValue = { name: "", nameAr: "", kind: "", town: "liwa", phone: "", line: "", months: Array(12).fill(false) };
 
 const KINDS = ["dates", "honey", "perfume", "sadu", "food", "other"] as const;
@@ -22,13 +22,13 @@ async function resize(file: File): Promise<string> {
   return out;
 }
 
-export function MakerForm({ initial, busy, submitLabel, error, onSubmit }: { initial: FormValue; busy: boolean; submitLabel: string; error?: string; onSubmit: (v: FormValue) => void }) {
+export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequired, warn }: { initial: FormValue; busy: boolean; submitLabel: string; error?: string; onSubmit: (v: FormValue) => void; pinRequired?: boolean; warn?: (v: FormValue) => React.ReactNode }) {
   const { t } = useI18n();
   const [v, setV] = useState<FormValue>(initial);
   const file = useRef<HTMLInputElement>(null);
   const set = <K extends keyof FormValue>(k: K, val: FormValue[K]) => setV((p) => ({ ...p, [k]: val }));
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSubmit(v); }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (!busy) onSubmit(v); }}>
       <label className="field" htmlFor="nm">{t.name}</label>
       <input id="nm" className="in" value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={60} required autoComplete="organization" />
       <label className="field" htmlFor="nmar">{t.nameAr}</label>
@@ -68,8 +68,13 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit }: { ini
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) set("photo", await resize(f)); e.target.value = ""; }} />
       </div>
 
+      <label className="field" htmlFor="pin">{pinRequired ? t.pin : t.pinNew}</label>
+      <p className="small muted" style={{ margin: "0 0 8px" }}>{t.pinHint}</p>
+      <input id="pin" className="in" value={v.pin ?? ""} onChange={(e) => set("pin", e.target.value.replace(/[^0-9٠-٩]/g, "").slice(0, 6))} inputMode="numeric" autoComplete="off" dir="ltr" style={{ maxWidth: 180, letterSpacing: "0.3em" }} required={pinRequired} minLength={4} maxLength={6} />
+
+      {warn?.(v)}
       {error && <p className="err" role="alert">{error}</p>}
-      <button className="btn" style={{ marginTop: 24 }} disabled={busy || !v.name.trim() || !v.kind || !v.phone.trim()}>{submitLabel}</button>
+      <button className="btn" style={{ marginTop: 24 }} disabled={busy || !v.name.trim() || !v.kind || !v.phone.trim() || (pinRequired && (v.pin ?? "").length < 4)}>{submitLabel}</button>
     </form>
   );
 }

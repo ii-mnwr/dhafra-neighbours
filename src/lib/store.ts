@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis";
+import { createHash } from "node:crypto";
 
 export const KINDS = ["dates", "honey", "perfume", "sadu", "food", "other"] as const;
 export const TOWNS = ["liwa", "madinat-zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"] as const;
@@ -17,8 +18,7 @@ export type Maker = {
   photo?: string; // data URL
   months: boolean[]; // 12, Jan..Dec
 };
-export type PublicMaker = Omit<Maker, "phone"> & { phone: string; keeps: number };
-export type Waiter = { id: string; t: number; phone: string; notified?: number };
+export type Waiter = { id: string; t: number; phone: string; token?: string; notified?: number };
 export type Counts = { scans: number; keeps: number; wa: number };
 
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -29,11 +29,22 @@ export const storeKind = redis ? "redis" : "memory";
 type Mem = {
   makers: Map<string, Maker>;
   keys: Map<string, string>;
+  pins: Map<string, string>;
   counts: Map<string, Counts>;
   waiters: Map<string, Waiter[]>;
+  keepTokens: Map<string, Set<string>>;
+  fails: Map<string, { n: number; until: number }>;
 };
-const g = globalThis as unknown as { __bq?: Mem };
-const mem: Mem = (g.__bq ??= { makers: new Map(), keys: new Map(), counts: new Map(), waiters: new Map() });
+const g = globalThis as unknown as { __bq2?: Mem };
+const mem: Mem = (g.__bq2 ??= {
+  makers: new Map(),
+  keys: new Map(),
+  pins: new Map(),
+  counts: new Map(),
+  waiters: new Map(),
+  keepTokens: new Map(),
+  fails: new Map(),
+});
 
 export function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -52,14 +63,67 @@ export async function saveMaker(m: Maker) {
   if (!redis) return void mem.makers.set(m.slug, m);
   await redis.hset("bq:makers", { [m.slug]: m });
 }
+export async function deleteMaker(slug: string) {
+  if (!redis) {
+    for (const k of ["makers", "keys", "pins", "counts", "waiters", "keepTokens", "fails"] as const) mem[k].delete(slug);
+    return;
+  }
+  await Promise.all([
+    redis.hdel("bq:makers", slug),
+    redis.hdel("bq:keys", slug),
+    redis.hdel("bq:pins", slug),
+    redis.del(`bq:c:${slug}`, `bq:w:${slug}`, `bq:kt:${slug}`, `bq:f:${slug}`),
+  ]);
+}
+
 export async function setKey(slug: string, key: string) {
   if (!redis) return void mem.keys.set(slug, key);
   await redis.hset("bq:keys", { [slug]: key });
 }
+export async function getKey(slug: string): Promise<string | null> {
+  const k = redis ? await redis.hget<string>("bq:keys", slug) : mem.keys.get(slug);
+  return k ? String(k) : null;
+}
 export async function checkKey(slug: string, key: string | null) {
   if (!key) return false;
-  const k = redis ? await redis.hget<string>("bq:keys", slug) : mem.keys.get(slug);
-  return !!k && String(k) === key;
+  const k = await getKey(slug);
+  return !!k && k === key;
+}
+
+// Recovery PIN, stored as a salted hash.
+const hashPin = (slug: string, pin: string) => createHash("sha256").update(`baqi:${slug}:${pin}`).digest("hex");
+export async function setPin(slug: string, pin: string) {
+  const h = hashPin(slug, pin);
+  if (!redis) return void mem.pins.set(slug, h);
+  await redis.hset("bq:pins", { [slug]: h });
+}
+export async function checkPin(slug: string, pin: string) {
+  const h = redis ? await redis.hget<string>("bq:pins", slug) : mem.pins.get(slug);
+  return !!h && String(h) === hashPin(slug, pin);
+}
+
+// Failed recovery tries: lock 15 minutes after 5.
+const LOCK_MS = 15 * 60 * 1000;
+export async function isLocked(slug: string) {
+  if (!redis) {
+    const f = mem.fails.get(slug);
+    return !!f && f.n >= 5 && f.until > Date.now();
+  }
+  return Number((await redis.get<number>(`bq:f:${slug}`)) ?? 0) >= 5;
+}
+export async function addFail(slug: string) {
+  if (!redis) {
+    const f = mem.fails.get(slug);
+    const fresh = !f || f.until < Date.now();
+    mem.fails.set(slug, { n: fresh ? 1 : f!.n + 1, until: Date.now() + LOCK_MS });
+    return;
+  }
+  const n = await redis.incr(`bq:f:${slug}`);
+  if (n === 1 || n === 5) await redis.pexpire(`bq:f:${slug}`, LOCK_MS);
+}
+export async function clearFails(slug: string) {
+  if (!redis) return void mem.fails.delete(slug);
+  await redis.del(`bq:f:${slug}`);
 }
 
 export async function getCounts(slug: string): Promise<Counts> {
@@ -75,6 +139,22 @@ export async function bump(slug: string, field: keyof Counts, by = 1) {
     return;
   }
   await redis.hincrby(`bq:c:${slug}`, field, by);
+}
+
+// One keep per browser token. Returns true if the set changed.
+export async function addKeepToken(slug: string, tok: string) {
+  if (!redis) {
+    const s = mem.keepTokens.get(slug) ?? new Set<string>();
+    mem.keepTokens.set(slug, s);
+    if (s.has(tok)) return false;
+    s.add(tok);
+    return true;
+  }
+  return (await redis.sadd(`bq:kt:${slug}`, tok)) === 1;
+}
+export async function removeKeepToken(slug: string, tok: string) {
+  if (!redis) return mem.keepTokens.get(slug)?.delete(tok) ?? false;
+  return (await redis.srem(`bq:kt:${slug}`, tok)) === 1;
 }
 
 export async function listWaiters(slug: string): Promise<Waiter[]> {
@@ -95,16 +175,32 @@ export async function deleteWaiter(slug: string, id: string) {
   await redis.hdel(`bq:w:${slug}`, id);
 }
 
-// Phone: accept 05x xxx xxxx, 5x..., +971 5x..., 00971...; any other country with + prefix.
+// Phone numbers. UAE mobiles: 05XXXXXXXX, 5XXXXXXXX, +9715XXXXXXXX, 009715XXXXXXXX, +971 0 5XXXXXXXX.
+// Other countries only with an explicit + (or 00) and 8–14 digits. Returns digits only, e.g. 971501234567.
 export function normPhone(raw: unknown): string | null {
-  let s = String(raw ?? "").replace(/[\s()-]/g, "");
-  s = s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-  if (s.startsWith("00")) s = "+" + s.slice(2);
-  if (/^05\d{8}$/.test(s)) return "971" + s.slice(1);
-  if (/^5\d{8}$/.test(s)) return "971" + s;
-  if (/^\+\d{8,15}$/.test(s)) return s.slice(1);
-  if (/^971\d{8,9}$/.test(s)) return s;
-  return null;
+  let s = String(raw ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  s = s.replace(/[\s().\-–]/g, "");
+  let plus = false;
+  if (s.startsWith("+")) { plus = true; s = s.slice(1); }
+  else if (s.startsWith("00")) { plus = true; s = s.slice(2); }
+  if (!/^\d+$/.test(s)) return null;
+  if (!plus) {
+    if (/^05\d{8}$/.test(s)) return "971" + s.slice(1);
+    if (/^5\d{8}$/.test(s)) return "971" + s;
+    if (/^9715\d{8}$/.test(s)) return s;
+    if (/^97105\d{8}$/.test(s)) return "971" + s.slice(4);
+    return null;
+  }
+  if (s.startsWith("971")) {
+    if (s.startsWith("9710")) s = "971" + s.slice(4);
+    return /^9715\d{8}$/.test(s) ? s : null;
+  }
+  return /^\d{8,14}$/.test(s) && !s.startsWith("0") ? s : null;
+}
+
+// Display as a UAE local number where possible.
+export function localPhone(p: string) {
+  return p.startsWith("971") ? "0" + p.slice(3) : "+" + p;
 }
 
 export function slugify(name: string) {

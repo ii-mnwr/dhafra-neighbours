@@ -1,5 +1,5 @@
-import { getCounts, listMakers, saveMaker, setKey, slugify, type Maker } from "@/lib/store";
-import { parseMaker } from "@/lib/validate";
+import { getCounts, listMakers, saveMaker, setKey, setPin, slugify, type Maker } from "@/lib/store";
+import { parseMaker, parsePin } from "@/lib/validate";
 
 export async function GET() {
   const makers = await listMakers();
@@ -14,9 +14,12 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   const parsed = parseMaker(b);
   if (typeof parsed === "string") return Response.json({ error: parsed }, { status: 400 });
+  const pin = parsePin(b?.pin);
+  if (!pin) return Response.json({ error: "pin" }, { status: 400 });
   const maker: Maker = { ...parsed, slug: slugify(parsed.name), t: Date.now() };
   const key = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
   await saveMaker(maker);
   await setKey(maker.slug, key);
-  return Response.json({ slug: maker.slug, key }, { status: 201 });
+  await setPin(maker.slug, pin);
+  return Response.json({ slug: maker.slug, key, phone: maker.phone }, { status: 201 });
 }

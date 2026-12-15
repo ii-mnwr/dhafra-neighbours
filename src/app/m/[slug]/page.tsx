@@ -4,8 +4,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TopBar } from "@/components/TopBar";
 import { Months, SeasonPill, Tile } from "@/components/Bits";
-import { fill, useI18n } from "@/lib/i18n";
-import { event, getKept, setKept, useJson, waLink } from "@/lib/client";
+import { AR, EN, fill, useI18n } from "@/lib/i18n";
+import { event, getKept, getWait, keepToken, localPhone, setKept, setWait, storedKey, useJson, waLink, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
 export default function Shop() {
@@ -16,12 +16,15 @@ export default function Shop() {
   const [keeps, setKeeps] = useState<number | null>(null);
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
-  const [joinState, setJoinState] = useState<"idle" | "busy" | "done" | "bad" | "fail">("idle");
+  const [joinState, setJoinState] = useState<"idle" | "busy" | "bad" | "fail">("idle");
+  const [wait, setWaitState] = useState<WaitEntry | null>(null);
 
   useEffect(() => {
     setKeptState(getKept().some((k) => k.slug === slug));
+    setWaitState(getWait(slug));
+    // The maker's own browser (it holds the edit key) does not count as a scan; the server checks the key.
     if (!localStorage.getItem(`bq-scan-${slug}`)) {
-      localStorage.setItem(`bq-scan-${slug}`, "1");
+      if (!storedKey(slug)) localStorage.setItem(`bq-scan-${slug}`, "1");
       event(slug, "scan");
     }
   }, [slug]);
@@ -36,28 +39,43 @@ export default function Shop() {
 
   function toggleKeep() {
     const list = getKept();
+    const tok = keepToken(slug);
     if (kept) {
       setKept(list.filter((k) => k.slug !== slug));
       setKeptState(false);
       setKeeps((n) => Math.max(0, (n ?? 1) - 1));
-      event(slug, "unkeep");
+      event(slug, "unkeep", tok);
     } else {
       setKept([{ slug, name: m.name, t: Date.now() }, ...list.filter((k) => k.slug !== slug)]);
       setKeptState(true);
       setKeeps((n) => (n ?? 0) + 1);
-      event(slug, "keep");
+      event(slug, "keep", tok);
     }
   }
 
-  const msg = `${fill(t.waMsgAr, { name: m.nameAr || m.name })}\n\n${fill(t.waMsg, { name: m.name })}`;
+  const msg = `${fill(AR.waMsgAr, { name: m.nameAr || m.name })}\n\n${fill(EN.waMsg, { name: m.name })}`;
 
   async function join(e: React.FormEvent) {
     e.preventDefault();
+    if (joinState === "busy") return;
     setJoinState("busy");
     const r = await fetch(`/api/makers/${slug}/waitlist`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, consent }) }).catch(() => null);
-    if (r?.ok) setJoinState("done");
-    else if (r?.status === 400) setJoinState("bad");
-    else setJoinState("fail");
+    const j = await r?.json().catch(() => null);
+    if (r?.ok) {
+      const w = { phone: j.phone, token: j.token };
+      setWait(slug, w);
+      setWaitState(w);
+      setJoinState("idle");
+      setPhone("");
+    } else setJoinState(r?.status === 400 ? "bad" : "fail");
+  }
+  async function leave() {
+    if (!wait) return;
+    const r = await fetch(`/api/makers/${slug}/waitlist`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify(wait) }).catch(() => null);
+    if (r && (r.ok || r.status === 404)) {
+      setWait(slug, null);
+      setWaitState(null);
+    } else setJoinState("fail");
   }
 
   return (
@@ -87,8 +105,12 @@ export default function Shop() {
 
         <section className="sheet" style={{ padding: 18, marginTop: 24 }}>
           <h2 className="h2">{t.notify}</h2>
-          {joinState === "done" ? (
-            <p className="lede" role="status">{fill(t.joined, { name: display })}</p>
+          {wait ? (
+            <>
+              <p className="lede" role="status"><span>{t.onList}</span><bdi dir="ltr">({localPhone(wait.phone)})</bdi></p>
+              {joinState === "fail" && <p className="err" role="alert">{t.failed}</p>}
+              <button className="btn ghost" style={{ marginTop: 12 }} onClick={leave}>{t.leaveList}</button>
+            </>
           ) : (
             <form onSubmit={join}>
               <p className="small muted" style={{ margin: "0 0 4px" }}>{t.notifyHint}</p>
@@ -105,7 +127,10 @@ export default function Shop() {
           )}
         </section>
 
-        <p className="small" style={{ marginTop: 24 }}><Link href="/kept">{t.myKept}</Link></p>
+        <p className="small" style={{ marginTop: 24, display: "flex", gap: 16, flexWrap: "wrap" }}>
+          <Link href="/kept">{t.myKept}</Link>
+          <Link href="/recover" className="muted">{t.lostLink}</Link>
+        </p>
       </main>
     </>
   );
