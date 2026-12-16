@@ -1,4 +1,4 @@
-import { getCounts, listMakers, saveMaker, setKey, setPin, uniqueSlug, type Maker } from "@/lib/store";
+import { getCounts, limited, listMakers, saveMaker, setKey, setPin, uniqueSlug, type Maker } from "@/lib/store";
 import { parseMaker, parsePin } from "@/lib/validate";
 
 export async function GET() {
@@ -11,6 +11,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const busy = await limited(req, "make");
+  if (busy) return busy;
   const b = await req.json().catch(() => null);
   const parsed = parseMaker(b);
   if (typeof parsed === "string") return Response.json({ error: parsed }, { status: 400 });

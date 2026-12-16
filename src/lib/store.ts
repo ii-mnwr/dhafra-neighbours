@@ -35,6 +35,7 @@ type Mem = {
   waiters: Map<string, Waiter[]>;
   keepTokens: Map<string, Set<string>>;
   fails: Map<string, { n: number; until: number }>;
+  rate?: Map<string, { n: number; until: number }>;
 };
 const g = globalThis as unknown as { __bq2?: Mem };
 const mem: Mem = (g.__bq2 ??= {
@@ -125,6 +126,37 @@ export async function addFail(slug: string) {
 export async function clearFails(slug: string) {
   if (!redis) return void mem.fails.delete(slug);
   await redis.del(`bq:f:${slug}`);
+}
+
+// Light rate limit on public writes, per IP and bucket, in a fixed 10-minute window. Works for both stores.
+// Buckets: "make" (new cards, recovery tries) is tight; "visit" (scans, keeps, WhatsApp taps, the season list)
+// is looser, because a festival crowd on one mobile network can share an IP.
+export const RATE = { make: 30, visit: 240 } as const;
+const RATE_MS = 10 * 60 * 1000;
+export async function rateOk(ip: string, bucket: keyof typeof RATE) {
+  const limit = RATE[bucket];
+  const k = `${bucket}:${ip}`;
+  if (!redis) {
+    const r = (mem.rate ??= new Map());
+    const now = Date.now();
+    if (r.size > 5000) for (const [key, v] of r) if (v.until < now) r.delete(key);
+    const cur = r.get(k);
+    const next = !cur || cur.until < now ? { n: 1, until: now + RATE_MS } : { n: cur.n + 1, until: cur.until };
+    r.set(k, next);
+    return next.n <= limit;
+  }
+  const n = await redis.incr(`bq:rl:${k}`);
+  if (n === 1) await redis.pexpire(`bq:rl:${k}`, RATE_MS);
+  return n <= limit;
+}
+export function clientIp(req: Request) {
+  const h = req.headers;
+  return (h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "local").trim().slice(0, 64);
+}
+// Returns a 429 response when this IP has written too often, or null to go on.
+export async function limited(req: Request, bucket: keyof typeof RATE) {
+  if (await rateOk(clientIp(req), bucket)) return null;
+  return Response.json({ error: "busy" }, { status: 429, headers: { "retry-after": "600" } });
 }
 
 export async function getCounts(slug: string): Promise<Counts> {

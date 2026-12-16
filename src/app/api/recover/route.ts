@@ -1,8 +1,10 @@
-import { addFail, checkPin, clearFails, getKey, isLocked, listMakers, normPhone } from "@/lib/store";
+import { addFail, checkPin, clearFails, getKey, isLocked, limited, listMakers, normPhone } from "@/lib/store";
 import { parsePin } from "@/lib/validate";
 
 // Number + PIN → board link(s). Failed tries are counted per page; 5 failures lock it for 15 minutes.
 export async function POST(req: Request) {
+  const busy = await limited(req, "make");
+  if (busy) return busy;
   const b = await req.json().catch(() => null);
   const phone = normPhone(b?.phone);
   const pin = parsePin(b?.pin);

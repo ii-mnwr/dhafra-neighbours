@@ -1,10 +1,12 @@
-import { checkKey, deleteWaiter, getMaker, listWaiters, newId, normPhone, saveWaiter } from "@/lib/store";
+import { checkKey, deleteWaiter, getMaker, limited, listWaiters, newId, normPhone, saveWaiter } from "@/lib/store";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 // Visitor joins. Returns a token the visitor keeps to leave the list later.
 export async function POST(req: Request, ctx: Ctx) {
   const { slug } = await ctx.params;
+  const busy = await limited(req, "visit");
+  if (busy) return busy;
   if (!(await getMaker(slug))) return Response.json({ error: "missing" }, { status: 404 });
   const b = await req.json().catch(() => null);
   if (!b?.consent) return Response.json({ error: "consent" }, { status: 400 });
@@ -24,6 +26,8 @@ export async function POST(req: Request, ctx: Ctx) {
 // Visitor leaves: needs the number and the token from joining.
 export async function DELETE(req: Request, ctx: Ctx) {
   const { slug } = await ctx.params;
+  const busy = await limited(req, "visit");
+  if (busy) return busy;
   const b = await req.json().catch(() => null);
   const phone = normPhone(b?.phone);
   const w = (await listWaiters(slug)).find((x) => x.phone === phone);

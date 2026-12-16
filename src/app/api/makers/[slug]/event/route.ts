@@ -1,8 +1,10 @@
-import { addKeepToken, bump, checkKey, getMaker, removeKeepToken } from "@/lib/store";
+import { addKeepToken, bump, checkKey, getMaker, limited, removeKeepToken } from "@/lib/store";
 
 // Visitor events: scan (first open in a browser), keep / unkeep (one per browser token), wa (WhatsApp tap).
 export async function POST(req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;
+  const busy = await limited(req, "visit");
+  if (busy) return busy;
   if (!(await getMaker(slug))) return Response.json({ error: "missing" }, { status: 404 });
   const b = await req.json().catch(() => null);
   const e = String(b?.e ?? "");
