@@ -17,9 +17,9 @@ type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; wai
 function ago(ts: number, t: Dict) {
   const s = (Date.now() - ts) / 1000;
   if (s < 60) return t.ago.now;
-  if (s < 3600) return fill(t.ago.m, { n: Math.floor(s / 60) });
-  if (s < 86400) return fill(t.ago.h, { n: Math.floor(s / 3600) });
-  return fill(t.ago.d, { n: Math.floor(s / 86400) });
+  if (s < 3600) return plural(t, t.ago.m, Math.floor(s / 60));
+  if (s < 86400) return plural(t, t.ago.h, Math.floor(s / 3600));
+  return plural(t, t.ago.d, Math.floor(s / 86400));
 }
 
 async function fetchAs(slug: string, key: string | null) {

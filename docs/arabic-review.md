@@ -13,11 +13,11 @@ These go out under the family's name, so they matter most.
 | `waMsg` | "السلام عليكم {name}، وجدتكم عبر باقي. أرغب في طلب:" |
 | `boardMsg` | "*بطاقتكم على باقي جاهزة يا {name}.*\nرابط لوحتكم الخاصة: {link}\nاحتفظوا بهذا الرابط لأنفسكم، ففيه قائمتكم وورقة الطباعة.\n_صنعتم بطاقة على باقي اليوم، وهذه الرسالة الوحيدة التي نرسلها لكم._" |
 | `readyKind` | { dates: "التمور الجديدة جاهزة", honey: "العسل الجديد جاهز", perfume: "العود والبخور الجديد جاهز", sadu: "قطع السدو الجديدة جاهزة", food: "الأكل البيتي جاهز للطلب", other: "منتجات الموسم الجديد جاهزة" } |
-| `readyTpl` | "السلام عليكم،\n*{name}: {ready}.*\n{extra}للطلب ردّوا على هذه الرسالة.\n_وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند جاهزيته، ولن نرسل غيرها._" |
+| `readyTpl` | "السلام عليكم،\n*{name}: {ready}.*\n{extra}للطلب ردّوا على هذه الرسالة.\n_وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند الجاهزية، ولن نرسل غيرها._" |
 
 Questions for the reader:
 - **Feminine address.** The brand book's *Your card is ready* template addresses Umm Saeed in the feminine singular (بطاقتكِ، احتفظي، صنعتِ). The app cannot know whether a family's contact is a woman or a man, so `boardMsg` uses the respectful plural (بطاقتكم، احتفظوا، صنعتم). Is the plural natural here, or should the family choose a form of address at onboarding?
-- `readyTpl`: "وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند جاهزيته". Does the pronoun in جاهزيته read naturally when the product is plural (التمور الجديدة، قطع السدو)?
+- `readyTpl`: changed جاهزيته to الجاهزية (17 Dec), so no pronoun has to agree with a plural product (التمور الجديدة، قطع السدو). Is "عند الجاهزية" natural?
 - `readyKind`: should these say الجديد/الجديدة, or name the season (موسم الرطب، قطفة العسل)?
 - `waMsg` (the visitor's order message to the family): السلام عليكم {name}، وجدتكم عبر باقي. Is there a comma after the greeting, and is وجدتكم عبر right?
 
@@ -26,7 +26,7 @@ The board composer now has a second visitor message, *Season soon* (brand book t
 
 | Key | Arabic |
 |---|---|
-| `soonTpl` | "السلام عليكم،\n*{name}*: {soon}.\n{extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند جاهزيته._" |
+| `soonTpl` | "السلام عليكم،\n*{name}*: {soon}.\n{extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند الجاهزية._" |
 | `soonKind` | { dates: "نتوقع أن يجهز أول الرطب بعد أسبوع تقريبًا", honey: "نتوقع أن يجهز العسل الجديد بعد أسبوع تقريبًا", perfume: "نتوقع أن يجهز العود والبخور الجديد بعد أسبوع تقريبًا", sadu: "نتوقع أن تجهز قطع السدو الجديدة بعد أسبوع تقريبًا", food: "نعود لاستقبال الطلبات بعد أسبوع تقريبًا", other: "يبدأ الموسم الجديد بعد أسبوع تقريبًا" } |
 
 Question: in `soonTpl`, is "نصيبكم من أول دفعة" natural for every craft (dates, honey, oud, sadu, food)?
@@ -39,6 +39,8 @@ Question: in `soonTpl`, is "نصيبكم من أول دفعة" natural for every
 | `newLede` | "مجانًا. يمسح الزوار بطاقتك عند البسطة، ويطلبون منك بعد المهرجان." |
 | `nameAr` | "اسم المشروع بالعربية" |
 | `name` | "الاسم بالإنجليزية" |
+| `oneNameHint` | "يكفي اسم واحد، بالعربية أو بالإنجليزية." |
+| `stillNeeded` + `needName` / `needCraft` / `needPhone` / `needPin` | "بقي لإكمال البطاقة:" اسم أسرتك، الحرفة، رقم واتساب، رمز من 4 أرقام على الأقل |
 | `craft` | "الحرفة" |
 | `monthsQ` | "أشهر الموسم" |
 | `monthsHint` | "اختر الأشهر. اختر الأشهر الاثني عشر إن كان متوفرًا طوال العام، واتركها فارغة إن لم تكن متأكدًا." |
@@ -187,7 +189,7 @@ Question: الأقرب موسمًا ("soonest season") and آخر ما حفظت 
 | `waitingN` | "في الانتظار" |
 | `waitTitle` | "ينتظرون موسمك" |
 | `waitEmpty` | "لا أحد في الانتظار بعد. ينضم الزوار من صفحة بطاقتك." |
-| `joined` | "انضم {d}" |
+| `joined` | "انضمّ {d}" (was "انضم الآن", which read as the imperative "Join now!"; now "انضمّ قبل لحظات") |
 | `waiting` | "في الانتظار" |
 | `sent` | "أُرسلت" |
 | `ready` | "جاهز: راسل {n}" |
@@ -218,7 +220,7 @@ Question: الأقرب موسمًا ("soonest season") and آخر ما حفظت 
 | `deleteConfirm` | "اكتب اسم بطاقتك، {name}، لحذفها. تُحذف قائمة الانتظار أيضًا." |
 | `deleteBtn` | "احذف نهائيًا" |
 | `deleted` | "حُذفت بطاقتك." |
-| `ago` | { m: "قبل {n} دقيقة", h: "قبل {n} ساعة", d: "قبل {n} يوم", now: "الآن" } |
+| `ago` | now "قبل لحظات"; minutes: قبل دقيقة / قبل دقيقتين / قبل 3–10 دقائق / قبل 11+ دقيقة; hours: قبل ساعة / قبل ساعتين / ساعات / ساعة; days: قبل يوم / قبل يومين / أيام / يومًا (11–99) / يوم (100+) |
 | `printSheetTitle` | "ورقة الطباعة · A4 · 10 بطاقات" |
 | `printSteps` | ["ورق مقوّى غير لامع، من 300 إلى 350 غرامًا. اطبع الوجهين، والقلب على الحافة الطويلة.", "قصّ عند علامات القص. دوّر الزوايا 3 مم، أو اتركها مربعة.", "جرّب أولًا على ناسخة بالأبيض والأسود. إن قُرئت الأسماء، اطبع بالألوان."] |
 | `printBtn` | "اطبع" |
