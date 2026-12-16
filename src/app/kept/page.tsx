@@ -7,9 +7,9 @@ import { SPRING, reducedMotion, springAnimate } from "@/lib/motion";
 import { TopBar, Toast } from "@/components/TopBar";
 import { FamilyCard, MiniCard, PlaitCount, seasonTwoLines, type CardData } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
-import { bySoonest, byRecent, season } from "@/lib/season";
+import { bySoonest, byRecent } from "@/lib/season";
 import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
-import { event, getKept, getWait, keepToken, orderMessage, setKept, snapshot, useCardWidth, useOrigin, useUndo, waLink, type KeptItem } from "@/lib/client";
+import { event, getKept, getWait, giftLink, giftMessage, keepToken, liveLine, orderMessage, setKept, snapshot, useCardWidth, useListPlaces, useOrigin, useUndo, waLink, type KeptItem, type Place } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
 // The concept's 104 px peek ≈ the header (92 px, to just under the season line) + the gap; two season lines: 108 px.
@@ -22,14 +22,10 @@ function asCard(k: KeptItem): CardData {
   return { slug: k.slug, name: k.name, nameAr: k.nameAr, kind: k.kind ?? "other", town: k.town ?? "other", months: k.months ?? Array(12).fill(false), line: k.line, phone: k.phone };
 }
 
-function statusChip(k: KeptItem, closed: boolean, t: Dict) {
-  if (closed) return <Chip kind="err">{t.closedChip}</Chip>;
-  const s = season(k.months ?? Array(12).fill(false));
-  const listed = !!getWait(k.slug);
-  if (s.kind === "now") return <Chip kind="season">{t.inSeason}</Chip>;
-  if (s.kind === "all") return <Chip kind="season">{t.allYear}</Chip>;
-  if (s.kind === "next") return <Chip kind="wait">{fill(listed ? t.onListChip : t.backIn, { m: t.months[s.month!] })}</Chip>;
-  return <Chip kind="wait">{listed ? t.onListNow : t.noMonths}</Chip>;
+// The live line on each kept card: season, or the visitor's own place on the list, worked out now.
+function statusChip(k: KeptItem, closed: boolean, t: Dict, place?: Place) {
+  const l = liveLine(k, t, { listed: !!getWait(k.slug), place, closed });
+  return <Chip kind={l.kind}>{l.text}</Chip>;
 }
 
 export default function Kept() {
@@ -44,6 +40,7 @@ export default function Kept() {
   const [front, setFront] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(true); // as in the concept: the soonest card opens on its back
   const { toast, schedule } = useUndo();
+  const places = useListPlaces((items ?? []).filter((k) => getWait(k.slug)).map((k) => k.slug));
 
   useEffect(() => {
     const list = getKept();
@@ -204,10 +201,11 @@ export default function Kept() {
                       onOrder={() => event(k.slug, "wa")}
                       onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
                       listed={!!getWait(k.slug)}
+                      keptAt={k.t}
                     />
                     </div>
                     {tab && <span className="tab-edge" style={{ height: TAB * s, width, borderRadius: 12 * s }} aria-hidden="true" />}
-                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
+                    {!isTop && <span className="peek-chip" data-testid="live">{statusChip(k, isClosed, t, places[k.slug])}</span>}
                   </div>
                 );
               })}
@@ -221,10 +219,13 @@ export default function Kept() {
                     <p className="t14 tx2 mt8">{t.closed}</p>
                   </div>
                 ) : (
-                  <div className="row" style={{ alignItems: "center", flexWrap: "wrap" }}>
-                    {statusChip(top, false, t)}
-                    <Link className="btn q" href={`/m/${top.slug}`}>{t.openPage}<Icon name="next" size={16} /></Link>
-                  </div>
+                  <>
+                    <div className="live" data-testid="live-top">{statusChip(top, false, t, places[top.slug])}</div>
+                    <div className="row mt4" style={{ flexWrap: "wrap", gap: 4 }}>
+                      <Link className="btn q" href={`/m/${top.slug}`}>{t.openPage}<Icon name="next" size={16} /></Link>
+                      <a className="btn q" href={giftLink(giftMessage(top, `${origin}/m/${top.slug}`))} target="_blank" rel="noopener" onClick={() => event(top.slug, "share")} data-testid="gift"><Icon name="send" size={16} />{t.gift}</a>
+                    </div>
+                  </>
                 )}
                 <button type="button" className="btn o w mt12" onClick={() => remove(top)}>{t.removeCard}</button>
               </div>

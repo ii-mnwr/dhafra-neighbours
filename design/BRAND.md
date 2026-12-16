@@ -142,6 +142,7 @@ To add a craft, follow chapter 3 of the book: photograph the material in dayligh
 | Remove / Undo (M8) | drops 24 px and fades, 220 ms `cubic-bezier(.32,.72,0,1)`; the gap closes at 0.35 s, bounce 0; Undo returns the card the same way | opacity only |
 | Tilt and sheen (M9) | open or front card only; ±6°, spring stiffness 150 / damping 20; one warm radial light that moves more than the card; phones only after "Let the card catch the light", HTTPS, calibrated, α 0.15 | off |
 | Season change (M10) | chip and ring colours crossfade, 200 ms ease | same |
+| Kept stamp (M11) | "Kept · town · month year" in both scripts, struck in the card's own ink in place of the town line; scale 1.35 → 1 on a spring (0.35 s, bounce 0.2) once, when the card is back from the tray; static afterwards | 200 ms fade |
 
   The wallet keeps the concept's peek (104 px plus a chip strip) and our layered shadows. We do not use Apple's 24% peek or near-zero shadow.
 - **Print:** an A4 sheet of 10, at `/m/[slug]/print`, with crop marks and the back columns swapped for long-edge duplex. It must read in greyscale.

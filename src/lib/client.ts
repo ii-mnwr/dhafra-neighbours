@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Kind, Maker, Town } from "./store";
-import { AR, EN, fill } from "./i18n";
+import { season } from "./season";
+import { AR, EN, fill, type Dict } from "./i18n";
 import { nameAr, nameEn } from "./names";
 
 // A kept card carries a copy of the card, so the wallet and the WhatsApp order work offline.
@@ -84,7 +85,7 @@ export function phoneInText(p: string) {
   return "\u2066" + localPhone(p) + "\u2069";
 }
 
-export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa", token?: string) {
+export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa" | "share", token?: string) {
   const k = storedKey(slug);
   try {
     await fetch(`/api/makers/${slug}/event`, {
@@ -165,4 +166,91 @@ export function soonMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: s
   const xa = line && isAr ? `${line}\n` : "";
   const xe = line && !isAr ? `${line}\n` : "";
   return `${fill(AR.soonTpl, { name: nameAr(m), soon: AR.soonKind[m.kind], extra: xa })}\n\n${fill(EN.soonTpl, { name: nameEn(m), soon: EN.soonKind[m.kind], extra: xe })}`;
+}
+
+
+// ---------- upgrades (Dec 2026) ----------
+
+// The live line: one status line on a kept card, worked out when it is looked at, as an Apple Wallet pass
+// updates itself. The season part is computed here from the saved months, so it works offline; the place on
+// the list comes from the server when there is signal (see useListPlaces), and is left out when there is not.
+export type Place = { pos?: number; sent?: boolean };
+export type Live = { kind: "season" | "wait" | "sent" | "err"; text: string };
+export function ordinalEn(n: number) {
+  const r = new Intl.PluralRules("en", { type: "ordinal" }).select(n);
+  return n + (({ one: "st", two: "nd", few: "rd" } as Record<string, string>)[r] ?? "th");
+}
+export function liveLine(k: { months?: boolean[] }, t: Dict, o: { listed?: boolean; place?: Place | null; closed?: boolean; now?: Date } = {}): Live {
+  const { listed = false, place, closed = false, now = new Date() } = o;
+  if (closed) return { kind: "err", text: t.closedChip };
+  const s = season(k.months ?? Array(12).fill(false), now.getMonth());
+  if (listed && place?.sent) return { kind: "sent", text: t.liveSent };
+  if (listed && place?.pos) return { kind: "wait", text: fill(t.liveListed, { pos: ordinalEn(place.pos), n: place.pos }) };
+  if (s.kind === "now") return { kind: "season", text: t.liveNow };
+  if (s.kind === "all") return { kind: "season", text: t.liveAll };
+  if (listed) return { kind: "wait", text: s.kind === "next" ? fill(t.onListChip, { m: t.months[s.month!] }) : t.onListNow };
+  if (s.kind === "next") return { kind: "wait", text: fill(t.backIn, { m: t.monthsLong[s.month!] }) };
+  return { kind: "wait", text: t.noMonths };
+}
+
+// The visitor's own place on each list they joined. Fetched lazily after the first paint; a failure (no
+// signal, or the family removed them) simply leaves the season line. Never cached by the service worker.
+export function useListPlaces(slugs: string[]) {
+  const [places, setPlaces] = useState<Record<string, Place>>({});
+  const key = slugs.join(",");
+  useEffect(() => {
+    let off = false;
+    const run = () => {
+      for (const slug of key ? key.split(",") : []) {
+        const w = getWait(slug);
+        if (!w?.token) continue;
+        fetch(`/api/makers/${slug}/waitlist`, { cache: "no-store", headers: { "x-wait-token": w.token } })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: Place | null) => { if (!off && j && (j.pos || j.sent)) setPlaces((p) => ({ ...p, [slug]: { pos: j.pos, sent: j.sent } })); })
+          .catch(() => {});
+      }
+    };
+    const id = setTimeout(run, 300);
+    return () => { off = true; clearTimeout(id); };
+  }, [key]);
+  return places;
+}
+
+// "Kept · Liwa · Dec 2026" and «حُفظت · ليوا · ديسمبر 2026»: when the card was kept and the family's town.
+// Both scripts always, like the rest of the card front. Western digits in both (brand book: numbers).
+export function stampLines(town: Town, t: number) {
+  const d = new Date(t);
+  const y = d.getFullYear(), m = d.getMonth();
+  return {
+    en: fill(EN.stamp, { town: EN.towns[town] ?? EN.region, date: `${EN.months[m]} ${y}` }),
+    ar: fill(AR.stamp, { town: AR.towns[town] ?? AR.region, date: `${AR.monthsLong[m]} ${y}` }),
+  };
+}
+
+// "Send to a friend": WhatsApp with no number opens the contact picker. Arabic half, English half, then the link.
+export function giftMessage(m: { name: string; nameAr?: string; kind?: Kind; town?: Town }, link: string) {
+  const kind = m.kind ?? "other", town = m.town ?? "other";
+  const a = fill(AR.giftMsg, { name: nameAr(m), kind: AR.kinds[kind], town: AR.towns[town] });
+  const e = fill(EN.giftMsg, { name: nameEn(m), kind: EN.kinds[kind], town: EN.towns[town] });
+  return `${a}\n\n${e}\n\n${link}`;
+}
+export function giftLink(text: string) {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+// The waiting list as a vCard file, so the family can add everyone and broadcast from WhatsApp Business.
+// Made on the family's own phone; nothing new is sent to the server.
+export function listVcf(people: { phone: string }[], name: (i: number) => string) {
+  const esc = (v: string) => v.replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, " ");
+  return people
+    .map((w, i) => ["BEGIN:VCARD", "VERSION:3.0", `N:${esc(name(i + 1))};;;;`, `FN:${esc(name(i + 1))}`, `TEL;TYPE=CELL:+${w.phone}`, "END:VCARD"].join("\r\n"))
+    .join("\r\n") + "\r\n";
+}
+export function download(filename: string, body: string, type: string) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

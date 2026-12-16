@@ -280,3 +280,24 @@ Counts now use Arabic number agreement through `Intl.PluralRules` (zero / one / 
 | `groundAuto` | تلقائي |
 | `groundAria` | لون الخلفية: {state}. اضغط للتغيير. |
 | `groundStates` | يتبع الشمس في ليوا، الآن {g} · نهار دائمًا (السبخة) · مغيب دائمًا (طين الحصون) |
+
+## Added for the upgrades (17 Dec 2026, branch `upgrades`)
+
+| Key | Arabic | Where |
+|---|---|---|
+| `liveNow` | في موسمه الآن · اطلب عبر واتساب | the live line on a kept card, in season |
+| `liveAll` | طوال العام · اطلب عبر واتساب | the live line, all-year family |
+| `liveListed` | أنت في القائمة · ترتيبك {n} | the visitor's own place on the list (Western digit). Is «ترتيبك» natural, or «دورك»? |
+| `liveSent` | وصلتك رسالتهم · افتح واتساب | the family has messaged this visitor |
+| `stamp` | حُفظت · {town} · {date} | the "Kept" stamp on the card front, e.g. «حُفظت · ليوا · ديسمبر 2026». Western digits per the brand book (the brief's example used ٢٠٢٦). |
+| `gift` | أرسلها لصديق | card view and wallet |
+| `giftMsg` | *{name}* · {kind}، {town}. / احفظ بطاقتهم لتعرف متى يعود الموسم. / _وصلتك هذه البطاقة من صديق._ | WhatsApp message with no number; English half and the link follow |
+| `ordersQ` | كم طلبًا وصلك؟ | the board, after someone has had the message |
+| `ordersHint` | من قائمتك، في هذا الموسم. لا يرى هذا العدد غيرك. | under the stepper |
+| `ordersN` | طلب · طلب · طلبان · طلبات · طلبًا · طلب + «عبر باقي هذا الموسم» | ledger line, plural forms (zero · one · two · few · many · other) |
+| `ordersRound` | موسم {m} {y} | which season round the count is for |
+| `ordersLess` / `ordersMore` | طلب أقل / طلب آخر | stepper button labels (screen readers) |
+| `ordersNow` | طلبات هذا الموسم | stepper group label |
+| `saveContacts` | احفظ القائمة في جهات الاتصال | the board |
+| `contactsHint` | افتح الملف لتُضاف الأرقام إلى هاتفك، ثم أرسل رسالة جماعية واحدة من واتساب للأعمال. | under the button |
+| `contactName` | باقي · {name} · {n} | contact name inside the .vcf when the board is in Arabic |

@@ -7,6 +7,8 @@ import { AR, EN, fill, type Dict } from "@/lib/i18n";
 import { nameAr as arOf, nameEn as enOf } from "@/lib/names";
 import type { Kind, Town } from "@/lib/store";
 import { SeasonRing } from "./SeasonRing";
+import { SPRING, springAnimate } from "@/lib/motion";
+import { stampLines } from "@/lib/client";
 import { Qr } from "./Qr";
 
 // The family card: 350 × 221 px on screen = 85.6 × 54 mm in print. Front and back.
@@ -54,10 +56,12 @@ export function seasonTwoLines(d: CardData) {
 }
 
 export function FamilyCard({
-  d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel, tilt = false, deviceTilt = false,
+  d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel, tilt = false, deviceTilt = false, keptAt, stampFresh = false,
 }: {
   d: CardData; width?: number; t: Dict; mode?: "screen" | "print"; flipped?: boolean; onFlip?: () => void; qrUrl?: string;
   listed?: boolean; onRemind?: () => void; orderHref?: string; onOrder?: () => void; closed?: boolean; decorative?: boolean; className?: string; ariaLabel?: string; tilt?: boolean; deviceTilt?: boolean;
+  // When this copy was kept (ms). The front then carries the stamp "Kept · town · month year" in place of the town line.
+  keptAt?: number; stampFresh?: boolean;
 }) {
   const s = width / CARD_W;
   const craft = CRAFTS[d.kind] ?? CRAFTS.other;
@@ -82,6 +86,13 @@ export function FamilyCard({
   const liftRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   useTilt(liftRef, hostRef, tilt && !decorative, deviceTilt);
+  const stamp = mode === "screen" && keptAt ? stampLines(d.town, keptAt) : null;
+  const stampRef = useRef<HTMLDivElement>(null);
+  // M11: the stamp strikes once, the moment the card is kept; static on every later view.
+  useEffect(() => {
+    if (!stampFresh || !stampRef.current) return;
+    springAnimate(stampRef.current, [{ transform: "rotate(-2deg) scale(1.35)", opacity: 0 }, { transform: "rotate(-2deg) scale(1)", opacity: 1 }], SPRING.stamp, { fadeOnReduce: true });
+  }, [stampFresh]);
   // M4: the season ring draws in after a flip the visitor made lands (not on first paint).
   const [draw, setDraw] = useState(false);
   const first = useRef(true);
@@ -149,7 +160,14 @@ export function FamilyCard({
               <span className="sa" lang="ar">{seasAr}</span>
             </div>
             {d.line && <div className={`craft${twoLineSeason ? " low" : ""}`} dir={lineAr ? "rtl" : "ltr"} lang={lineAr ? "ar" : "en"}>{d.line}</div>}
-            <div className="town" lang="en">{town}<span lang="ar">{AR.towns[d.town]}</span></div>
+            {stamp ? (
+              <div className="kmark" ref={stampRef} data-testid="stamp">
+                <span lang="en">{stamp.en}</span>
+                <span lang="ar">{stamp.ar}</span>
+              </div>
+            ) : (
+              <div className="town" lang="en">{town}<span lang="ar">{AR.towns[d.town]}</span></div>
+            )}
             <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${nameEn}`} /></div>
             <div className="edge" />
           </div>

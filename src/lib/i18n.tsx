@@ -234,6 +234,24 @@ const en = {
   msgType: "Which message",
   sendSoon: "Send to {p}",
   soonNote: "Sending this does not mark anyone as sent. Send \"It's ready\" when it is.",
+  // upgrades (Dec 2026): the live line, the stamp, the gift, orders, contacts
+  liveNow: "In season now · order on WhatsApp",
+  liveAll: "All year · order on WhatsApp",
+  liveListed: "You're on the list · {pos}",
+  liveSent: "They messaged you · check WhatsApp",
+  stamp: "Kept · {town} · {date}",
+  gift: "Send to a friend",
+  giftMsg: "*{name}* · {kind}, {town}.\nKeep their card and you will know when the season is back.\n_A friend sent you this card._",
+  ordersQ: "How many orders came in?",
+  ordersHint: "From people on your list, this season. Only you see this count.",
+  ordersN: P({ one: "order through Baqi this season", other: "orders through Baqi this season" }),
+  ordersRound: "Season from {m} {y}",
+  ordersLess: "One order fewer",
+  ordersMore: "One order more",
+  ordersNow: "Orders this season",
+  saveContacts: "Save the list as contacts",
+  contactsHint: "Open the file to add them to your phone, then send one broadcast from WhatsApp Business.",
+  contactName: "Baqi · {name} · {n}",
 };
 export type Dict = typeof en;
 export const EN = en;
@@ -460,6 +478,24 @@ const ar: Dict = {
   msgType: "نوع الرسالة",
   sendSoon: "أرسل إلى {p}",
   soonNote: "إرسال هذه الرسالة لا يسجّل أحدًا كمُرسَل إليه. أرسل «جاهز» عندما يجهز.",
+  // upgrades (Dec 2026): the live line, the stamp, the gift, orders, contacts
+  liveNow: "في موسمه الآن · اطلب عبر واتساب",
+  liveAll: "طوال العام · اطلب عبر واتساب",
+  liveListed: "أنت في القائمة · ترتيبك {n}",
+  liveSent: "وصلتك رسالتهم · افتح واتساب",
+  stamp: "حُفظت · {town} · {date}",
+  gift: "أرسلها لصديق",
+  giftMsg: "*{name}* · {kind}، {town}.\nاحفظ بطاقتهم لتعرف متى يعود الموسم.\n_وصلتك هذه البطاقة من صديق._",
+  ordersQ: "كم طلبًا وصلك؟",
+  ordersHint: "من قائمتك، في هذا الموسم. لا يرى هذا العدد غيرك.",
+  ordersN: P({ zero: "طلب عبر باقي هذا الموسم", one: "طلب عبر باقي هذا الموسم", two: "طلبان عبر باقي هذا الموسم", few: "طلبات عبر باقي هذا الموسم", many: "طلبًا عبر باقي هذا الموسم", other: "طلب عبر باقي هذا الموسم" }),
+  ordersRound: "موسم {m} {y}",
+  ordersLess: "طلب أقل",
+  ordersMore: "طلب آخر",
+  ordersNow: "طلبات هذا الموسم",
+  saveContacts: "احفظ القائمة في جهات الاتصال",
+  contactsHint: "افتح الملف لتُضاف الأرقام إلى هاتفك، ثم أرسل رسالة جماعية واحدة من واتساب للأعمال.",
+  contactName: "باقي · {name} · {n}",
 };
 export const AR = ar;
 

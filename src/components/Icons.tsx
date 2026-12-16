@@ -19,6 +19,7 @@ const P: Record<string, string> = {
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   copy: "M8 8h12v12H8ZM4 16V4h12",
+  send: "M21 3 3 10.5l7.5 3L21 3ZM21 3l-7.5 18-3-7.5",
 };
 
 export type IconName = keyof typeof P;

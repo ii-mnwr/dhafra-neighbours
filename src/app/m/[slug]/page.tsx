@@ -12,7 +12,7 @@ import { rangeWords, season } from "@/lib/season";
 import { SPRING, arcKeyframes, reducedMotion, springAnimate } from "@/lib/motion";
 import { askDeviceTilt, canDeviceTilt } from "@/components/useTilt";
 import { fill, plural, useI18n } from "@/lib/i18n";
-import { event, orderMessage, getKept, getWait, keepToken, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
+import { event, orderMessage, getKept, getWait, giftLink, giftMessage, keepToken, liveLine, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useListPlaces, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
 export default function Shop() {
@@ -25,6 +25,9 @@ export default function Shop() {
   const [kept, setKeptState] = useState(false);
   const [list, setList] = useState<KeptItem[]>([]);
   const [fresh, setFresh] = useState(false);
+  // When this phone kept the card: the front then carries the "Kept" stamp. stampFresh strikes it once.
+  const [keptAt, setKeptAt] = useState<number | null>(null);
+  const [stampFresh, setStampFresh] = useState(false);
   const [flying, setFlying] = useState(false);
   const flyRef = useRef<HTMLDivElement>(null);
   const [deviceTilt, setDeviceTilt] = useState(false);
@@ -39,12 +42,14 @@ export default function Shop() {
   const phoneRef = useRef<HTMLInputElement>(null);
   const remindRef = useRef<HTMLElement>(null);
   const { toast, schedule } = useUndo();
+  const places = useListPlaces(wait ? [slug] : []);
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     const l = getKept();
     setList(l);
     setKeptState(l.some((k) => k.slug === slug));
+    setKeptAt(l.find((k) => k.slug === slug)?.t ?? null);
     setWaitState(getWait(slug));
     if (location.hash === "#remind") { if (getWait(slug)) { setView("list"); setFlipped(true); } else setAsking(true); }
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -73,22 +78,28 @@ export default function Shop() {
   const words = rangeWords(m.months, t.monthsLong, t.rangeTo, t.rangeAnd, t.allYear, t.askMe);
   const head = s.kind === "now" ? t.inSeasonNow : s.kind === "all" ? t.allYearNow : s.kind === "next" ? fill(t.backIn, { m: t.monthsLong[s.month!] }) : t.noMonths;
   const order = waLink(m.phone, orderMessage(m));
-  const nextM = s.kind === "next" ? t.months[s.month!] : null;
+  // The live line (worked out now): season, or the visitor's own place on the list when they joined.
+  const live = liveLine(m, t, { listed: !!wait, place: places[slug] });
+  const cardUrl = `${origin}/m/${slug}`;
+  const gift = giftLink(giftMessage(m, cardUrl));
 
   function toggleKeep() {
     const l = getKept();
     const tok = keepToken(slug);
     if (kept) {
       const next = l.filter((k) => k.slug !== slug);
-      setKept(next); setList(next); setKeptState(false); setFresh(false);
+      setKept(next); setList(next); setKeptState(false); setFresh(false); setKeptAt(null); setStampFresh(false);
       event(slug, "unkeep", tok);
       return;
     }
-    const next = [snapshot(m), ...l.filter((k) => k.slug !== slug)];
+    const now = Date.now();
+    const next = [snapshot(m, now), ...l.filter((k) => k.slug !== slug)];
     setKept(next);
     event(slug, "keep", tok);
     localStorage.setItem("bq-front", slug); // a newly kept card is the front card of the wallet
-    if (reduced) { setList(next); setKeptState(true); setFresh(true); return; }
+    // M11: the stamp strikes when the card is back on the page (at once under reduced motion: a fade).
+    const strike = () => { setKeptAt(now); setStampFresh(true); };
+    if (reduced) { setList(next); setKeptState(true); setFresh(true); strike(); return; }
     // M5 Keep: the same card element flies on an arc into the tray (spring 0.55 s, bounce 0.1);
     // the plait gains its strand when it lands.
     setFlipped(false);
@@ -98,7 +109,7 @@ export default function Shop() {
       const el = flyRef.current;
       const tray = document.querySelector(".tray .minis") ?? document.querySelector(".tray");
       const land = () => {
-        setList(next); setKeptState(true); setFresh(true); setFlying(false);
+        setList(next); setKeptState(true); setFresh(true); setFlying(false); strike();
         flyRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
       };
       if (!el || !tray) return land();
@@ -126,6 +137,7 @@ export default function Shop() {
         setFlying(false);
         if (!landed) { setList(next); setKeptState(true); setFresh(true); }
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+        setTimeout(strike, 120);
       };
     });
   }
@@ -140,8 +152,9 @@ export default function Shop() {
       const w = { phone: j.phone, token: j.token };
       // Asking to be told about the season also keeps the card, so the visitor can find the family again.
       if (!getKept().some((k) => k.slug === slug)) {
-        const next = [snapshot(m), ...getKept()];
-        setKept(next); setList(next); setKeptState(true);
+        const now = Date.now();
+        const next = [snapshot(m, now), ...getKept()];
+        setKept(next); setList(next); setKeptState(true); setKeptAt(now); setStampFresh(true);
         event(slug, "keep", keepToken(slug));
         localStorage.setItem("bq-front", slug);
       }
@@ -178,8 +191,8 @@ export default function Shop() {
   }
 
   const card = (
-    <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} tilt={!flying} deviceTilt={deviceTilt}
-      orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} />
+    <FamilyCard d={m} width={width} t={t} qrUrl={cardUrl} flipped={flipped} onFlip={() => setFlipped((f) => !f)} tilt={!flying} deviceTilt={deviceTilt}
+      orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} keptAt={kept && keptAt ? keptAt : undefined} stampFresh={stampFresh} />
   );
 
   // Phone 2 of the concept: after "Remind me". Says what will happen, once, and who sees the number.
@@ -191,7 +204,7 @@ export default function Shop() {
           <div className="mt4" style={{ display: "flex", justifyContent: "center" }}>{card}</div>
           <div role="status">
             <h1 className="d32 mt20">{fill(t.onListTitle, { name: shown })}</h1>
-            <div className="mt8"><Chip kind="wait">{nextM ? fill(t.onListChip, { m: nextM }) : t.onListNow}</Chip></div>
+            <div className="mt8" data-testid="live"><Chip kind={live.kind}>{live.text}</Chip></div>
             <p className="t16 tx2 mt12">{fill(t.onListBody, { name: shown })}</p>
             <div className="box mt16">
               <div className="t14 b6">{t.whoSees}</div>
@@ -216,7 +229,6 @@ export default function Shop() {
         <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
           <div ref={flyRef} className="flyer" style={{ position: "relative", transformOrigin: "0 0" }}>
             {card}
-            {kept && <span className="kstamp fade"><Chip kind="sent">{t.keptChip}</Chip></span>}
           </div>
         </div>
         <p className="t12 mu center mt8">{t.turnHint}</p>
@@ -227,7 +239,7 @@ export default function Shop() {
         <div className="row2">
           <SeasonRing months={m.months} color={CRAFTS[m.kind].ring} size={56} t={t} center="none" tone="ground" />
           <div>
-            <div className="t16" style={{ fontWeight: 650 }}>{wait && nextM ? fill(t.onListChip, { m: t.monthsLong[s.month!] }) : head}</div>
+            <div className="t16" style={{ fontWeight: 650 }} data-testid="live">{kept || wait ? live.text : head}</div>
             <div className="t14 mu">{fill(t.kindRange, { k: t.kinds[m.kind], r: words })}</div>
           </div>
         </div>
@@ -247,6 +259,7 @@ export default function Shop() {
         {wait && (
           <button type="button" className="btn q w mt4" onClick={() => { setView("list"); setFlipped(true); scrollTo({ top: 0 }); }}><Icon name="waiting" size={18} />{t.onTheList}</button>
         )}
+        <a className="btn q w" href={gift} target="_blank" rel="noopener" onClick={() => event(slug, "share")} data-testid="gift"><Icon name="send" size={18} />{t.gift}</a>
 
         {asking && !wait && (
           <section ref={remindRef} id="remind" className="mt24" style={{ scrollMarginTop: 80 }}>

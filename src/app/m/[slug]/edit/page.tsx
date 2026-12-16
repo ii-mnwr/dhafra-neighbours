@@ -2,17 +2,18 @@
 import Link from "next/link";
 import { nameIn } from "@/lib/names";
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { TopBar, Toast } from "@/components/TopBar";
 import { MakerForm, type FormValue } from "@/components/MakerForm";
 import { BoardLinkActions } from "@/components/BoardLink";
 import { FamilyCard } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
 import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
-import { localPhone, maskPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
-import type { Counts, Maker, Waiter } from "@/lib/store";
+import { download, listVcf, localPhone, maskPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
+import { seasonRound } from "@/lib/season";
+import type { Counts, Maker, Orders, Waiter } from "@/lib/store";
 
-type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; waiters?: Waiter[] };
+type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; orders?: Orders; waiters?: Waiter[] };
 
 function ago(ts: number, t: Dict) {
   const s = (Date.now() - ts) / 1000;
@@ -48,6 +49,8 @@ function Board() {
   const [kindMsg, setKindMsg] = useState<"ready" | "soon">("ready");
   const [soonAt, setSoonAt] = useState(0); // season-soon sends do not mark anyone, so count them here
   const [flipped, setFlipped] = useState(false);
+  const [ordersN, setOrdersN] = useState<number | null>(null); // the stepper's value while it is being saved
+  const ordersTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { toast, schedule } = useUndo();
 
   // Try the link's key first, then the one saved on this phone. Only a key the server accepts is saved.
@@ -134,6 +137,29 @@ function Board() {
   }
 
   const next = pending[0];
+  // Orders that came in through Baqi, counted by the family, per season round. The stepper appears once
+  // someone on the list has had the message (or a count exists); the ledger shows this round's count.
+  const round = seasonRound(m.months);
+  const orders = ordersN ?? data.orders?.[round.key] ?? 0;
+  const sentAny = waiters.some((w) => w.notified);
+  const showOrders = sentAny || orders > 0;
+  function setOrders(n: number) {
+    const v = Math.max(0, Math.min(99, n));
+    setOrdersN(v);
+    if (ordersTimer.current) clearTimeout(ordersTimer.current);
+    // One save after the taps settle; the last value wins.
+    ordersTimer.current = setTimeout(async () => {
+      const r = await fetch(`/api/makers/${slug}/orders`, { method: "PUT", headers: hdr, body: JSON.stringify({ round: round.key, n: v }) }).catch(() => null);
+      const j = r?.ok ? await r.json() : null;
+      if (j?.orders) setData((d) => d && { ...d, orders: j.orders });
+    }, 500);
+  }
+  // The list as contacts: numbered in the order people joined, so "· 1" is the first to ask.
+  function saveContacts() {
+    const people = waiters.slice().sort((a, b) => a.t - b.t);
+    const vcf = listVcf(people, (i) => fill(t.contactName, { name: display, n: i }));
+    download(`baqi-${slug}-list.vcf`, vcf, "text/vcard;charset=utf-8");
+  }
 
   return (
     <main className="wrap" style={{ paddingTop: 4, paddingBottom: 64 }}>
@@ -149,6 +175,9 @@ function Board() {
           <div><b>{c.keeps}</b><span>{plural(t, t.keptN, c.keeps)}</span></div>
           <div><b>{c.wa}</b><span>{plural(t, t.waTaps, c.wa)}</span></div>
         </div>
+        {showOrders && (
+          <div className="kp-o" data-testid="orders-ledger"><b>{orders}</b><span>{plural(t, t.ordersN, orders)}</span></div>
+        )}
         <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{fill(t.waitHead, { n: pending.length })}</h2>
         {waiters.length === 0 ? (
           <p className="t14 mu mt8">{t.waitEmpty}</p>
@@ -187,6 +216,28 @@ function Board() {
           <p className="t14 mt16 row"><Chip kind="sent">{t.sent}</Chip><span>{t.readyNone}</span></p>
         ))}
         <p className="t12 mu center mt8">{t.mockNote}</p>
+
+        {waiters.length > 0 && (
+          <div className="mt12">
+            <button type="button" className="pbtn w" onClick={saveContacts} data-testid="contacts"><Icon name="copy" size={18} />{t.saveContacts}</button>
+            <p className="t12 mu center mt4">{t.contactsHint}</p>
+          </div>
+        )}
+
+        {showOrders && (
+          <div className="orders-q" data-testid="orders">
+            <div>
+              <div className="t14 b6">{t.ordersQ}</div>
+              <div className="t12 mu">{fill(t.ordersRound, { m: t.monthsLong[round.month], y: round.year })}</div>
+            </div>
+            <div className="stepper" role="group" aria-label={t.ordersNow}>
+              <button type="button" onClick={() => setOrders(orders - 1)} disabled={orders <= 0} aria-label={t.ordersLess}>−</button>
+              <output aria-live="polite" aria-label={t.ordersNow}>{orders}</output>
+              <button type="button" onClick={() => setOrders(orders + 1)} disabled={orders >= 99} aria-label={t.ordersMore}>+</button>
+            </div>
+            <p className="t12 mu" style={{ flexBasis: "100%" }}>{t.ordersHint}</p>
+          </div>
+        )}
 
         {compose && pending.length > 0 && (
           <div className="mt16" data-testid="compose">

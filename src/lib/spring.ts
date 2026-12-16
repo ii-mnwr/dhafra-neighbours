@@ -7,6 +7,7 @@ export const SPRING = {
   flip: { duration: 0.6, bounce: 0.12 },  // M4: turn the card over
   keep: { duration: 0.55, bounce: 0.1 },  // M5: the card flies into the tray
   gap: { duration: 0.35, bounce: 0 },     // M8: the deck closes the gap after a removal
+  stamp: { duration: 0.35, bounce: 0.2 }, // M11: the "Kept" stamp strikes the card and settles (research §6.6)
 } as const;
 
 const cache = new Map<string, { easing: string; ms: number }>();
