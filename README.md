@@ -19,7 +19,7 @@ More than 700,000 people visited the Liwa International Festival last season, an
 5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready**, and send one bilingual WhatsApp message to each person, which marks them as sent.
 
 ## What is real and what is not
-Every number in the app comes from the database. Nothing is seeded in production. On the landing page, the example cards and the board are labelled "Example families, not real data". *Coming back* shows real families when there are any, and the one number (cards kept) is read live from `/api/stats`, with an honest empty state when it is zero.
+Every number in the app comes from the database. Nothing is seeded in production. The landing page illustrates the idea with five made-up families (the stall scene, the phone and the board picture, from `src/lib/examples.ts`); they are illustrations with no label on the page, never stored or counted, and no number on the page comes from them. *Coming back* swaps them for real families as soon as any exist, and the one number (cards kept) is read live from `/api/stats`, with an honest empty state when it is zero.
 
 ## Run it
 ```bash
