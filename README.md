@@ -12,22 +12,24 @@ More than 700,000 people visited the Liwa International Festival last season, an
 - **Visitors:** a simple way to find the family again and to know when the rutab or the sidr honey is ready.
 
 ## How it works
-1. A maker makes a free page in two minutes at `/new`: name (English and Arabic), what they sell, town, WhatsApp, one line, a photo, and the months their product is ready.
-2. They print the bilingual kiosk card from their board and put it on the stall.
-3. A visitor scans it and lands on the maker's page (`/m/<slug>`). One tap **Keep** saves the maker on their phone (`/kept`), with no account. **Order on WhatsApp** opens a pre-written message to the family.
-4. If it is out of season, the visitor taps **Tell me when it's in season** and leaves a number with consent.
-5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they message each person in one tap and mark them as sent.
+1. A family makes its card in two minutes at `/new` (Arabic first, English one tap away): name in both scripts, craft, months, town, WhatsApp, and a recovery PIN. The card builds as they type.
+2. They print an A4 sheet of 10 cards (front and back, crop marks) from their board at `/m/<slug>/print` and hand them out at the stall.
+3. A visitor scans the card and lands on the same card on screen (`/m/<slug>`). One tap **Keep this card** puts it in their wallet (`/kept`), with no account; the card is saved on the phone and works offline. **Order on WhatsApp** opens a pre-written message to the family.
+4. Out of season, the visitor taps **Remind me** and leaves a number with consent.
+5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready**, and send one bilingual WhatsApp message to each person, which marks them as sent.
 
 ## What is real and what is not
-Every number in the app comes from the database. Nothing is seeded in production.
+Every number in the app comes from the database. Nothing is seeded in production. On the landing page, the example cards and the board are labelled "Example families, not real data". *Coming back* shows real families when there are any, and the one number (cards kept) is read live from `/api/stats`, with an honest empty state when it is zero.
 
 ## Run it
 ```bash
 npm install
-npm run dev            # http://localhost:3000, data kept in memory
+# Local dev with the in-memory store. .env.local holds the production Redis keys and Next loads it
+# itself, so `env -u` is NOT enough: set the variables to EMPTY strings, then check /api/stats says "memory".
+KV_REST_API_URL= KV_REST_API_TOKEN= UPSTASH_REDIS_REST_URL= UPSTASH_REDIS_REST_TOKEN= npx next dev -p 4741
 ```
 For shared data set `KV_REST_API_URL` and `KV_REST_API_TOKEN` (Upstash Redis; keys are prefixed `bq:`).
 
-Stack: Next.js 16, React 19, Upstash Redis, qrcode. Fonts: Readex Pro and Reem Kufi. Design decisions: [design/REFERENCE_LOCK.md](design/REFERENCE_LOCK.md).
+Stack: Next.js 16, React 19, Upstash Redis, qrcode. Design: [design/PHILOSOPHY.md](design/PHILOSOPHY.md) (binding), [design/BRAND.md](design/BRAND.md) (developer summary) and the full brand book [design/brand-book.html](design/brand-book.html). Fonts: Fraunces, Markazi Text, Instrument Sans, IBM Plex Sans Arabic, Archivo and Noto Sans Arabic (all OFL, via next/font). Arabic copy awaiting a fluent reader: [docs/arabic-review.md](docs/arabic-review.md).
 
 The Milestone 3 prototype stays at the repo root (`index.html`, served by GitHub Pages) and in `legacy/`.

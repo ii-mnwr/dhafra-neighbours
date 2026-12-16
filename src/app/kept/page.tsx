@@ -123,7 +123,6 @@ export default function Kept() {
                 const name = lang === "ar" && k.nameAr ? k.nameAr : k.name;
                 return (
                   <div key={k.slug} className="slot" style={{ top, zIndex: i }} data-slug={k.slug}>
-                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
                     <FamilyCard
                       d={d} width={width} t={t} qrUrl={`${origin}/m/${k.slug}`} closed={isClosed}
                       flipped={isTop && flipped}
@@ -134,6 +133,7 @@ export default function Kept() {
                       onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
                       listed={!!getWait(k.slug)}
                     />
+                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
                   </div>
                 );
               })}

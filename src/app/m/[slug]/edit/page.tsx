@@ -8,7 +8,7 @@ import { BoardLinkActions } from "@/components/BoardLink";
 import { FamilyCard } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
 import { fill, useI18n, type Dict } from "@/lib/i18n";
-import { localPhone, readyMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
+import { localPhone, phoneInText, readyMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
 import type { Counts, Maker, Waiter } from "@/lib/store";
 
 type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; waiters?: Waiter[] };
@@ -115,7 +115,7 @@ function Board() {
   function removeWaiter(w: Waiter) {
     setHidden((h) => new Set(h).add(w.id));
     schedule(
-      fill(t.removedPhone, { p: localPhone(w.phone) }),
+      fill(t.removedPhone, { p: phoneInText(w.phone) }),
       () => { fetch(`/api/makers/${slug}/waitlist`, { method: "PATCH", headers: hdr, body: JSON.stringify({ id: w.id, remove: true }), keepalive: true }).then(reload); },
       () => setHidden((h) => { const n = new Set(h); n.delete(w.id); return n; }),
     );
@@ -185,7 +185,7 @@ function Board() {
             {next && (
               <>
                 <a className="pbtn fill w mt12" href={waLink(next.phone, ready)} target="_blank" rel="noopener" onClick={() => mark(next.id, true)} data-testid="send-next">
-                  <Icon name="chat" size={18} />{fill(t.sendNext, { p: localPhone(next.phone) })}
+                  <Icon name="chat" size={18} />{fill(t.sendNext, { p: phoneInText(next.phone) })}
                 </a>
                 <p className="t12 mu center mt4">{fill(t.sendProgress, { i: waiters.length - pending.length + 1, n: waiters.length })} · {t.sendAll}</p>
               </>

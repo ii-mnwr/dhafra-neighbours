@@ -50,7 +50,7 @@ export default function Home() {
           <div className="top-acts" style={{ marginInlineStart: 0 }}>
             <Link href="/kept" className="ctl">{t.myCards}</Link>
             <button type="button" className="ctl" onClick={toggleGround} aria-label={t.groundAria} title={t.groundAria}>
-              <Icon name={sundown ? "lamp" : "sun"} size={16} />{sundown ? t.sundown : t.day}
+              <Icon name={sundown ? "lamp" : "sun"} size={16} className="gi" />{sundown ? t.sundown : t.day}
             </button>
             <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
             <Link href="/new" className="btn s44 j-cta">{t.makeCard}</Link>

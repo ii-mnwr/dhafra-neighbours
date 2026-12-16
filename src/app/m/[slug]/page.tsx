@@ -191,7 +191,7 @@ export default function Shop() {
           )}
         </section>
 
-        <Tray list={list} fresh={fresh ? slug : null} />
+        {(list.length > 0 || flying) && <Tray list={list} fresh={fresh ? slug : null} />}
       </main>
       <Toast toast={toast} undoLabel={t.undo} />
     </>

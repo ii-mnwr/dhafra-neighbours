@@ -93,7 +93,7 @@ const en = {
   join: "Remind me",
   badPhone: "Enter a UAE mobile like 050 123 4567, or a number with + and the country code.",
   failed: "Could not send. Check your signal and try again.",
-  onListTitle: "You're on {name}'s list.",
+  onListTitle: "You're on the list for {name}.",
   onListBody: "When it is ready, {name} sends one WhatsApp message to everyone on the list. That is the only message you will get.",
   whoSees: "Who sees your number",
   whoSeesBody: "Only {name}, on their private board. Baqi does not message you.",
@@ -163,7 +163,7 @@ const en = {
   readyNone: "Everyone on the list has had the message.",
   composeTitle: "The message",
   composeHint: "One message to each person, from your own WhatsApp. It says why they are getting it.",
-  extraLine: "Add one line (optional)",
+  extraLine: "Add one line, in Arabic or English (optional)",
   extraPh: "We picked the new honey this week. One kilo is AED 350.",
   sendNext: "Send to {p}",
   sendProgress: "{i} of {n}",
@@ -294,7 +294,7 @@ const ar: Dict = {
   join: "نبّهني",
   badPhone: "أدخل رقمًا إماراتيًا مثل 050 123 4567، أو رقمًا يبدأ بـ + ومفتاح الدولة.",
   failed: "تعذّر الإرسال. تحقق من الإشارة وحاول مجددًا.",
-  onListTitle: "أنت في قائمة {name}.",
+  onListTitle: "أنت في قائمة الانتظار لدى {name}.",
   onListBody: "عندما يجهز المنتج، تصل رسالة واتساب واحدة من {name} إلى كل من في القائمة، ولن تصلك غيرها.",
   whoSees: "من يرى رقمك",
   whoSeesBody: "{name} وحدهم، في لوحتهم الخاصة. باقي لا يراسلك.",
@@ -361,7 +361,7 @@ const ar: Dict = {
   readyNone: "وصلت الرسالة إلى كل من في القائمة.",
   composeTitle: "الرسالة",
   composeHint: "رسالة واحدة لكل شخص من واتساب الخاص بك، وتذكر سبب وصولها.",
-  extraLine: "أضف سطرًا واحدًا (اختياري)",
+  extraLine: "أضف سطرًا واحدًا، بالعربية أو الإنجليزية (اختياري)",
   extraPh: "قطفنا العسل الجديد هذا الأسبوع. الكيلو بـ 350 درهمًا.",
   sendNext: "أرسل إلى {p}",
   sendProgress: "{i} من {n}",
@@ -413,7 +413,8 @@ export function Providers({ children }: { children: ReactNode }) {
     // The boot script in layout.tsx set these on <html> before paint; read them back once.
     const h = document.documentElement;
     /* eslint-disable react-hooks/set-state-in-effect */
-    setLang(h.lang === "ar" ? "ar" : "en");
+    const stored = localStorage.getItem("bq-lang"); // a page may have set it in its own first effect
+    setLang(stored === "ar" || stored === "en" ? stored : h.lang === "ar" ? "ar" : "en");
     setGround(h.dataset.theme === "mudbrick" ? "mudbrick" : "sabkha");
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */

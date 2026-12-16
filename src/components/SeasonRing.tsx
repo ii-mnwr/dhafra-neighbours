@@ -43,7 +43,7 @@ export function SeasonRing({ months, color, size, t, labels = false, center = "s
     const short = rangeText(months, t.months, t.rangeSep, t.allYear, t.askMe);
     mid = (
       <>
-        <text x={c} y={c + 2} textAnchor="middle" style={{ fontFamily: ff, fontWeight: 700, fontSize: labels ? 20 : short.length > 9 ? 11 : 13, fill: fg }}>{short}</text>
+        <text x={c} y={c + 2} textAnchor="middle" style={{ fontFamily: ff, fontWeight: 700, fontSize: Math.max(11, Math.min(labels ? 20 : 13, Math.floor((2 * r - 12) / (short.length * 0.56)))), fill: fg }}>{short}</text>
         <text x={c} y={c + (labels ? 22 : 16)} textAnchor="middle" style={{ fontFamily: ff, fontSize: 12, fill: mu }}>{t.ringRangeSub}</text>
       </>
     );

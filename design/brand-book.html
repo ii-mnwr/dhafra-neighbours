@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baqi · باقي — Brand book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Markazi+Text:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,500..800&family=Noto+Sans+Arabic:wdth,wght@62.5..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Readex+Pro:wght@300..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+svg{display:block}
+:root{
+  --n:4px;
+  /* the quiet shell */
+  --ground:#21140c; --ground-2:#2b1a10; --line:#4a3222;
+  --tx:#f2e7d3; --tx-mu:#c4ae8f; --straw:#e7d09d; --straw-d:#c9a865;
+  --paper:#f8f3ea; --ink:#26170e; --ink-mu:#6b5644; --rule:#e3d8c6;
+  --copper:#a9562b;
+  /* signals: fixed, never taken from an item */
+  --sig-season:#1d6b5f; --sig-wait:#55606b; --sig-sent:#2d5a88; --sig-err:#c0392b;
+  --sig-season-l:#86cdb8; --sig-wait-l:#bfc7d0; --sig-sent-l:#a9c6e6; --sig-err-l:#f2a59c;
+  /* type */
+  --f-display:"Fraunces",serif; --f-display-ar:"Markazi Text",serif;
+  --f-text:"Instrument Sans",sans-serif; --f-text-ar:"IBM Plex Sans Arabic",sans-serif;
+  --f-card:"Archivo",sans-serif; --f-card-ar:"Noto Sans Arabic",sans-serif;
+}
+html{background:#cfcac2}
+body{font-family:var(--f-text);color:var(--ink);-webkit-font-smoothing:antialiased}
+:lang(ar){font-family:var(--f-text-ar);letter-spacing:0!important}
+.surface{background-color:var(--ground);background-image:var(--mat);color:var(--tx)}
+.chrome{position:sticky;top:0;z-index:50;display:flex;gap:16px;align-items:center;padding:12px 24px;background:#151515;color:#e9e9e4;font:13px "IBM Plex Mono",monospace}
+.chrome .tag{margin-left:auto;padding:4px 8px;border:1px solid #55554f;border-radius:4px;color:#c9c9c2;font-size:12px}
+.chrome a{color:#e9e9e4}
+:focus-visible{outline:2px solid var(--straw);outline-offset:2px}
+.disp{font-family:var(--f-display);font-weight:600;letter-spacing:-.015em}
+.disp-ar{font-family:var(--f-display-ar);font-weight:600;line-height:1.3}
+
+/* ---------- buttons, chips ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;font-weight:650;font-size:16px;padding:8px 20px;transition:background-color .2s,color .2s}
+.btn.s{background:var(--straw);color:var(--ink)}
+.btn.o{border:1.5px solid var(--straw);color:var(--straw)}
+.btn.i{background:var(--ink);color:var(--straw)}
+.btn.w{width:100%;min-height:52px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:16px;padding:4px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.chip svg{flex:none}
+.chip.season{background:var(--sig-season)} .chip.wait{background:var(--sig-wait)} .chip.sent{background:var(--sig-sent)} .chip.err{background:var(--sig-err)}
+.on-dark .chip{color:var(--ink)}
+.on-dark .chip.season{background:var(--sig-season-l)} .on-dark .chip.wait{background:var(--sig-wait-l)} .on-dark .chip.sent{background:var(--sig-sent-l)} .on-dark .chip.err{background:var(--sig-err-l)}
+.chip:lang(ar){font-size:13px}
+
+/* ---------- THE CARD: 350 x 221 (85.6 x 54 mm) ---------- */
+.cw{position:relative;flex:none}
+.card{direction:ltr;position:absolute;left:0;top:0;width:350px;height:221px;transform-origin:0 0;perspective:1200px;cursor:pointer;text-align:left}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.3,.7,.2,1)}
+.card.flipped .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 8px 24px rgba(0,0,0,.36)}
+.card .b{transform:rotateY(180deg)}
+.flat .card .f,.flat .card .b{box-shadow:none}
+.card .mat{position:absolute;inset:0}
+.card .names{position:absolute;left:16px;right:16px;top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.card .en{font-family:var(--f-card);font-stretch:72%;font-weight:750;font-size:24px;line-height:1}
+.card .arn{font-family:var(--f-card-ar);font-stretch:75%;font-weight:700;font-size:24px;line-height:1.2;text-align:right;direction:rtl}
+.card .seas{position:absolute;left:16px;right:16px;top:68px;display:flex;justify-content:space-between;gap:8px;padding-top:4px;font-size:12px;font-weight:600;border-top:1px solid var(--hair)}
+.card .seas .sa{font-family:var(--f-text-ar);font-size:13px;direction:rtl;line-height:16px}
+.card .craft{position:absolute;left:16px;top:100px;width:192px;font-size:12px;line-height:16px}
+.card .town{position:absolute;left:16px;bottom:20px;font-size:12px;font-weight:600}
+.card .town span{font-family:var(--f-text-ar);font-size:13px}
+.card .qrt{position:absolute;right:16px;bottom:20px;background:#fff;border-radius:4px;padding:4px}
+.card .edge{position:absolute;left:0;right:0;bottom:0;height:12px;background-image:var(--plait);background-size:32px 12px}
+.card .photo{position:absolute;right:96px;bottom:20px;width:64px;height:64px;border-radius:8px;overflow:hidden}
+/* materials: the family's own */
+.k-date .f{background:#4a2414;color:#f3e2c4;--hair:rgba(243,226,196,.32)}
+.k-honey .f{background:#d58f27;color:#26170e;--hair:rgba(38,23,14,.3)}
+.k-honey .mat{background-image:var(--comb);background-size:20.78px 36px}
+.k-sadu .f{background:#eee4d2;color:#231812;--hair:rgba(35,24,18,.25)}
+.k-sadu .mat{top:128px;bottom:auto;height:44px;background-image:var(--sadu);background-size:24px 44px}
+.k-sadu .craft{white-space:nowrap}
+.k-oud .f{background:#16110e;color:#dcbb72;--hair:rgba(220,187,114,.35)}
+.k-oud .mat.frame{inset:8px 8px 16px;border:1px solid rgba(220,187,114,.55);border-radius:8px}
+.k-food .f{background:#9e432a;color:#fff3e6;--hair:rgba(255,243,230,.32)}
+.k-food .mat{background-image:var(--sesame);background-size:16px 16px}
+.k-plain .f{background:#5c4a3a;color:#f6ecdc;--hair:rgba(246,236,220,.3)}
+/* back */
+.card .b{background-color:#dcc28a;background-image:var(--weave);background-size:12px 12px}
+.card .bp{position:absolute;inset:8px;background:#fbf7ef;color:var(--ink);border-radius:8px;padding:12px;display:grid;grid-template-columns:96px 1fr;grid-template-rows:1fr auto;gap:8px 12px}
+.card .bp .info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.card .bp .bn{font-family:var(--f-card);font-stretch:75%;font-weight:750;font-size:18px;line-height:1.05}
+.card .bp .lbl{font-size:12px;line-height:16px;color:var(--ink-mu)}
+.card .bp .val{font-size:13px;font-weight:650;line-height:16px}
+.card .bp .acts{grid-column:1/-1;display:flex;gap:8px}
+.card .bp .acts button{flex:1;font-size:13px;font-weight:700;min-height:48px;padding:4px 8px;border-radius:999px;border:1.5px solid var(--ink);transition:background-color .2s,color .2s}
+.card .bp .acts .wa{background:var(--ink);color:var(--straw)}
+.card .bp .acts [aria-pressed=true]{background:var(--sig-wait);border-color:var(--sig-wait);color:#fff}
+.card .bp[dir=rtl]{font-family:var(--f-text-ar)}
+.card .bp[dir=rtl] .bn{font-family:var(--f-card-ar);font-stretch:75%;font-weight:700;font-size:18px;line-height:1.3}
+.card .bp[dir=rtl] .lbl{font-size:13px}
+.card .bp[dir=rtl] .val{font-size:14px}
+.card .bp[dir=rtl] .acts button{font-size:14px}
+.card .bp .pr{font-size:12px;line-height:16px}
+.card .bp .pfoot{grid-column:1/-1;font-size:11px;line-height:14px;color:var(--ink-mu);display:flex;flex-direction:column;gap:0}
+.card .bp .pfoot .mk{align-self:flex-end;font-size:11px}
+/* stacks */
+.stack{position:relative}
+.stack .cw{position:absolute;left:0;transition:top .4s cubic-bezier(.3,.7,.2,1)}
+.stack .cw .chip{position:absolute;top:-14px;z-index:3;right:16px}
+.stack[dir=rtl] .cw .chip{right:auto;left:16px}
+
+/* phones */
+.phone{width:390px;height:844px;border-radius:52px;border:12px solid #0e0d0c;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.phone .island{position:absolute;top:8px;left:50%;width:112px;height:32px;margin-left:-56px;background:#000;border-radius:20px;z-index:20}
+.phone .sb{height:48px;display:flex;justify-content:space-between;align-items:center;padding:8px 24px 0;font-size:14px;font-weight:600}
+.scr{position:relative;height:calc(100% - 48px);padding:4px 20px 20px;overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
+  .card .in{transition:none!important}
+  .card.flipped .in{transform:none}
+  .card .b{transform:none;opacity:0;transition:opacity .2s!important}
+  .card.flipped .b{opacity:1}
+}
+
+body{background:var(--ground)}
+.book{max-width:1280px;margin:0 auto;padding:0 52px 96px}
+.cover{min-height:720px;display:grid;grid-template-columns:1fr 520px;gap:48px;align-items:center;padding:64px 0;border-bottom:1px solid var(--line)}
+.cover h1{font-family:var(--f-display);font-weight:600;font-size:64px;line-height:68px;letter-spacing:-.02em}
+.cover .ar1{font-family:var(--f-display-ar);font-weight:600;font-size:52px;line-height:68px;color:var(--straw)}
+.cover p{font-size:20px;line-height:32px;color:#e2d4bb;margin-top:20px;max-width:560px}
+.meta{display:flex;gap:24px;margin-top:28px;font-size:14px;color:var(--tx-mu)}
+.toc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:28px 0;border-bottom:1px solid var(--line)}
+.toc a{display:flex;gap:8px;align-items:baseline;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--tx);text-decoration:none;font-size:14px;line-height:20px}
+.toc a b{font-family:var(--f-display);font-weight:600;color:var(--straw);font-size:16px}
+.ch{padding:72px 0 24px;border-bottom:1px solid var(--line)}
+.chh{display:grid;grid-template-columns:96px 1fr auto;gap:20px;align-items:baseline;margin-bottom:24px}
+.chh .no{font-family:var(--f-display);font-weight:600;font-size:64px;line-height:64px;color:var(--straw);font-variant-numeric:lining-nums}
+.chh h2{font-family:var(--f-display);font-weight:600;font-size:40px;line-height:48px;letter-spacing:-.015em}
+.chh .ar{font-family:var(--f-display-ar);font-weight:600;font-size:44px;line-height:56px;color:var(--tx-mu)}
+.lead{font-size:20px;line-height:32px;color:#e2d4bb;max-width:880px;margin-bottom:24px}
+h3.sub{font-family:var(--f-display);font-weight:600;font-size:24px;line-height:32px;margin:40px 0 12px}
+p.t,li.t{font-size:16px;line-height:24px;color:#e2d4bb;max-width:860px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pan{background:var(--ground-2);border:1px solid var(--line);border-radius:12px;padding:20px}
+.pan h4{font-size:16px;line-height:24px;font-weight:650;margin-bottom:8px}
+.pan p,.pan li{font-size:14px;line-height:20px;color:#e2d4bb}
+.pan ul{padding-left:20px}
+.pan:lang(ar) p,.pan:lang(ar) li{font-size:16px;line-height:28px}
+.paper{background:var(--paper);color:var(--ink);border-radius:12px;padding:20px}
+.dec{background:var(--paper);color:var(--ink);border-radius:12px;padding:20px 24px;margin:20px 0;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.dec .tag{font-weight:700;font-size:14px;background:var(--ink);color:var(--straw);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.dec p{font-size:16px;line-height:24px}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;line-height:20px;margin-top:8px}
+.tb th{text-align:left;font-weight:650;color:var(--tx-mu);padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.tb td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--tx)}
+.tb td.mono,.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.sw2{display:inline-block;width:40px;height:28px;border-radius:4px;vertical-align:middle;border:1px solid rgba(255,255,255,.12)}
+.pass{color:var(--sig-season-l);font-weight:700}
+.fail{color:var(--sig-err-l);font-weight:700}
+.lk{display:flex;align-items:center;justify-content:center;min-height:180px;border-radius:12px;position:relative}
+.lk.dark{background:var(--ground-2);border:1px solid var(--line)}
+.lk.pap{background:var(--paper);color:var(--ink)}
+.lk.str{background:var(--straw);color:var(--ink)}
+#ratio{outline:1px solid var(--line)}
+.cap2{font-size:13px;line-height:20px;color:var(--tx-mu);margin-top:8px}
+.wm{display:inline-flex;align-items:baseline;gap:.2em;white-space:nowrap}
+.wm .l{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em}
+.wm .d{color:var(--straw-d)}
+.wm .a{font-family:var(--f-display-ar);font-weight:600;font-size:1.2em;line-height:1}
+.wm.st{flex-direction:column;align-items:center;gap:0}
+.mis{position:relative}
+.mis .x{position:absolute;top:8px;right:8px}
+.spec{font-size:14px;line-height:20px;color:#e2d4bb}
+.spec .row{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.spec .row .l{font-size:12px;color:var(--tx-mu)}
+.ico{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.ico div{background:var(--ground-2);border:1px solid var(--line);border-radius:12px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--tx-mu);text-align:center}
+.raw{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:20px;white-space:pre-wrap;background:#140c07;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--tx)}
+.raw:lang(ar){font-family:var(--f-text-ar);font-size:15px;line-height:26px}
+.bub{background:#232b30;color:#e9edef;border-radius:12px;border-top-left-radius:4px;padding:8px 12px;font-size:15px;line-height:22px;white-space:pre-line;max-width:360px}
+.bub:lang(ar){font-size:16px;line-height:28px;border-top-left-radius:12px;border-top-right-radius:4px;margin-left:auto}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:12px}
+.tpl h4{grid-column:1/-1;font-size:16px;font-weight:650}
+.tpl h4 small{font-weight:400;color:var(--tx-mu);font-size:14px;margin-left:8px}
+.grey .card,.grey .cw{filter:grayscale(1) contrast(1.05)}
+.motion-demo{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.anat{position:relative;width:1176px;height:420px}
+.anat .co{position:absolute;font-size:13px;line-height:18px;color:var(--tx)}
+.anat .co b{color:var(--straw);font-family:var(--f-display);font-size:16px;margin-right:4px}
+.sw .mat{position:absolute;inset:0}
+.sw.k-sadu .mat{top:8px;height:22px;background-size:12px 22px}
+.sw.k-oud .mat.frame{inset:4px;border-radius:4px}
+
+</style>
+</head>
+<body>
+<div class="chrome"><b>Baqi · باقي</b><span>Brand book v1.0 · 16 Dec 2026</span><a href="baqi-v3.html">Open the v3 concept</a><span class="tag">Concept · sample data</span></div>
+<div class="surface on-dark">
+<div class="book">
+
+<section class="cover">
+  <div>
+    <h1>Baqi brand book</h1>
+    <div class="ar1" lang="ar">دليل هوية باقي</div>
+    <p>How Baqi looks, sounds and prints. Written for three readers: the team that builds it, the Al Dhafra families who use it, and the print shop that makes their cards. It follows our philosophy, <i>Made of here · <span lang="ar">من هنا</span></i>: a screen should be made of the same things as the life it serves.</p>
+    <div class="meta"><span>Version 1.0</span><span>16 December 2026</span><span>Arabic copy waiting for a fluent reader's sign-off</span></div>
+  </div>
+  <div id="coverCards" style="position:relative;height:480px"></div>
+</section>
+
+<nav class="toc" id="toc"></nav>
+
+<!-- 0 -->
+<section class="ch" id="c0"><div class="chh"><span class="no">0</span><h2>How to use this book</h2><span class="ar" lang="ar">كيف تستخدم هذا الدليل</span></div>
+  <div class="g3">
+    <div class="pan"><h4>If you build Baqi</h4><p>Read it all. Every screen must pass the seven checks below before it ships. The tokens on these pages are the ones in the code.</p></div>
+    <div class="pan"><h4>If you are a family on Baqi</h4><p>Read chapter 6 (your card), chapter 8 (your photos) and chapter 10 (your messages). You choose your name, your craft, your town and your months. We do the rest.</p></div>
+    <div class="pan"><h4>If you print the cards</h4><p>Read chapter 6, "Print spec", and chapter 3's CMYK column. Uncoated card, both sides, 3 mm bleed. Proof in black and white first.</p></div>
+  </div>
+  <h3 class="sub">The seven rules that matter</h3>
+  <table class="tb" id="rules"></table>
+</section>
+
+<!-- 1 -->
+<section class="ch" id="c1"><div class="chh"><span class="no">1</span><h2>Why Baqi exists</h2><span class="ar" lang="ar">لماذا باقي</span></div>
+  <p class="lead">Visitors buy dates, honey, oud and sadu from Al Dhafra families at the festivals, then go home and lose them. Baqi gives each family a card. Visitors keep the card on their phone, and the family can tell them, once, when the season comes back.</p>
+  <div class="g3">
+    <div class="pan"><h4>Our promise</h4><p>Keep the family you met at the festival, all year.</p><p lang="ar" style="font-size:18px;line-height:32px;margin-top:8px">احتفظ بالأسرة التي التقيتها في المهرجان، طوال العام.</p></div>
+    <div class="pan"><h4>Who it is for</h4><ul><li>Families who sell what they make: honey, dates, oud, sadu, home food.</li><li>Visitors from Abu Dhabi, Al Ain, Dubai and beyond who want to buy again.</li></ul></div>
+    <div class="pan"><h4>What Baqi is not</h4><ul><li>Not a marketplace: no checkout, no commission.</li><li>Not a delivery service: orders go to the family's own WhatsApp.</li><li>Not a feed: no likes, no ads, no reminders for the sake of it.</li></ul></div>
+  </div>
+  <div class="dec"><span class="tag">The name</span><p><b lang="ar" style="font-family:var(--f-display-ar);font-size:22px">باقي</b> means "remaining, still here". The family is still here after the festival ends, and so is their card.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="ch" id="c2"><div class="chh"><span class="no">2</span><h2>Name and wordmark</h2><span class="ar" lang="ar">الاسم والشعار</span></div>
+  <p class="lead">Baqi is the tray, not the dates. Our name is set, not drawn as a logo: Fraunces for <i>Baqi</i>, Markazi Text for <span lang="ar">باقي</span>, one step larger, on a shared baseline, joined by a middle dot.</p>
+  <div class="g3" id="lockups"></div>
+  <div class="dec"><span class="tag">Decision</span><p><b>The two-card mark from v2 stays, but only as an icon.</b> It is used as the app icon, the favicon and the WhatsApp profile picture, at 16 to 48 px. It never sits next to the wordmark and never appears on a family's card. Reason: rule 2, "the family's name, not ours". The stacked cards count something real (cards kept), so it may stay as a small sign.</p></div>
+  <div class="g2">
+    <div class="pan"><h4>Clear space and minimum size</h4><div id="clear"></div>
+      <div class="spec" style="margin-top:12px">
+        <div class="row"><span class="l">Unit</span><span>1 nuqta (n) = the height of one dot of the ق in <span lang="ar">باقي</span>. At 24 px Latin it is about 4 px.</span></div>
+        <div class="row"><span class="l">Clear space</span><span>4 n on every side. Nothing else enters the dashed box.</span></div>
+        <div class="row"><span class="l">Minimum, side by side</span><span>22 mm wide in print · 88 px on screen</span></div>
+        <div class="row"><span class="l">Minimum, stacked</span><span>12 mm wide in print · 48 px on screen</span></div>
+        <div class="row"><span class="l">Minimum, Arabic only</span><span>10 mm wide in print · 40 px on screen</span></div>
+      </div></div>
+    <div class="pan"><h4>The icon</h4><div id="icons" style="display:flex;gap:24px;align-items:flex-end;margin:12px 0"></div><p>Two cards, the front one khoos straw with one dyed strand. Only at 16, 24 and 48 px. Never with text beside it.</p>
+      <h4 style="margin-top:20px">Colourways</h4><p>Straw text on the date-brown ground. Ink on paper. Ink on straw. Nothing else: never on a family's material colour, never in copper or a signal colour.</p></div>
+  </div>
+  <h3 class="sub">Misuse</h3>
+  <div class="g3" id="misuse"></div>
+</section>
+
+<!-- 3 -->
+<section class="ch" id="c3"><div class="chh"><span class="no">3</span><h2>Colour</h2><span class="ar" lang="ar">الألوان</span></div>
+  <p class="lead">Colour is a material, not a palette. The shell stays quiet and the same everywhere. Each family's card brings its colour from what the family makes. Status uses four fixed signal colours that never come from an item.</p>
+  <h3 class="sub">The quiet shell</h3>
+  <div id="ratio" style="display:flex;height:48px;border-radius:8px;overflow:hidden;margin-bottom:12px"></div>
+  <p class="cap2">Rough share of a screen: date-brown ground about 70%, straw and text 15%, paper 10%, family materials and signals 5%.</p>
+  <table class="tb" id="shell"></table>
+  <h3 class="sub">Family materials: one per craft</h3>
+  <table class="tb" id="mats"></table>
+  <div class="dec"><span class="tag">A new craft</span><p>Photograph the material in daylight, untinted, on a white sheet. Take the mid-tone of the material itself (not the jar, not the stall). Change only its lightness until the name passes 4.5:1 against it, in dark or light text. Draw its texture from the craft's own structure in 1-nuqta lines (weave, comb, grain), or leave it plain. Add a row to this table with the material named. If there is no honest material colour, use the plain card (#5c4a3a, "palm-trunk") with the plait edge.</p></div>
+  <h3 class="sub">Signals: status only</h3>
+  <table class="tb" id="sigs"></table>
+  <h3 class="sub">Contrast, measured</h3>
+  <p class="t">Every pair below is computed in this page from the hex values with the WCAG 2.2 formula (the same function runs on the v3 concept). AA needs 4.5:1 for text, 3:1 for large text (24 px, or 19 px bold) and for icons and borders. CMYK values are naive conversions for a first proof: ask the print shop to match on uncoated stock.</p>
+  <table class="tb" id="contrast"></table>
+  <div class="dec"><span class="tag">Copper rule</span><p id="copperRule"></p></div>
+</section>
+
+<!-- 4 -->
+<section class="ch" id="c4"><div class="chh"><span class="no">4</span><h2>Typography</h2><span class="ar" lang="ar">الخطوط</span></div>
+  <p class="lead">Two scripts, neither translated. We tested three pairings on the line "Umm Saeed's sidr honey · <span lang="ar">عسل سدر أم سعيد</span>" at 16 px, 18 px, display size and card size (9 pt, about 12 px), on the date-brown ground and on the honey card.</p>
+  <div id="fonttest"></div>
+  <div class="dec"><span class="tag">Decision: A</span><p><b>Fraunces with Markazi Text for display, Instrument Sans with IBM Plex Sans Arabic for text, condensed Archivo with condensed Noto Sans Arabic for card names.</b> Markazi has the same warm, contrasted stroke as Fraunces, so the headline mismatch from v2 (square Kufi next to a soft serif) is gone. At 16 and 18 px, Plex Sans Arabic one step up sits level with Instrument Sans. Noto Sans Arabic is the only free Arabic with a width axis, so the card's Arabic name can be as narrow, and as large, as the English. C (Readex Pro) gave the most even 12 px line, but it loses Instrument Sans's character and is the look of the old app. B keeps Kufi on the card, which reads as a sign, not a family's name.</p></div>
+  <h3 class="sub">Roles</h3>
+  <table class="tb" id="roles"></table>
+  <h3 class="sub">Scale on the nuqta grid</h3>
+  <p class="t">Latin sizes and every line height are multiples of 4 px. Arabic is one optical step larger: × 1.125 at text sizes and × 1.2 at display sizes, rounded to 2 px, with a line height of about 1.7 for text. Arabic is never letter-spaced, never in italics, never in capitals.</p>
+  <table class="tb" id="scale"></table>
+  <div class="g2" style="margin-top:20px">
+    <div class="pan"><h4>Numerals</h4><p>Western digits (0–9) for all data in both languages: prices, phone numbers, dates, counts. UAE phone numbers and stall prices are written this way, and they must copy straight into WhatsApp. Prices and ledgers use <span class="mono">font-variant-numeric: lining-nums tabular-nums</span>.</p>
+      <p style="margin-top:8px"><span class="mono">AED 350</span> · <bdi lang="ar">350 درهمًا</bdi> · <bdi dir="ltr" class="mono">050 418 2290</bdi></p></div>
+    <div class="pan"><h4>Fallbacks</h4><p>All six families are free (SIL Open Font License) from Google Fonts, for the print shop too. If they fail to load, the stacks fall back to the phone's own sans and Arabic. The card still reads, because size and weight carry the hierarchy, not the font.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="ch" id="c5"><div class="chh"><span class="no">5</span><h2>Bilingual and right to left</h2><span class="ar" lang="ar">لغتان بمنزلة واحدة</span></div>
+  <p class="lead">Arabic and English have equal rank. Pages mirror for Arabic; physical things do not. A card is a printed object, so it reads the same in both languages: English name on the left, Arabic name on the right.</p>
+  <table class="tb" id="mirror"></table>
+  <h3 class="sub">Mixed lines</h3>
+  <div class="g2" id="mixed"></div>
+</section>
+
+<!-- 6 -->
+<section class="ch" id="c6"><div class="chh"><span class="no">6</span><h2>The family card</h2><span class="ar" lang="ar">بطاقة الأسرة</span></div>
+  <p class="lead">The card is the product. It is a credit-card-sized object, made of the family's own material and edged with a khoos plait, the same on the stall and on the phone. The family's name leads. Our name is never on the front.</p>
+  <h3 class="sub">Anatomy</h3>
+  <div class="anat" id="anat"></div>
+  <div class="g2" style="margin-top:20px">
+    <div class="pan"><h4>Proportions</h4><div id="prop"></div></div>
+    <div class="pan"><h4>The khoos plait edge</h4><div id="plaitSpec"></div></div>
+  </div>
+  <h3 class="sub">One texture per craft</h3>
+  <div class="g3" id="crafts"></div>
+  <h3 class="sub">No photo needed</h3>
+  <div class="g2">
+    <div class="pan"><p>The card is complete without a photo. Many families prefer no portraits, so nothing on the card waits for one. A family may add one photo to their phone page: hands and the material, never a face without consent. Without it, the page shows the craft's own material, never an empty avatar.</p></div>
+    <div id="nophoto" style="display:flex;gap:20px"></div>
+  </div>
+  <h3 class="sub">The back: the season ring</h3>
+  <div class="g2" id="backs"></div>
+  <p class="t" style="margin-top:12px">Twelve segments, one per month, clockwise from January at the top, like a clock. It never mirrors. Filled segments are the family's months in their material colour; the dot marks today. On screen the centre says what that means now ("Now, in season" or "back in Feb"); in print it shows the months.</p>
+  <h3 class="sub">Print spec</h3>
+  <div class="g2">
+    <div class="spec pan">
+      <div class="row"><span class="l">Size</span><span>85.6 × 54 mm (ISO ID-1, credit card). 10 to an A4 sheet.</span></div>
+      <div class="row"><span class="l">Bleed and safe area</span><span>3 mm bleed on every side (91.6 × 60 mm artwork). Keep text 3 mm inside the trim.</span></div>
+      <div class="row"><span class="l">Corners</span><span>3 mm radius, or square if the shop cannot round.</span></div>
+      <div class="row"><span class="l">Stock</span><span>Uncoated card, 300–350 gsm. Both sides, long-edge flip.</span></div>
+      <div class="row"><span class="l">QR</span><span>18 mm, black on white, 3 mm quiet zone.</span></div>
+      <div class="row"><span class="l">Smallest text</span><span>8 pt Latin, 9 pt Arabic. No reversed hairline Arabic.</span></div>
+      <div class="row"><span class="l">Proof</span><span>First proof on a black-and-white photocopier. If the names read, print in colour.</span></div>
+    </div>
+    <div><div class="grey" id="greyTest" style="display:flex;flex-wrap:wrap;gap:12px"></div><p class="cap2">Greyscale photocopy test: all five crafts in black and white. Every name still reads, because names are dark on light or light on dark, never colour on colour.</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="ch" id="c7"><div class="chh"><span class="no">7</span><h2>Pattern and texture</h2><span class="ar" lang="ar">النقش والملمس</span></div>
+  <p class="lead">Heritage pattern is structure, not costume. A pattern either counts something real or is the family's own material on its own card.</p>
+  <div class="g3">
+    <div class="pan"><h4>A ring segment is a month</h4><div id="pt1" style="margin:8px 0"></div><p>The season ring has twelve segments because the year has twelve months.</p></div>
+    <div class="pan"><h4>A plait strand is a kept card</h4><div id="pt2" style="margin:8px 0;display:flex;flex-direction:column;gap:8px"></div><p>In the wallet the plait gains one strand for each card kept. It replaces a number on public screens.</p></div>
+    <div class="pan"><h4>Sadu only on the sadu card</h4><div id="pt3" style="margin:8px 0"></div><p>Sadu is Hessa's material, so it is on Hessa's card. It is never Baqi's decoration, never a page border, never a background.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="ch" id="c8"><div class="chh"><span class="no">8</span><h2>Photography</h2><span class="ar" lang="ar">التصوير</span></div>
+  <p class="lead">Photos are the family's, taken on their own phone. We never tint them into our colours: the honey must look like their honey.</p>
+  <div class="g4" id="photo"></div>
+</section>
+
+<!-- 9 -->
+<section class="ch" id="c9"><div class="chh"><span class="no">9</span><h2>Icons</h2><span class="ar" lang="ar">الأيقونات</span></div>
+  <p class="lead">Drawn on a 24 px grid, 1.5 px stroke, round joins, no fills except the in-season dot. Icons sit next to a word on visitor screens; they never replace it.</p>
+  <div class="ico" id="icoGrid"></div>
+</section>
+
+<!-- 10 -->
+<section class="ch" id="c10"><div class="chh"><span class="no">10</span><h2>Voice and tone</h2><span class="ar" lang="ar">الصوت والنبرة</span></div>
+  <p class="lead">Two guides, written separately. The Arabic is not a translation of the English; each is written the way that language is spoken to a neighbour.</p>
+  <div class="g2">
+    <div class="pan"><h4>English</h4>
+      <p><b>Voice:</b> plain, warm, specific. Name the family, the thing and the month.</p>
+      <p style="margin-top:8px"><b>Tone, by moment:</b></p>
+      <ul><li>At the stall: short and physical. "Keep this card."</li><li>On the list: say what will happen, once, and who sees the number.</li><li>On the family's board: practical, like a ledger. "38 waiting."</li><li>In a message: the family's voice, not ours.</li></ul>
+      <p style="margin-top:8px"><b>We say:</b> keep, card, list, ready, season, family. <b>We avoid:</b> deals, exclusive, don't miss out, we miss you, followers, any exclamation mark.</p></div>
+    <div class="pan" lang="ar" dir="rtl"><h4>العربية</h4>
+      <p><b>الصوت:</b> بسيط ودافئ ودقيق. نذكر اسم الأسرة والمنتج والشهر.</p>
+      <p style="margin-top:8px"><b>النبرة حسب الموقف:</b></p>
+      <ul style="padding-right:20px;padding-left:0"><li>عند البسطة: جملة قصيرة تدعو إلى فعل واحد: «احتفظ بالبطاقة».</li><li>في القائمة: نقول ما سيحدث مرة واحدة، ومن يرى الرقم.</li><li>في لوحة الأسرة: لغة عملية مثل دفتر الحساب: «38 في الانتظار».</li><li>في الرسالة: صوت الأسرة نفسها، لا صوتنا.</li></ul>
+      <p style="margin-top:8px"><b>نستخدم:</b> البطاقة، القائمة، جاهز، الموسم، الأسرة. <b>نتجنّب:</b> العروض الحصرية، لا تفوّت الفرصة، اشتقنا إليك، علامات التعجب.</p>
+      <p style="margin-top:8px">نكتب بالعربية الفصحى القريبة من لهجة أهل الخليج، ونخاطب الأسرة بما تخاطب به زبائنها: «ردّوا على هذه الرسالة».</p></div>
+  </div>
+  <h3 class="sub">WhatsApp templates</h3>
+  <p class="t">WhatsApp has no fonts or colours, only <span class="mono">*bold*</span> and <span class="mono">_italic_</span>. Every message opens with the family's name and ends by naming its trigger. Rule 3 allows two message types to visitors: <b>Ready</b> and <b>Season soon</b>. The thank-you is a reply the family sends by hand; the onboarding link goes to the family, never to visitors.</p>
+  <div id="tpls"></div>
+</section>
+
+<!-- 11 -->
+<section class="ch" id="c11"><div class="chh"><span class="no">11</span><h2>Motion</h2><span class="ar" lang="ar">الحركة</span></div>
+  <p class="lead">Three moves, and nothing else. Try them.</p>
+  <div class="g3">
+    <div class="pan"><h4>Flip · 480 ms</h4><p>The card turns over on its vertical axis, ease <span class="mono">cubic-bezier(.3,.7,.2,1)</span>. Tap the card.</p><div id="mFlip" style="margin-top:12px;height:140px"></div></div>
+    <div class="pan"><h4>Keep · 400 ms</h4><p>The card shrinks into the wallet tray, and the plait gains a strand.</p><div style="margin-top:12px;display:flex;gap:16px;align-items:center"><button class="btn s" id="mKeepBtn">Keep</button><div id="mKeep"></div></div></div>
+    <div class="pan"><h4>Fade · 200 ms</h4><p>Every state change (waiting to sent, a chip appearing) is a 200 ms fade. No slides, no bounces.</p><div style="margin-top:12px;display:flex;gap:16px;align-items:center"><button class="btn o" id="mFadeBtn">Send</button><span id="mFade" style="transition:opacity .2s"></span></div></div>
+  </div>
+  <div class="dec"><span class="tag">Reduced motion</span><p>If the phone asks for reduced motion, the card does not rotate: the back fades in over 200 ms. Keep does not fly; a "Kept" chip fades in. Nothing else changes, because nothing else moves.</p></div>
+</section>
+
+<!-- 12 -->
+<section class="ch" id="c12"><div class="chh"><span class="no">12</span><h2>Accessibility</h2><span class="ar" lang="ar">إتاحة الوصول</span></div>
+  <p class="lead">Built for the humblest moment: midday sun, one hand holding a bag, a phone at 12%, a grandmother reading Arabic at arm's length.</p>
+  <div class="g3">
+    <div class="pan"><h4>Contrast</h4><ul><li>Text 4.5:1, large text 3:1 (WCAG 2.2 AA), measured in chapter 3.</li><li>Icons, borders and chips 3:1 against what is next to them.</li><li>Key screens checked outdoors at full brightness.</li></ul></div>
+    <div class="pan"><h4>Size and touch</h4><ul><li>Visitor targets at least 44 × 44 px; the main buttons are 52 px tall.</li><li>Body 16 px Latin, 18 px Arabic. Nothing that carries meaning below 11 px.</li><li>Layouts survive 1.5× line height and 0.12 em letter spacing (SC 1.4.12), Latin only.</li></ul></div>
+    <div class="pan"><h4>Meaning</h4><ul><li>Status is colour plus icon plus word, never colour alone.</li><li>Every card is a button: "Umm Saeed's Sidr Honey, card. Tap to turn over".</li><li>The ring is labelled with its months. Every Arabic run carries <span class="mono">lang="ar"</span>.</li><li>The printed card passes the greyscale test.</li></ul></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="ch" id="c13"><div class="chh"><span class="no">13</span><h2>Applications</h2><span class="ar" lang="ar">التطبيقات</span></div>
+  <h3 class="sub" style="margin-top:0">The printed card, front and back</h3>
+  <div id="appCard" style="display:flex;gap:32px;flex-wrap:wrap"></div>
+  <div style="display:grid;grid-template-columns:auto auto 1fr;gap:40px;margin-top:40px;align-items:start">
+    <div><h3 class="sub" style="margin-top:0">A4 stall sign</h3><div id="sign"></div></div>
+    <div><h3 class="sub" style="margin-top:0">Phone page</h3><div id="phonePage"></div></div>
+    <div><h3 class="sub" style="margin-top:0">WhatsApp message</h3><div id="appWa"></div>
+      <h3 class="sub">Social post</h3><div id="social"></div></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="ch" id="c14"><div class="chh"><span class="no">14</span><h2>Governance</h2><span class="ar" lang="ar">الحوكمة</span></div>
+  <div class="g3">
+    <div class="pan"><h4>Who decides</h4><ul><li>The design lead owns this book and the tokens.</li><li>A fluent Arabic reader signs off every Arabic string before it ships. Not yet named.</li><li>Each family approves its own card, name and months before anything is printed.</li></ul></div>
+    <div class="pan"><h4>Files</h4><ul><li>This book: baqi-brand.html.</li><li>Tokens and the card: one stylesheet and one script shared with the app.</li><li>Fonts: Google Fonts, SIL Open Font License. No paid licences.</li></ul></div>
+    <div class="pan"><h4>Changes</h4><ul><li>A new craft: follow the rule in chapter 3, add its row with the material named, rerun the contrast table.</li><li>A new screen: run the seven checks in chapter 0.</li><li>Every change bumps the version: 1.0 → 1.1.</li></ul></div>
+  </div>
+  <h3 class="sub">Open items</h3>
+  <ul class="t" style="padding-left:20px"><li class="t">Fluent Arabic sign-off for every string in this book and the app.</li><li class="t">Season months confirmed by each real family; the samples here are illustrative.</li><li class="t">A print proof from a Madinat Zayed or Liwa print shop, on their stock.</li><li class="t">WhatsApp's own logo rules for the order button (we draw a generic chat bubble here).</li></ul>
+</section>
+
+</div>
+</div>
+
+<script>
+/* ===== Baqi shared: families, materials, card, ring, signals ===== */
+const NOW=11; // December
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MAR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const F=[
+ {id:"ummsaeed",k:"k-honey",en:"Umm Saeed's Sidr Honey",ar:"عسل سدر أم سعيد",short:"Umm Saeed",shortAr:"أم سعيد",what:"Sidr honey from the family hives",whatAr:"عسل سدر من مناحل الأسرة",town:"Madinat Zayed",townAr:"مدينة زايد",prod:"Sidr honey",prodAr:"عسل السدر",price:"AED 350 a kilo",priceAr:"350 درهمًا للكيلو",phone:"050 418 2290",m:[9,10,11],ring:"#b8741a",kept:3,mat:"Sidr honey, held to daylight",matAr:"عسل السدر في ضوء النهار"},
+ {id:"ummhamad",k:"k-oud",en:"Umm Hamad Oud",ar:"عود أم حمد",short:"Umm Hamad",shortAr:"أم حمد",what:"Bukhoor and oud oil, blended at home",whatAr:"بخور ودهن عود، يُخلط في البيت",town:"Mirfa",townAr:"المرفأ",prod:"Winter blends",prodAr:"خلطات الشتاء",price:"AED 220 for 3 ml",priceAr:"220 درهمًا لكل 3 مل",phone:"055 207 6631",m:[10,11,0],ring:"#8a6a2a",kept:1,mat:"Oud smoke and the gold of the oil",matAr:"دخان العود وذهب الدهن"},
+ {id:"mariam",k:"k-food",en:"Mariam's Luqaimat",ar:"لقيمات مريم",short:"Mariam",shortAr:"مريم",what:"Luqaimat and regag bread from her kitchen",whatAr:"لقيمات وخبز رقاق من مطبخها",town:"Ruwais",townAr:"الرويس",prod:"Luqaimat",prodAr:"لقيمات",price:"AED 35 a box",priceAr:"35 درهمًا للعلبة",phone:"052 770 1184",m:"all",ring:"#9e432a",kept:2,mat:"Luqaimat glazed with date syrup",matAr:"لقيمات مغطاة بالدبس"},
+ {id:"hessa",k:"k-sadu",en:"Hessa's Sadu",ar:"سدو حصة",short:"Hessa",shortAr:"حصة",what:"Sadu cushion covers, woven to order",whatAr:"أغطية وسائد من السدو، تُنسج حسب الطلب",town:"Ghayathi",townAr:"غياثي",prod:"New covers",prodAr:"أغطية جديدة",price:"AED 180 a cover",priceAr:"180 درهمًا للغطاء",phone:"056 331 9042",m:[1,2],ring:"#9e2a22",kept:5,list:true,mat:"Sadu wool: madder red, goat-hair black, undyed white",matAr:"صوف السدو: أحمر الفوة، أسود شعر الماعز، أبيض غير مصبوغ"},
+ {id:"bukhalid",k:"k-date",en:"Bu Khalid Date Farm",ar:"مزرعة بو خالد للتمور",short:"Bu Khalid",shortAr:"بو خالد",what:"Khenaizi and Khalas rutab from Liwa",whatAr:"رطب الخنيزي والخلاص من ليوا",town:"Liwa",townAr:"ليوا",prod:"Fresh rutab",prodAr:"رطب طازج",price:"AED 60 for 2 kg",priceAr:"60 درهمًا لكل 2 كغ",phone:"050 662 4410",m:[5,6,7],ring:"#5a2c16",kept:4,list:true,mat:"Khalas date flesh",matAr:"لحم تمر الخلاص"},
+];
+const by=id=>F.find(f=>f.id===id);
+const inM=(f,i)=>f.m==="all"||f.m.includes(i);
+const untilNext=f=>{if(f.m==="all"||inM(f,NOW))return 0;for(let d=1;d<12;d++)if(inM(f,(NOW+d)%12))return d;return 12};
+const nextMonth=f=>(NOW+untilNext(f))%12;
+/* months as runs, wrapping across the new year: [10,11,0] -> Nov–Jan; [5,9,10,11] -> Jun, Oct–Dec */
+function runs(m){if(m==="all"||!m.length)return [];const set=new Set(m),out=[];let start=0;while(start<12&&set.has(start)&&set.size<12)start++;
+  for(let k=0;k<12;k++){const i=(start+k)%12;if(set.has(i)){if(out.length&&out[out.length-1][1]===(i+11)%12)out[out.length-1][1]=i;else out.push([i,i])}}return out}
+const rangeOf=(f,names,sep)=>f.m==="all"?null:runs(f.m).map(([a,b])=>a===b?names[a]:names[a]+"–"+names[b]).join(sep);
+const rangeEn=f=>f.m==="all"?"All year":(f.m.length?rangeOf(f,MON,", "):"Ask me");
+const rangeAr=f=>f.m==="all"?"طوال العام":(f.m.length?rangeOf(f,MAR,"، "):"اسألوني");
+/* Coming back: in season now first, then all-year, then by months until the season starts */
+const comingBack=()=>F.slice().sort((a,b)=>{const r=f=>f.m!=="all"&&inM(f,NOW)?0:f.m==="all"?1:2;return r(a)-r(b)||untilNext(a)-untilNext(b)||b.kept-a.kept}).map(f=>f.id);
+
+/* ---- materials as SVG ---- */
+const uri=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const X='xmlns="http://www.w3.org/2000/svg"';
+const RS=document.documentElement.style;
+/* khoos plait: strands 1 nuqta wide on a 2-nuqta column, 3 nuqta tall; one strand in four dyed */
+function plaitSVG(cols=4,dyedEvery=4,h=12,col=8){let p="";for(let c=0;c<cols;c++){const x=c*col,d=(c%dyedEvery)===dyedEvery-2,w=col/2;
+  p+=`<path d="M${x} 0h${w}l${w} ${h/2}h-${w}z" fill="${d?"#7a2b1f":c%2?"#e0c58a":"#ead39c"}" stroke="#9a7b3f" stroke-width=".4"/><path d="M${x+w} ${h/2}h${w}l-${w} ${h/2}h-${w}z" fill="${d?"#5e2017":c%2?"#c4a463":"#cfb071"}" stroke="#9a7b3f" stroke-width=".4"/>`}
+  return `<svg ${X} width="${cols*col}" height="${h}"><rect width="${cols*col}" height="${h}" fill="#b8975a"/>${p}</svg>`}
+RS.setProperty("--plait",uri(plaitSVG()));
+RS.setProperty("--weave",uri(`<svg ${X} width="12" height="12"><rect width="12" height="12" fill="#dcc28a"/><g stroke="#c2a467" stroke-width=".8"><path d="M2 0v6M4 0v6M0 8h6M0 10h6M8 6v6M10 6v6M6 2h6M6 4h6"/></g><path d="M0 6h12M6 0v12" stroke="#b39456" stroke-width=".6"/></svg>`));
+RS.setProperty("--comb",uri(`<svg ${X} width="20.78" height="36"><path d="M10.39 0L20.78 6V18L10.39 24L0 18V6Z M10.39 24V36" fill="none" stroke="#7a4708" stroke-opacity=".28" stroke-width="1.1"/></svg>`));
+RS.setProperty("--sadu",uri(`<svg ${X} width="24" height="44"><rect width="24" height="44" fill="#1d1613"/><rect y="4" width="24" height="2" fill="#f3ece0"/><rect y="6" width="24" height="13" fill="#9e2a22"/><path d="M0 19l6-11 6 11zM12 19l6-11 6 11z" fill="#f3ece0"/><rect y="19" width="24" height="2" fill="#f3ece0"/><circle cx="6" cy="25.5" r="1.5" fill="#f3ece0"/><circle cx="18" cy="25.5" r="1.5" fill="#f3ece0"/><rect y="30" width="24" height="2" fill="#f3ece0"/><rect y="32" width="24" height="10" fill="#9e2a22"/><path d="M6 33l4 4-4 4-4-4zM18 33l4 4-4 4-4-4z" fill="#1d1613"/></svg>`));
+RS.setProperty("--sesame",uri(`<svg ${X} width="16" height="16"><ellipse cx="4" cy="5" rx="1.7" ry=".9" transform="rotate(-30 4 5)" fill="#ffe7cf" fill-opacity=".2"/><ellipse cx="12" cy="12" rx="1.7" ry=".9" transform="rotate(25 12 12)" fill="#ffe7cf" fill-opacity=".2"/></svg>`));
+RS.setProperty("--mat",uri(`<svg ${X} width="16" height="16"><rect width="16" height="16" fill="#21140c"/><g stroke="#2c1b11" stroke-width="1.2"><path d="M2 0v8M5 0v8M0 10h8M0 13h8M10 8v8M13 8v8M8 2h8M8 5h8"/></g></svg>`));
+const frond=`<svg class="mat" viewBox="0 0 350 221" aria-hidden="true"><g fill="none" stroke="#f0d6aa" stroke-opacity=".16" stroke-width="1.4" stroke-linecap="round">${(()=>{let d="M190 235 Q270 120 372 40";for(let t=.08;t<1;t+=.055){const x=(1-t)*(1-t)*190+2*(1-t)*t*270+t*t*372,y=(1-t)*(1-t)*235+2*(1-t)*t*120+t*t*40;const L=34*Math.sin(Math.PI*Math.min(1,t*1.1))+6;d+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(-L*.25).toFixed(1)} ${(-L).toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}l${L.toFixed(1)} ${(L*.15).toFixed(1)}`}return `<path d="${d}"/>`})()}</g></svg>`;
+const smoke=`<div class="mat frame"></div><svg class="mat" viewBox="0 0 350 221" aria-hidden="true"><g fill="none" stroke="#dcbb72" stroke-opacity=".22" stroke-width="1.2"><path d="M300 200c-30-30 20-50-6-80s14-50-10-90"/><path d="M318 200c-24-26 16-44-4-72s10-46-6-80"/></g></svg>`;
+const matFor=k=>k==="k-date"?frond:k==="k-oud"?smoke:`<div class="mat"></div>`;
+
+/* ---- QR (decorative, deterministic) ---- */
+function qr(seed,px=56){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;return h/4294967296};
+ const N=25,cells=[];const fd=(x,y)=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++){if(i==0||j==0||i==6||j==6||(i>1&&i<5&&j>1&&j<5))cells.push([x+i,y+j])}};fd(0,0);fd(N-7,0);fd(0,N-7);
+ const inF=(x,y)=>(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);for(let x=0;x<N;x++)for(let y=0;y<N;y++)if(!inF(x,y)&&rnd()>.52)cells.push([x,y]);
+ return `<svg width="${px}" height="${px}" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#111" d="${cells.map(([x,y])=>`M${x} ${y}h1v1h-1z`).join("")}"/></svg>`}
+
+/* ---- season ring: 12 segments = 12 months, clockwise from January at the top, never mirrored ---- */
+function ring(f,size,{labels=false,lang="en",center="status",dark=false,ink="#26170e",off}={}){
+  const c=size/2,pad=labels?24:2,R=c-pad,w=labels?20:Math.max(8,size*.12),r=R-w;let o="";
+  const P=(a,rr)=>[c+rr*Math.cos(a),c+rr*Math.sin(a)];
+  const offc=off||(dark?"#3a2618":"#e6dccb");
+  for(let i=0;i<12;i++){const a0=(-90+i*30+1.6)*Math.PI/180,a1=(-90+(i+1)*30-1.6)*Math.PI/180;
+    const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
+    o+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${inM(f,i)?f.ring:offc}"/>`;
+    if(labels){const [lx,ly]=P((-90+i*30+15)*Math.PI/180,R+12);o+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="Instrument Sans" font-size="12" font-weight="${i===NOW?700:500}" fill="${i===NOW?(dark?"#e7d09d":ink):(dark?"#c4ae8f":"#6b5644")}">${MON[i][0]}</text>`}}
+  const [mx,my]=P((-90+NOW*30+15)*Math.PI/180,r-6);o+=`<circle cx="${mx}" cy="${my}" r="3" fill="${dark?"#e7d09d":ink}"/>`;
+  const A=lang==="ar",ff=A?"IBM Plex Sans Arabic":"Instrument Sans",fg=dark?"#f2e7d3":ink,fm=dark?"#c4ae8f":"#6b5644";
+  if(center==="status"){const now=f.m==="all"||inM(f,NOW),nx=nextMonth(f);
+    const big=f.m==="all"?(A?"دائمًا":"Always"):now?(A?"الآن":"Now"):(A?MAR[nx]:MON[nx]);
+    const sm=f.m==="all"?(A?"طوال العام":"all year"):now?(A?"في موسمه":"in season"):(A?"يعود في":"back in");
+    const yb=now?c+2:c+14,ys=now?c+18:c-6;
+    o+=`<text x="${c}" y="${yb}" text-anchor="middle" font-family="${ff}" font-weight="700" font-size="${A?16:15}" fill="${fg}">${big}</text><text x="${c}" y="${ys}" text-anchor="middle" font-family="${ff}" font-size="${A?12:11}" fill="${fm}">${sm}</text>`}
+  else if(center==="range"){o+=`<text x="${c}" y="${c+2}" text-anchor="middle" font-family="${ff}" font-weight="700" font-size="${labels?20:13}" fill="${fg}">${A?rangeAr(f):rangeEn(f)}</text><text x="${c}" y="${c+(labels?22:16)}" text-anchor="middle" font-family="${ff}" font-size="12" fill="${fm}">${A?"الموسم":"season"}</text>`}
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Season ring: ${rangeEn(f)}">${o}</svg>`;
+}
+
+/* ---- signal chips ---- */
+const ICO={
+ dot:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.5" fill="currentColor"/></svg>',
+ clock:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.5V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+ check:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ bang:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v4.5M6 9v.6" stroke="currentColor" stroke-width="1.8"/></svg>'};
+const chip=(kind,text,lang)=>`<span class="chip ${kind}"${lang?` lang="${lang}"`:""}>${ICO[{season:"dot",wait:"clock",sent:"check",err:"bang"}[kind]]}${text}</span>`;
+const statusChip=(f,lang="en")=>{const A=lang==="ar";
+  if(f.m==="all")return chip("season",A?"طوال العام":"All year",A?"ar":"");
+  if(inM(f,NOW))return chip("season",A?"في الموسم":"In season",A?"ar":"");
+  if(f.list)return chip("wait",A?"في القائمة · "+MAR[nextMonth(f)]:"On the list · "+MON[nextMonth(f)],A?"ar":"");
+  return chip("wait",A?"يعود في "+MAR[nextMonth(f)]:"Back in "+MON[nextMonth(f)],A?"ar":"")};
+
+/* ---- plait counter: one strand per kept card ---- */
+function plaitCount(n,h=16){const col=8;return `<svg width="${n*col}" height="${h}" viewBox="0 0 ${n*col} 12" preserveAspectRatio="none" role="img" aria-label="${n} cards kept">${plaitSVG(n,4,12,col).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`}
+
+/* ---- the card ---- */
+function cardHTML(f,{s=1,lang="en",mode="screen",flipped=false,photo=false}={}){
+  const A=lang==="ar";const listed=!!f.list;
+  let back;
+  if(mode==="print"){
+    back=`<div class="bp"><div>${ring(f,96,{center:"range"})}</div><div class="info"><div class="bn" style="font-size:24px;line-height:24px">${f.en}</div><div class="lbl" lang="ar" style="font-size:13px">${f.ar}</div><div class="val" style="margin-top:4px">${f.prod} · ${rangeEn(f)}</div><div class="pr">WhatsApp · <span lang="ar">واتساب</span> <b dir="ltr">${f.phone}</b></div></div>
+      <div class="pfoot"><span>Scan the front to keep this card · <span lang="ar" style="font-size:12px">امسح الرمز لتحتفظ بالبطاقة</span></span><span class="mk">baqi · <span lang="ar">باقي</span></span></div></div>`;
+  } else if(A){
+    back=`<div class="bp" dir="rtl"><div>${ring(f,96,{lang:"ar"})}</div><div class="info"><div class="bn">${f.ar}</div><div class="lbl">${f.townAr} · الظفرة</div><div class="lbl" style="margin-top:4px">الموسم</div><div class="val">${rangeAr(f)}</div><div class="lbl">${f.priceAr}</div></div>
+      <div class="acts"><button class="wa">اطلب عبر واتساب</button><button data-rm data-on="في القائمة" data-off="نبّهني بالموسم" aria-pressed="${listed}">${listed?"في القائمة":"نبّهني بالموسم"}</button></div></div>`;
+  } else {
+    back=`<div class="bp"><div>${ring(f,96)}</div><div class="info"><div class="bn">${f.en}</div><div class="lbl">${f.town} · Al Dhafra</div><div class="lbl" style="margin-top:4px">Season</div><div class="val">${rangeEn(f)}</div><div class="lbl">${f.price}</div></div>
+      <div class="acts"><button class="wa">Order on WhatsApp</button><button data-rm data-on="On the list" data-off="Remind me" aria-pressed="${listed}">${listed?"On the list":"Remind me"}</button></div></div>`;
+  }
+  return `<div class="cw" data-id="${f.id}" style="width:${350*s}px;height:${221*s}px"><div class="card ${f.k}${flipped?" flipped":""}" style="transform:scale(${s})" role="button" tabindex="0" aria-label="${f.en}, card. Tap to turn over"><div class="in">
+   <div class="f">${matFor(f.k)}
+     <div class="names"><div class="en">${f.en}</div><div class="arn" lang="ar">${f.ar}</div></div>
+     <div class="seas"><span>${f.prod} · ${rangeEn(f)}</span><span class="sa" lang="ar">${f.prodAr} · ${rangeAr(f)}</span></div>
+     <div class="craft">${f.what}</div>
+     <div class="town">${f.town} · <span lang="ar">${f.townAr}</span></div>
+     <div class="qrt">${qr(f.id)}</div><div class="edge"></div></div>
+   <div class="b">${back}</div></div></div></div>`;
+}
+/* interactions shared by every card */
+document.addEventListener("click",e=>{
+  const rm=e.target.closest("[data-rm]");
+  if(rm){e.stopPropagation();const p=rm.getAttribute("aria-pressed")!=="true";rm.setAttribute("aria-pressed",p);rm.textContent=p?rm.dataset.on:rm.dataset.off;document.dispatchEvent(new CustomEvent("remind",{detail:{on:p,el:rm}}));return}
+  if(e.target.closest(".bp .wa"))return;
+  const card=e.target.closest(".card");if(!card||card.closest(".nofl"))return;
+  const cw=card.parentElement,host=cw.parentElement;
+  if(host.classList.contains("stack")&&host._restack&&cw!==host.firstElementChild){host._restack(cw.dataset.id);return}
+  card.classList.toggle("flipped");
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}});
+
+/* ---- contrast + CMYK ---- */
+const lum=h=>{const c=h.replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const cmyk=h=>{const [r,g,b]=h.replace('#','').match(/../g).map(x=>parseInt(x,16)/255);const k=1-Math.max(r,g,b);if(k>=1)return[0,0,0,100];return [(1-r-k)/(1-k),(1-g-k)/(1-k),(1-b-k)/(1-k),k].map(v=>Math.round(v*100))};
+
+const $=id=>document.getElementById(id);
+const wm=(px,opt={})=>`<span class="wm${opt.st?" st":""}" style="font-size:${px}px;${opt.c?`color:${opt.c}`:""}">${opt.arOnly?"":`<span class="l">Baqi</span>`}${opt.arOnly||opt.st?"":`<span class="d">·</span>`}<span class="a" lang="ar">باقي</span></span>`;
+const iconMark=s=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" role="img" aria-label="Baqi icon"><rect width="48" height="48" rx="12" fill="#21140c"/><rect x="8" y="12" width="24" height="16" rx="3" fill="none" stroke="#c9a865" stroke-width="2"/><rect x="16" y="20" width="24" height="16" rx="3" fill="#e7d09d"/><path d="M16 32.5h24" stroke="#7a2b1f" stroke-width="3"/></svg>`;
+const X_ICO=`<svg width="24" height="24" viewBox="0 0 24 24" aria-label="Don't"><circle cx="12" cy="12" r="11" fill="#c0392b"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2"/></svg>`;
+
+/* cover */
+$("coverCards").innerHTML=["bukhalid","hessa","ummhamad","ummsaeed"].map((id,i)=>`<div style="position:absolute;left:${40+i*28}px;top:${i*92}px;transform:rotate(${[-6,3,-2,4][i]}deg)">${cardHTML(by(id),{s:1.24})}</div>`).join("");
+/* toc */
+const CH=["How to use this book","Why Baqi exists","Name and wordmark","Colour","Typography","Bilingual and RTL","The family card","Pattern and texture","Photography","Icons","Voice and tone","Motion","Accessibility","Applications","Governance"];
+$("toc").innerHTML=CH.map((t,i)=>`<a href="#c${i}"><b>${i}</b>${t}</a>`).join("");
+/* rules */
+const RULES=[["1","Colour is a material, not a palette","Every colour in chapter 3 has a material named. Status never uses an item's colour."],["2","The family's name, not ours","On a card the family's name is at least twice the height of our mark. Baqi never appears on a card front."],["3","Speak only when the season speaks","Each message names its real trigger; two message types to visitors; a public screen shows at most one number."],["4","One nuqta, repeated","Spacing, radius and type steps are multiples of 4 px. Every pattern carries data or is the family's material."],["5","Two scripts, neither translated","Arabic one step larger, line height about 1.7, never letter-spaced. The mixed line looks even at 16 px and 9 pt."],["6","Leave it as you found it","Kept cards and the WhatsApp link work offline. No account. Nobody sees a name they do not need."],["7","Built for the humblest moment","44 px targets, AA contrast, tested in sun, the printed card reads in greyscale."]];
+$("rules").innerHTML=`<tr><th>#</th><th>Rule</th><th>The check</th></tr>`+RULES.map(r=>`<tr><td class="mono">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join("");
+
+/* 2 lockups */
+$("lockups").innerHTML=[
+ [`<div class="lk dark">${wm(48,{c:"#e7d09d"})}</div>`,"Side by side, Arabic on the right. The main lockup."],
+ [`<div class="lk dark">${wm(40,{st:true,c:"#e7d09d"}).replace('<span class="l">Baqi</span><span class="a" lang="ar">باقي</span>','<span class="a" lang="ar">باقي</span><span class="l">Baqi</span>')}</div>`,"Stacked: Arabic over Latin, for narrow places."],
+ [`<div class="lk dark">${wm(48,{arOnly:true,c:"#e7d09d"})}</div>`,"Arabic only, for Arabic-only surfaces. English-only is not allowed on Emirati-facing print."],
+ [`<div class="lk pap">${wm(40)}</div>`,"Ink on paper."],[`<div class="lk str">${wm(40)}</div>`,"Ink on straw."],
+ [`<div class="lk dark" style="gap:24px">${iconMark(48)}${iconMark(24)}${iconMark(16)}</div>`,"The icon, alone, at 48, 24 and 16 px."]
+].map(([h,c])=>`<div>${h}<div class="cap2">${c}</div></div>`).join("");
+$("clear").innerHTML=`<div class="lk dark" style="min-height:160px"><div style="position:relative;padding:16px;border:1px dashed #c9a865">${wm(32,{c:"#e7d09d"})}<span style="position:absolute;left:4px;top:-20px;font-size:12px;color:#c4ae8f">4 n</span></div></div>`;
+$("icons").innerHTML=[48,24,16].map(s=>`<div style="text-align:center">${iconMark(s)}<div class="cap2">${s} px</div></div>`).join("");
+$("misuse").innerHTML=[
+ [`<div class="lk pap"><span class="wm" style="font-size:40px"><span class="l">Baqi</span></span></div>`,"English only on print for Emirati families."],
+ [`<div class="lk dark"><span class="wm" style="font-size:40px;color:#e7d09d"><span class="a" style="word-spacing:.1em">ب ا ق ي</span></span></div>`,"Letter-spaced Arabic. Arabic letters join; never space them."],
+ [`<div class="lk dark"><span style="display:inline-block;transform:scaleX(1.6)">${wm(36,{c:"#e7d09d"})}</span></div>`,"Stretched or squeezed."],
+ [`<div class="lk dark" style="padding:16px"><div style="position:relative;width:280px;height:177px">${cardHTML(by("ummsaeed"),{s:.8})}<span style="position:absolute;left:12px;bottom:28px;z-index:5;font-family:Fraunces;font-weight:600;font-size:16px;color:#26170e">Baqi · <span lang="ar" style="font-family:'Markazi Text'">باقي</span></span></div></div>`,"Our name on a family's card front."],
+ [`<div class="lk dark"><span class="wm" style="font-size:40px;color:#e7d09d"><span class="l">Baqi</span><span class="d">·</span><span style="font-family:'Noto Kufi Arabic';font-weight:700" lang="ar">باقي</span></span></div>`,"The Arabic retyped in another font."],
+ [`<div class="lk dark"><span class="wm" style="font-size:40px;color:transparent;-webkit-text-stroke:1px #e7d09d;text-shadow:4px 4px 0 #a9562b"><span class="l">Baqi</span><span class="d">·</span><span class="a" lang="ar">باقي</span></span></div>`,"Outlines, shadows, effects or copper."]
+].map(([h,c])=>`<div class="mis">${h}<span class="x">${X_ICO}</span><div class="cap2">${c}</div></div>`).join("");
+
+/* 3 colour */
+const SHELL=[["Ground","#21140c","Page background","Dried Khalas date skin"],["Ground, raised","#2b1a10","Panels, trays","Date skin in shade"],["Line","#4a3222","Rules, borders on ground","Palm-trunk fibre"],["Text","#f2e7d3","Text on ground","Palm-leaf pith"],["Text, quiet","#c4ae8f","Secondary text on ground","Sun-bleached frond"],["Straw","#e7d09d","Main buttons, wordmark","Khoos: dried palm leaf"],["Straw, old","#c9a865","Icon strokes, the middle dot","Older khoos leaf at the edge"],["Ink","#26170e","Text on paper and straw","Dibs: date syrup"],["Ink, quiet","#6b5644","Secondary text on paper","Dibs thinned"],["Paper","#f8f3ea","The board, card backs","Uncoated card stock"],["Rule","#e3d8c6","Rules on paper","A fold in the card"],["Copper","#a9562b","Rules and figures on paper","The copper of the dallah"]];
+$("ratio").innerHTML=[["#21140c",70],["#e7d09d",9],["#f2e7d3",6],["#f8f3ea",10],["#d58f27",1.4],["#9e2a22",1.2],["#4a2414",1.2],["#1d6b5f",1.2]].map(([c,w])=>`<div style="flex:${w};background:${c}"></div>`).join("");
+$("shell").innerHTML=`<tr><th></th><th>Token</th><th>Hex</th><th>Role</th><th>Material</th><th>CMYK (approx.)</th></tr>`+SHELL.map(r=>`<tr><td><span class="sw2" style="background:${r[1]}"></span></td><td><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="mono">${cmyk(r[1]).join(" ")}</td></tr>`).join("");
+const MATS=[["Sidr honey","ummsaeed","#d58f27","#26170e","Sidr honey held to daylight; comb lines from the frame"],["Sadu wool","hessa","#eee4d2 · #9e2a22 · #1d1613","#231812","Undyed white wool, madder red, goat-hair black"],["Date flesh","bukhalid","#4a2414","#f3e2c4","Khalas date flesh; frond lines from the palm"],["Oud smoke and gold","ummhamad","#16110e · #dcbb72","#dcbb72","Agarwood smoke and the gold of the oil"],["Luqaimat glaze","mariam","#9e432a","#fff3e6","Luqaimat glazed with date syrup; sesame"],["Plain (no honest colour)","","#5c4a3a","#f6ecdc","Palm trunk: the fallback for any craft"]];
+$("mats").innerHTML=`<tr><th></th><th>Craft</th><th>Hex</th><th>Name text</th><th>Material</th><th>Name contrast</th></tr>`+MATS.map(r=>{const bg=r[2].split(" · ")[0];const c=ratio(bg,r[3]);return `<tr><td>${r[1]?`<div class="sw ${by(r[1]).k}" style="width:56px;height:36px;border-radius:4px;position:relative;overflow:hidden"><div class="f" style="position:absolute;inset:0">${matFor(by(r[1]).k)}</div></div>`:`<span class="sw2" style="background:#5c4a3a;width:56px;height:36px"></span>`}</td><td><b>${r[0]}</b></td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td><td class="${c>=4.5?"pass":"fail"}">${c.toFixed(2)}:1</td></tr>`}).join("");
+const SIG=[["In season","season","#1d6b5f","#86cdb8","dot","The family's product is ready now, or all year."],["Waiting","wait","#55606b","#bfc7d0","clock","On a list, or a season still to come."],["Sent","sent","#2d5a88","#a9c6e6","check","A message went out."],["Error","err","#c0392b","#f2a59c","bang","Something failed: no signal, a wrong number."]];
+$("sigs").innerHTML=`<tr><th>Signal</th><th>On paper</th><th>On ground</th><th>Hex (paper · ground)</th><th>Meaning</th></tr>`+SIG.map(s=>`<tr><td><b>${s[0]}</b></td><td><span style="background:var(--paper);padding:8px;border-radius:8px;display:inline-block">${chip(s[1],s[0])}</span></td><td><span class="on-dark">${chip(s[1],s[0])}</span></td><td class="mono">${s[2]} · ${s[3]}</td><td>${s[5]} Always colour, icon and word together.</td></tr>`).join("");
+const PAIRS=[["Text on ground","#f2e7d3","#21140c","text"],["Quiet text on ground","#c4ae8f","#21140c","text"],["Straw on ground","#e7d09d","#21140c","text"],["Ink on straw (buttons)","#26170e","#e7d09d","text"],["Ink on paper","#26170e","#f8f3ea","text"],["Quiet ink on paper","#6b5644","#f8f3ea","text"],["Copper on paper","#a9562b","#f8f3ea","text"],["Copper on ground","#a9562b","#21140c","text"],["White on copper","#ffffff","#a9562b","text"],["Line on ground (border)","#4a3222","#21140c","ui"],["Name on sidr honey","#26170e","#d58f27","text"],["Name on date flesh","#f3e2c4","#4a2414","text"],["Name on oud smoke","#dcbb72","#16110e","text"],["Name on luqaimat glaze","#fff3e6","#9e432a","text"],["Name on sadu wool","#231812","#eee4d2","text"],["White on in season","#ffffff","#1d6b5f","text"],["White on waiting","#ffffff","#55606b","text"],["White on sent","#ffffff","#2d5a88","text"],["White on error","#ffffff","#c0392b","text"],["Ink on in season (ground)","#26170e","#86cdb8","text"],["In season chip vs ground","#86cdb8","#21140c","ui"],["Waiting chip vs ground","#bfc7d0","#21140c","ui"],["In season chip vs paper","#1d6b5f","#f8f3ea","ui"]];
+$("contrast").innerHTML=`<tr><th>Pair</th><th>Sample</th><th>Ratio</th><th>Body text 4.5</th><th>Large / UI 3.0</th><th>Foreground CMYK</th><th>Background CMYK</th></tr>`+PAIRS.map(p=>{const r=ratio(p[1],p[2]);return `<tr><td>${p[0]}</td><td><span style="display:inline-block;background:${p[2]};color:${p[1]};padding:4px 12px;border-radius:4px;font-weight:600;border:1px solid rgba(255,255,255,.1)">${p[3]==="ui"?"▮ border":"Umm Saeed"}</span></td><td class="mono"><b>${r.toFixed(2)}</b>:1</td><td class="${r>=4.5?"pass":"fail"}">${p[3]==="ui"?"n/a":r>=4.5?"Pass":"Fail"}</td><td class="${r>=3?"pass":"fail"}">${r>=3?"Pass":"Fail"}</td><td class="mono">${cmyk(p[1]).join(" ")}</td><td class="mono">${cmyk(p[2]).join(" ")}</td></tr>`}).join("");
+$("copperRule").innerHTML=`Copper on the date-brown ground measures <b>${ratio("#a9562b","#21140c").toFixed(2)}:1</b>: below 4.5, above 3. So copper is <b>never text on the ground</b>, not even small labels. On the ground it may only draw rules and icons, or figures 24 px and larger. On paper it measures ${ratio("#a9562b","#f8f3ea").toFixed(2)}:1, so copper text is allowed there. The border line on the ground (${ratio("#4a3222","#21140c").toFixed(2)}:1) is decorative only; any control on the ground carries its own 3:1 edge (straw outline or fill).`;
+
+/* 4 typography */
+const OPTS={A:{t:["Instrument Sans","IBM Plex Sans Arabic"],d:["Fraunces","Markazi Text"],c:["Archivo","Noto Sans Arabic"],n:"Fraunces + Markazi Text · Instrument Sans + IBM Plex Sans Arabic · Archivo + Noto Sans Arabic (condensed)"},
+ B:{t:["Instrument Sans","IBM Plex Sans Arabic"],d:["Fraunces","IBM Plex Sans Arabic"],c:["Archivo","Noto Kufi Arabic"],n:"Fraunces + IBM Plex Sans Arabic · Instrument Sans + IBM Plex Sans Arabic · Archivo + Noto Kufi Arabic"},
+ C:{t:["Readex Pro","Readex Pro"],d:["Fraunces","Markazi Text"],c:["Archivo","Noto Sans Arabic"],n:"Fraunces + Markazi Text · Readex Pro for both scripts · Archivo + Noto Sans Arabic (condensed)"}};
+$("fonttest").innerHTML=Object.entries(OPTS).map(([k,o])=>`<div class="pan" style="margin-top:12px;display:grid;grid-template-columns:60px 1fr 330px;gap:20px;align-items:center${k==="A"?";border-color:#e7d09d":""}">
+  <div style="font-family:Fraunces;font-weight:600;font-size:40px;color:${k==="A"?"#e7d09d":"#c4ae8f"}">${k}</div>
+  <div><div class="cap2" style="margin:0 0 8px">${o.n}</div>
+   ${[16,18].map(s=>`<div style="font-family:'${o.t[0]}';font-size:${s}px;line-height:${s*1.6}px">${s} px · Umm Saeed's sidr honey · <span lang="ar" style="font-family:'${o.t[1]}';font-size:${o.t[1]===o.t[0]?s:Math.round(s*1.125/2)*2}px">عسل سدر أم سعيد</span></div>`).join("")}
+   <div style="font-family:'${o.d[0]}';font-weight:600;font-size:32px;line-height:48px">Umm Saeed's sidr honey · <span lang="ar" style="font-family:'${o.d[1]}';font-weight:600;font-size:${o.d[1]==="Markazi Text"?38:32}px">عسل سدر أم سعيد</span></div></div>
+  <div style="background:#d58f27;color:#26170e;border-radius:8px;padding:12px 16px">
+   <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-family:'${o.c[0]}';font-stretch:72%;font-weight:750;font-size:24px;line-height:24px">Umm Saeed's<br>Sidr Honey</span><span lang="ar" style="font-family:'${o.c[1]}';font-stretch:75%;font-weight:700;font-size:24px;line-height:30px;text-align:right">عسل سدر<br>أم سعيد</span></div>
+   <div style="font-family:'${o.t[0]}';font-size:12px;margin-top:8px">9 pt · Umm Saeed's sidr honey · <span lang="ar" style="font-family:'${o.t[1]}';font-size:${o.t[1]===o.t[0]?12:14}px">عسل سدر أم سعيد</span></div></div></div>`).join("");
+$("roles").innerHTML=`<tr><th>Role</th><th>Latin</th><th>Arabic</th><th>Weights</th><th>Used for</th></tr>`+[
+ ["Display","Fraunces (opsz 72)","Markazi Text","600","Page headlines, the wordmark, board figures"],
+ ["Text","Instrument Sans","IBM Plex Sans Arabic","400, 600, 700","Everything you read on a screen"],
+ ["Card name","Archivo, width 72%","Noto Sans Arabic, width 75%","750 / 700","The family's name on the card, at the same size in both scripts"],
+ ["Data","Instrument Sans, tabular figures","IBM Plex Sans Arabic, Western digits","600","Prices, phone numbers, counts"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+$("scale").innerHTML=`<tr><th>Step</th><th>Latin size / line</th><th>Arabic size / line</th><th>Sample</th><th>Use</th></tr>`+[
+ ["t-12","12 / 16","14 / 24","Card text, captions"],["t-16","16 / 24","18 / 32","Body"],["t-20","20 / 28","22 / 36","Lead text"],["t-24","24 / 32","28 / 40","Card names, section heads"],["t-32","32 / 40","38 / 48","Phone headlines"],["t-40","40 / 48","48 / 60","Chapter titles"],["t-52","52 / 56","62 / 72","Judge headline"],["t-64","64 / 68","76 / 88","Cover"]].map(r=>{const [ls,ll]=r[1].split(" / ").map(Number),[as,al]=r[2].split(" / ").map(Number);const disp=ls>=32;
+  return `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td style="white-space:nowrap;overflow:hidden;max-width:520px"><span style="font-family:${disp?"Fraunces":"Instrument Sans"};font-weight:${disp?600:400};font-size:${Math.min(ls,40)}px;line-height:${Math.min(ll,48)}px">Honey </span><span lang="ar" style="font-family:'${disp?"Markazi Text":"IBM Plex Sans Arabic"}';font-weight:${disp?600:400};font-size:${Math.min(as,48)}px;line-height:${Math.min(al,60)}px">عسل</span></td><td>${r[3]}</td></tr>`}).join("");
+
+/* 5 mirror */
+const MIR=[["Page layout, reading order, lists","Mirrors","Arabic pages run right to left."],["Back and next chevrons, progress","Mirrors","‹ becomes › in Arabic."],["The card front","Never","It is a printed object: English left, Arabic right, in both languages."],["Khoos plait edge and craft textures","Never","Physical materials keep their direction."],["Season ring","Never","Clockwise from January at the top, like a clock."],["Check marks, the in-season dot","Never","Spectrum and Microsoft practice."],["WhatsApp mark, QR code","Never","Brand marks and codes are not ours to flip."],["Phone numbers","Never","Always left to right, isolated: <span class='mono' dir='ltr'>050 418 2290</span>."],["Prices and digits","Never","Digits run left to right inside an Arabic sentence."],["Plait counter in the wallet","Never","It is the plait material, counted; it keeps its direction."]];
+$("mirror").innerHTML=`<tr><th>Element</th><th>In Arabic</th><th>Why</th></tr>`+MIR.map(r=>`<tr><td><b>${r[0]}</b></td><td class="${r[1]==="Mirrors"?"pass":""}" style="${r[1]==="Never"?"color:#f2a59c;font-weight:700":""}">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+$("mixed").innerHTML=`<div class="pan"><h4>English page, Arabic name inside</h4><p style="font-size:16px;line-height:24px">Order from <b>Umm Saeed's Sidr Honey</b> · <span lang="ar" style="font-size:18px">عسل سدر أم سعيد</span> on <span class="mono" dir="ltr">050 418 2290</span>. AED 350 a kilo.</p></div>
+<div class="pan" dir="rtl" lang="ar"><h4>صفحة عربية وفيها اسم إنجليزي</h4><p style="font-size:18px;line-height:32px">اطلب من <b>عسل سدر أم سعيد</b> · <span lang="en" style="font-family:'Instrument Sans';font-size:16px">Umm Saeed's Sidr Honey</span> على الرقم <bdi class="mono" dir="ltr" style="white-space:nowrap">050 418 2290</bdi>. الكيلو بـ 350 درهمًا.</p></div>`;
+
+/* 6 card system */
+(()=>{const s=1.6,f=by("ummsaeed");let h=`<div style="position:absolute;left:300px;top:24px">${cardHTML(f,{s})}</div>`;
+ const co=[[1,"English name","Archivo 72% width, 24 px, 750. Leads, top left.",24,30,"L",310],[2,"Arabic name","Noto Sans Arabic 75% width, same size. Top right.",880,30,"R",830],[3,"Season line","Product and months, in both scripts.",24,122,"L",326],[4,"Craft line","One sentence, the family's own words.",24,190,"L",330],[5,"Town","Town in English and Arabic. The place, nothing more.",24,320,"L",330],[6,"QR, 18 mm","Opens the card. Works offline once kept.",880,250,"R",790],[7,"Khoos plait edge","Baqi's one ornament: palm leaf, shared by every craft.",880,348,"R",830],[8,"Material","The family's own: here, sidr honey and comb.",880,150,"R",780]];
+ co.forEach(([n,t,d,x,y,side,lx])=>{h+=`<div class="co" style="left:${x}px;top:${y}px;width:264px;${side==="R"?"":"text-align:right"}"><b>${n}</b>${t}<br><span style="color:#c4ae8f">${d}</span></div>`;
+   h+=`<svg style="position:absolute;left:0;top:0;pointer-events:none" width="1176" height="420"><path d="M${side==="L"?292:872} ${y+10}H${lx}" stroke="#e7d09d" stroke-width="1"/><circle cx="${lx}" cy="${y+10}" r="3" fill="#e7d09d"/></svg>`});
+ $("anat").innerHTML=h;})();
+$("prop").innerHTML=`<svg width="100%" viewBox="0 0 520 256" role="img" aria-label="Card proportions"><rect x="40" y="20" width="342.4" height="216" rx="12" fill="none" stroke="#c4ae8f" stroke-dasharray="4 4"/><rect x="52" y="32" width="318.4" height="192" rx="0" fill="none" stroke="#86cdb8" stroke-dasharray="2 4"/><rect x="28" y="8" width="366.4" height="240" fill="none" stroke="#f2a59c" stroke-dasharray="1 3"/>
+ <text x="211" y="132" text-anchor="middle" fill="#f2e7d3" font-family="Instrument Sans" font-size="16" font-weight="600">85.6 × 54 mm · 1 : 1.586</text>
+ <text x="211" y="152" text-anchor="middle" fill="#c4ae8f" font-family="Instrument Sans" font-size="12">350 × 221 px on screen · 1 mm ≈ 4.09 px</text>
+ <text x="400" y="30" fill="#f2a59c" font-family="Instrument Sans" font-size="12">bleed 3 mm</text><text x="400" y="50" fill="#c4ae8f" font-family="Instrument Sans" font-size="12">trim</text><text x="400" y="70" fill="#86cdb8" font-family="Instrument Sans" font-size="12">safe 3 mm</text><text x="400" y="90" fill="#c4ae8f" font-family="Instrument Sans" font-size="12">corner 3 mm</text></svg>`;
+$("plaitSpec").innerHTML=`<div style="height:72px;background-image:var(--plait);background-size:192px 72px;border-radius:4px"></div>
+ <div class="spec" style="margin-top:8px"><div class="row"><span class="l">Strand</span><span>1 n wide (4 px on screen, 1 mm in print), set at 60° to the edge</span></div><div class="row"><span class="l">Column</span><span>2 n: one strand up, one strand down, making a chevron</span></div><div class="row"><span class="l">Height</span><span>3 n (12 px, 3 mm), along the bottom edge only</span></div><div class="row"><span class="l">Colours</span><span>Natural leaf #ead39c and #e0c58a; one strand in four dyed #7a2b1f, as Liwa khoos is dyed</span></div><div class="row"><span class="l">Direction</span><span>Never mirrored, never rotated, never used as a page border</span></div></div>`;
+$("crafts").innerHTML=F.map(f=>`<div><div style="position:relative;height:${221*1.04}px">${cardHTML(f,{s:1.04})}</div><div class="cap2"><b style="color:#f2e7d3">${f.mat}</b></div></div>`).join("")+`<div><div style="position:relative;height:${221*1.04}px">${cardHTML({id:"plain",k:"k-plain",en:"Saif's Camel Milk Soap",ar:"صابون حليب النوق من سيف",what:"Soap made with camel milk",town:"Sila",townAr:"السلع",prod:"Soap",prodAr:"صابون",m:"all",ring:"#5c4a3a",price:"",priceAr:"",phone:""},{s:1.04})}</div><div class="cap2"><b style="color:#f2e7d3">A new craft with no honest material colour:</b> the plain palm-trunk card. Texture can come later.</div></div>`;
+const miniPage=(withPhoto)=>`<div style="width:220px;border-radius:24px;border:6px solid #0e0d0c;overflow:hidden;background:#21140c">
+  <div style="height:120px;position:relative;overflow:hidden" class="k-honey">${withPhoto?`<svg width="220" height="120" viewBox="0 0 220 120" aria-label="Family photo: hands holding a jar of honey"><rect width="220" height="120" fill="#cbb79a"/><rect x="86" y="30" width="52" height="70" rx="8" fill="#c27b14"/><rect x="90" y="22" width="44" height="12" rx="3" fill="#7a5a32"/><path d="M40 120c10-30 30-40 50-36v36zM184 120c-10-30-30-40-50-36v36z" fill="#9a6a48"/></svg>`:`<div class="f" style="position:absolute;inset:0"><div class="mat" style="position:absolute;inset:0"></div></div>`}</div>
+  <div style="padding:12px"><div style="font-family:Fraunces;font-weight:600;font-size:16px">Umm Saeed's Sidr Honey</div><div lang="ar" style="font-family:'Markazi Text';font-size:20px">عسل سدر أم سعيد</div><div style="font-size:12px;color:#c4ae8f;margin-top:4px">${withPhoto?"Photo by the family: hands and the jar":"No photo: the page shows her material"}</div></div></div>`;
+$("nophoto").innerHTML=miniPage(false)+miniPage(true);
+$("backs").innerHTML=`<div><div style="position:relative;height:${221*1.3}px">${cardHTML(by("bukhalid"),{s:1.3,flipped:true})}</div><div class="cap2">On screen: the ring, the season, order and remind. Tap to turn back.</div></div><div><div style="position:relative;height:${221*1.3}px">${cardHTML(by("bukhalid"),{s:1.3,flipped:true,mode:"print"})}</div><div class="cap2">In print: months on the ring, the WhatsApp number, a scan hint. Our name, small, at the end.</div></div>`;
+$("greyTest").innerHTML=F.map(f=>`<div style="position:relative;width:${350*.62}px;height:${221*.62}px">${cardHTML(f,{s:.62})}</div>`).join("");
+
+/* 7 pattern */
+$("pt1").innerHTML=ring(by("bukhalid"),120,{labels:true,dark:true,center:"range"});
+$("pt2").innerHTML=[1,3,5,8].map(n=>`<div style="display:flex;gap:12px;align-items:center">${plaitCount(n,16)}<span style="font-size:12px;color:#c4ae8f">${n} kept</span></div>`).join("");
+$("pt3").innerHTML=`<div style="position:relative;height:${221*.6}px">${cardHTML(by("hessa"),{s:.6})}</div>`;
+
+/* 8 photography */
+const ph=(svg,t,d,ok)=>`<div class="pan"><div style="position:relative;border-radius:8px;overflow:hidden">${svg}<span style="position:absolute;top:8px;right:8px">${ok?`<svg width="24" height="24" viewBox="0 0 24 24" aria-label="Do"><circle cx="12" cy="12" r="11" fill="#1d6b5f"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2"/></svg>`:X_ICO}</span></div><h4 style="margin-top:12px">${t}</h4><p>${d}</p></div>`;
+const jar=(tint)=>`<svg width="100%" viewBox="0 0 260 180"><rect width="260" height="180" fill="#d9cdb8"/><rect x="100" y="44" width="64" height="96" rx="10" fill="#c27b14"/><rect x="106" y="34" width="52" height="14" rx="3" fill="#7a5a32"/><path d="M40 180c14-44 40-58 66-52v52zM224 180c-14-44-40-58-66-52v52z" fill="#9a6a48"/>${tint?`<rect width="260" height="180" fill="#5a2c16" opacity=".55"/>`:""}</svg>`;
+$("photo").innerHTML=ph(jar(false),"Hands and the material","The honey, the wool, the dates, in the family's hands or on their table. Daylight, phone camera, no filters.",true)+
+ ph(jar(true),"Never tinted","No brown wash, no brand overlay. Our colour lives in the frame and the plait, not in their photo.",false)+
+ ph(`<svg width="100%" viewBox="0 0 260 180"><rect width="260" height="180" fill="#d9cdb8"/><circle cx="130" cy="70" r="30" fill="#9a6a48"/><path d="M70 180c6-50 34-70 60-70s54 20 60 70z" fill="#5c4a3a"/></svg>`,"Faces only with consent","Ask before the photo, say where it will appear, and take it down when asked. Many families prefer no portrait: the card never needs one.",false)+
+ ph(`<svg width="100%" viewBox="0 0 260 180"><rect width="260" height="180" fill="#eee4d2"/><g transform="translate(0 70)"><rect width="260" height="44" fill="#1d1613"/><rect y="6" width="260" height="13" fill="#9e2a22"/></g><path d="M60 180c10-40 30-50 50-46v46z" fill="#9a6a48"/></svg>`,"True colour of the craft","Shoot the sadu in shade, not under the stall's coloured awning, so the red is the wool's red.",true);
+
+/* 9 icons */
+const IC=[["Keep","M6 3h12v18l-6-4.5L6 21Z","No"],["Turn over","M5 9a7 7 0 0 1 13-3M19 15a7 7 0 0 1-13 3M18 2v4h-4M6 22v-4h4","No"],["Order (chat)","M4 20l1.5-4.2A8 8 0 1 1 8.5 19Z","No"],["Remind me","M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6ZM10 19a2 2 0 0 0 4 0","No"],["Sent","M5 12.5l4.5 4.5L19 7","No"],["Waiting","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2","No"],["Back","M15 5l-7 7 7 7","Yes"],["Next","M9 5l7 7-7 7","Yes"],["Print","M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7Z","No"],["Scan","M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8Z","No"],["Town","M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11ZM12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5","No"],["Season","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v4M21 12h-4M12 21v-4M3 12h4","No"]];
+$("icoGrid").innerHTML=IC.map(i=>`<div><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><path d="${i[1]}" fill="none" stroke="#e7d09d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="color:#f2e7d3;font-weight:600">${i[0]}</b>Mirrors in Arabic: ${i[2]}</div>`).join("");
+
+/* 10 templates */
+const TPL=[
+ ["Ready","Visitor message type 1 · trigger: the family taps \"It's ready\"",
+  "Salam Maitha,\n*Umm Saeed's sidr honey is ready.*\nWe took the new sidr honey from our hives in Madinat Zayed this week. One kilo is AED 350.\nReply here to order.\n_You asked us to tell you when the honey season started. This is the only message you will get._",
+  "السلام عليكم،\n*عسل سدر أم سعيد جاهز.*\nقطفنا عسل السدر الجديد هذا الأسبوع من مناحلنا في مدينة زايد. الكيلو بـ 350 درهمًا.\nللطلب ردّوا على هذه الرسالة.\n_وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند بدء موسم العسل، ولن نرسل غيرها._"],
+ ["Season soon","Visitor message type 2 · trigger: the family sets a start date, sent about a week before",
+  "Salam,\n*Bu Khalid Date Farm*: the first Khenaizi rutab should be ready in about a week.\nIf you want a box from the first picking, reply *yes* and we will hold one for you.\n_You are on our list for the rutab season. We will send one more message when it is ready._",
+  "السلام عليكم،\n*مزرعة بو خالد للتمور*: نتوقع أن يجهز أول رطب الخنيزي بعد أسبوع تقريبًا.\nإن رغبتم في علبة من أول قطفة، ردّوا بكلمة *نعم* ونحجزها لكم.\n_أنتم في قائمتنا لموسم الرطب، وسنرسل رسالة واحدة أخرى عند جاهزيته._"],
+ ["Thank you","The family's own reply after an order · sent by hand, never automated",
+  "Thank you, Maitha. Your cover is set aside, and it will be ready on Friday at the Liwa market.\n_Hessa_",
+  "شكرًا يا ميثاء. حجزتُ لكِ الغطاء، وسيكون جاهزًا يوم الجمعة في سوق ليوا.\n_حصة_"],
+ ["Your card is ready","To the family only · trigger: they made a card",
+  "*Your Baqi card is ready, Umm Saeed.*\nYour private board: baqi-dhafra.vercel.app/m/umm-saeed/edit\nKeep this link to yourself. It opens your list and your print sheet.\n_You made a card on Baqi today. This is the only message we send you._",
+  "*بطاقتكِ على باقي جاهزة يا أم سعيد.*\nرابط لوحتكِ الخاصة: baqi-dhafra.vercel.app/m/umm-saeed/edit\nاحتفظي بهذا الرابط لنفسكِ، ففيه قائمتكِ وورقة الطباعة.\n_صنعتِ بطاقة على باقي اليوم، وهذه الرسالة الوحيدة التي نرسلها لكِ._"]];
+const waFmt=s=>s.replace(/\*([^*]+)\*/g,"<b>$1</b>").replace(/_([^_]+)_/g,"<i>$1</i>");
+$("tpls").innerHTML=TPL.map(t=>`<div class="tpl"><h4>${t[0]}<small>${t[1]}</small></h4>
+  <div><div class="raw">${t[2]}</div><div class="bub" style="margin-top:12px">${waFmt(t[2])}</div></div>
+  <div dir="rtl"><div class="raw" lang="ar">${t[3]}</div><div class="bub" lang="ar" style="margin-top:12px">${waFmt(t[3])}</div></div></div>`).join("");
+
+/* 11 motion */
+$("mFlip").innerHTML=`<div style="position:relative;height:139px">${cardHTML(by("mariam"),{s:.63})}</div>`;
+let mk=2;$("mKeep").innerHTML=plaitCount(mk,16);
+$("mKeepBtn").addEventListener("click",()=>{mk=mk>=6?2:mk+1;$("mKeep").innerHTML=plaitCount(mk,16)});
+let mf=false;$("mFade").innerHTML=chip("wait","Waiting");
+$("mFadeBtn").addEventListener("click",()=>{mf=!mf;const el=$("mFade");el.style.opacity=0;setTimeout(()=>{el.innerHTML=mf?chip("sent","Sent"):chip("wait","Waiting");el.style.opacity=1},200)});
+
+/* 13 applications */
+$("appCard").innerHTML=`<div><div style="position:relative;height:${221*1.5}px;width:${350*1.5}px" class="nofl">${cardHTML(by("hessa"),{s:1.5,mode:"print"})}</div><div class="cap2">Front, 85.6 × 54 mm</div></div><div><div style="position:relative;height:${221*1.5}px;width:${350*1.5}px" class="nofl">${cardHTML(by("hessa"),{s:1.5,mode:"print",flipped:true})}</div><div class="cap2">Back</div></div>`;
+$("sign").innerHTML=`<div class="k-honey" style="width:300px;height:424px;position:relative;border-radius:4px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4)"><div class="f" style="position:absolute;inset:0;padding:24px 24px">
+  <div class="mat" style="position:absolute;inset:0;opacity:.7"></div>
+  <div style="position:relative;font-family:Archivo;font-stretch:72%;font-weight:750;font-size:32px;line-height:32px">Umm Saeed's Sidr Honey</div>
+  <div lang="ar" style="position:relative;font-family:'Noto Sans Arabic';font-stretch:75%;font-weight:700;font-size:32px;line-height:44px;text-align:right;margin-top:4px">عسل سدر أم سعيد</div>
+  <div style="position:relative;display:flex;gap:16px;align-items:center;margin-top:16px"><div style="background:#fff;padding:8px;border-radius:8px">${qr("ummsaeed",96)}</div><div style="font-size:14px;line-height:20px;font-weight:600">Scan to keep our card<div lang="ar" style="font-size:16px;line-height:28px">امسح الرمز واحتفظ ببطاقتنا</div></div></div>
+  <div style="position:relative;display:flex;gap:12px;align-items:center;margin-top:16px;background:#fbf7ef;border-radius:8px;padding:8px">${ring(by("ummsaeed"),64,{center:"none"})}<div style="font-size:13px;line-height:18px">Sidr honey, October to December<div lang="ar" style="font-size:14px;line-height:24px">عسل السدر، من أكتوبر إلى ديسمبر</div></div></div>
+  <div style="position:absolute;left:0;right:0;bottom:12px;padding:0 24px;display:flex;justify-content:space-between;font-size:11px"><span>Madinat Zayed · <span lang="ar">مدينة زايد</span></span><span>baqi · <span lang="ar">باقي</span></span></div>
+  <div class="edge" style="position:absolute;left:0;right:0;bottom:0;height:8px;background-image:var(--plait);background-size:21px 8px"></div></div></div><div class="cap2">A4 at 1:0.7, printed on any office printer</div>`;
+$("phonePage").innerHTML=`<div style="width:236px;height:480px;border-radius:32px;border:8px solid #0e0d0c;overflow:hidden;background-color:#21140c;background-image:var(--mat);padding:28px 12px 12px;position:relative">
+  <div style="font-size:11px;color:#c4ae8f;margin-bottom:8px">Scanned at the Liwa Festival stall</div>
+  <div style="position:relative;height:${221*.6}px">${cardHTML(by("ummsaeed"),{s:.6})}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin:12px 0">${ring(by("ummsaeed"),36,{center:"none",dark:true})}<div style="font-size:12px;line-height:16px">In season now<br><span style="color:#c4ae8f">AED 350 a kilo</span></div></div>
+  <div style="background:#e7d09d;color:#26170e;border-radius:999px;text-align:center;font-weight:700;font-size:13px;padding:12px">Keep this card</div>
+  <div style="border:1.5px solid #e7d09d;color:#e7d09d;border-radius:999px;text-align:center;font-weight:700;font-size:13px;padding:12px;margin-top:8px">Order on WhatsApp</div></div><div class="cap2">The visitor's page: one number</div>`;
+$("appWa").innerHTML=`<div style="background:#12171a;border-radius:12px;padding:16px;max-width:420px"><div class="bub">${waFmt(TPL[0][2])}</div></div>`;
+$("social").innerHTML=`<div style="width:320px;height:320px;position:relative;overflow:hidden;border-radius:4px;background-color:#21140c;background-image:var(--mat);padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+  <div style="font-family:Fraunces;font-weight:600;font-size:20px;line-height:24px;color:#f2e7d3">Hessa's new sadu covers are ready</div>
+  <div lang="ar" style="font-family:'Markazi Text';font-weight:600;font-size:24px;line-height:32px;color:#e7d09d">أغطية سدو حصة الجديدة جاهزة</div>
+  <div style="position:absolute;left:56px;bottom:32px;transform:rotate(-4deg)">${cardHTML(by("hessa"),{s:.6})}</div>
+  <div style="position:absolute;right:12px;bottom:8px;font-size:11px;color:#c4ae8f">baqi · <span lang="ar">باقي</span></div></div><div class="cap2">Square post: the family leads, our name last</div>`;
+
+</script>
+</body>
+</html>

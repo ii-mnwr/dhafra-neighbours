@@ -160,6 +160,8 @@ bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-v
 .wm .a { font-family: var(--f-display-ar); font-weight: 600; font-size: 28px; line-height: 1; }
 .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--edge); color: var(--tx); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
 .ctl:lang(ar) { font-size: 16px; }
+.ctl { white-space: nowrap; }
+@media (max-width: 440px) { .top-in { gap: 4px; padding-inline: 16px; } .top-acts { gap: 4px; } .ctl .gi { display: none; } .wm .l { font-size: 20px; } .wm .a { font-size: 24px; } .wm-in { gap: 4px !important; } }
 .ctl:hover { background: var(--g2); }
 .ctl[aria-pressed="true"] { background: var(--btn); color: var(--btn-tx); border-color: var(--btn); }
 .backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--tx-mu); text-decoration: none; font-size: 16px; }
@@ -231,7 +233,7 @@ textarea.inp { resize: vertical; }
 .card .hit:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .card .mat { position: absolute; inset: 0; pointer-events: none; }
 .card .names { position: absolute; left: 16px; right: 16px; top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; pointer-events: none; }
-.card .en { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: var(--nm, 24px); line-height: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
+.card .en { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: var(--nm, 24px); line-height: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 4px; }
 .card .arn { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: var(--nm, 24px); line-height: 1.2; text-align: right; direction: rtl; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .card .seas { position: absolute; left: 16px; right: 16px; top: 68px; display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; font-family: var(--f-text); font-size: 12px; line-height: 16px; font-weight: 600; border-top: 1px solid var(--hair); pointer-events: none; }
 .card .seas .sa { font-family: var(--f-text-ar); font-size: 13px; direction: rtl; line-height: 16px; }
@@ -281,7 +283,7 @@ textarea.inp { resize: vertical; }
 .stack { position: relative; }
 .stack > .slot { position: absolute; left: 0; right: 0; transition: top 0.4s var(--ease); }
 .stack > .slot > .cw { margin-inline: auto; }
-.stack .peek-chip { position: absolute; top: -16px; z-index: 3; right: 16px; }
+.stack .peek-chip { position: absolute; top: -16px; z-index: 3; right: 16px; pointer-events: none; }
 [dir="rtl"] .stack .peek-chip { right: auto; left: 16px; }
 .seg { display: flex; background: var(--g3); border: 1px solid var(--edge); border-radius: 999px; padding: 4px; }
 .seg button { flex: 1; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--tx-mu); transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
@@ -345,7 +347,7 @@ textarea.inp { resize: vertical; }
 .scene { position: relative; height: 548px; }
 .scene .lab { position: absolute; font-size: 12px; line-height: 16px; color: var(--tx-mu); }
 .scene .lab:lang(ar) { font-size: 14px; line-height: 20px; }
-.extag { display: inline-flex; align-items: center; gap: 8px; border: 1px dashed var(--edge); color: var(--tx-mu); border-radius: 999px; padding: 4px 12px; font-size: 12px; line-height: 16px; font-weight: 600; }
+.extag { display: inline-flex; align-items: center; gap: 8px; border: 1px dashed var(--edge); color: var(--tx-mu); border-radius: 999px; padding: 8px 12px; font-size: 12px; line-height: 16px; font-weight: 600; }
 .extag:lang(ar) { font-size: 14px; line-height: 20px; }
 .paper .extag { border-color: #7d6b5a; color: var(--ink-mu); }
 .phone-mock { position: absolute; width: 228px; height: 472px; border-radius: 36px; border: 8px solid #0e0d0c; background-color: var(--g); background-image: var(--mat); color: var(--tx); overflow: hidden; box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45); }
@@ -364,7 +366,8 @@ textarea.inp { resize: vertical; }
 
 @media (min-width: 1100px) {
   .j-wrap { max-width: 1440px; margin-inline: auto; padding-inline: 52px; }
-  .j-row { grid-template-columns: 412px 1fr 340px; padding-top: 28px; min-height: 600px; }
+  .j-row { grid-template-columns: 412px 1fr 340px; padding-block: 24px 8px; }
+  .j-band { padding-top: 16px; }
   .j-h1 { font-size: 52px; line-height: 56px; }
   .j-h1:lang(ar) { font-size: 62px; line-height: 72px; }
   .j-other { font-size: 36px; line-height: 48px; }
@@ -424,10 +427,9 @@ textarea.inp { resize: vertical; }
 }
 @media (max-width: 1099px) {
   .scene-fit { margin-inline: auto; }
-  .top-acts .ctl { padding: 0 8px; }
 }
 /* the tray never covers a field the visitor is typing in */
-.shop:has(input:focus) .tray, .shop:has(textarea:focus) .tray { position: static; }
+.shop:has(#remind :focus) .tray { position: static; }
 .inp::placeholder { color: var(--tx-mu); opacity: 0.8; }
 .paper .inp::placeholder { color: var(--ink-mu); }
 .kept-page .tray { position: static; }

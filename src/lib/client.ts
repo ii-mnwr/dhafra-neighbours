@@ -72,6 +72,11 @@ export function localPhone(p: string) {
   return p.startsWith("971") ? "0" + p.slice(3, 5) + " " + p.slice(5, 8) + " " + p.slice(8) : "+" + p;
 }
 
+// A phone number inside running text: isolated left-to-right, so it never reverses in Arabic.
+export function phoneInText(p: string) {
+  return "\u2066" + localPhone(p) + "\u2069";
+}
+
 export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa", token?: string) {
   const k = storedKey(slug);
   try {
@@ -137,7 +142,11 @@ export function useCardWidth(max = 350, gutter = 40) {
 
 // The "it's ready" message: Arabic, then English. Opens with the family's name, ends by naming its trigger.
 export function readyMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: string) {
-  const x = extra.trim() ? `${extra.trim()}\n` : "";
-  return `${fill(AR.readyTpl, { name: m.nameAr || m.name, ready: AR.readyKind[m.kind], extra: x })}\n\n${fill(EN.readyTpl, { name: m.name, ready: EN.readyKind[m.kind], extra: x })}`;
+  // The family's own line goes into the half written in its script.
+  const line = extra.trim();
+  const isAr = /[\u0600-\u06FF]/.test(line);
+  const xa = line && isAr ? `${line}\n` : "";
+  const xe = line && !isAr ? `${line}\n` : "";
+  return `${fill(AR.readyTpl, { name: m.nameAr || m.name, ready: AR.readyKind[m.kind], extra: xa })}\n\n${fill(EN.readyTpl, { name: m.name, ready: EN.readyKind[m.kind], extra: xe })}`;
 }
 
