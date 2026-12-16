@@ -132,7 +132,7 @@ export default function Home() {
             )}
           </div>
         </div>
-        <p className="t14 mu" style={{ paddingBottom: 32 }}><Link href="/recover">{t.lostLink}</Link></p>
+        <p style={{ paddingBottom: 32 }}><Link className="btn q" href="/recover" style={{ paddingInline: 0 }}>{t.lostLink}</Link></p>
       </main>
     </>
   );

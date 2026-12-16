@@ -184,8 +184,8 @@ export default function Shop() {
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>{t.consent}</span>
               </label>
-              {joinState === "bad" && <p className="err" role="alert">{t.badPhone}</p>}
-              {joinState === "fail" && <p className="err" role="alert">{t.failed}</p>}
+              {joinState === "bad" && <p className="err-msg" role="alert">{t.badPhone}</p>}
+              {joinState === "fail" && <p className="err-msg" role="alert">{t.failed}</p>}
               <button className="btn w mt12" disabled={!phone.trim() || !consent || joinState === "busy"}><Icon name="remind" size={20} />{t.join}</button>
             </form>
           )}

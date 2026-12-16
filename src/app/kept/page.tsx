@@ -133,7 +133,7 @@ export default function Kept() {
                       onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
                       listed={!!getWait(k.slug)}
                     />
-                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
+                    {(!isTop || isClosed) && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
                   </div>
                 );
               })}

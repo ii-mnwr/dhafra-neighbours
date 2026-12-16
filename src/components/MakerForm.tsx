@@ -94,7 +94,7 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
       <input id="pin" className="inp pin" value={v.pin ?? ""} onChange={(e) => set("pin", e.target.value.replace(/[^0-9٠-٩]/g, "").slice(0, 6))} inputMode="numeric" autoComplete="off" dir="ltr" required={pinRequired} minLength={4} maxLength={6} />
 
       {warn?.(v)}
-      {error && <p className="err" role="alert">{error}</p>}
+      {error && <p className="err-msg" role="alert">{error}</p>}
       <div className="foot-bar">
         <div className="stackv">
           <button className="btn w" disabled={!ready}>{submitLabel}</button>

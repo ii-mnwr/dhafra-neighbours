@@ -214,8 +214,8 @@ textarea.inp { resize: vertical; }
 .check { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding-block: 8px; cursor: pointer; font-size: 14px; line-height: 20px; }
 .check:lang(ar) { font-size: 16px; line-height: 28px; }
 .check input { width: 24px; height: 24px; flex: none; accent-color: var(--btn); margin-top: 0; }
-.err { color: var(--err-tx); font-size: 14px; line-height: 20px; margin-top: 8px; }
-.err:lang(ar) { font-size: 16px; line-height: 28px; }
+.err-msg { color: var(--err-tx); font-size: 14px; line-height: 20px; margin-top: 8px; }
+.err-msg:lang(ar) { font-size: 16px; line-height: 28px; }
 .warn { border: 1px solid var(--edge); border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 14px; line-height: 20px; background: var(--g2); }
 .linkbox { direction: ltr; text-align: left; word-break: break-all; font-size: 14px; line-height: 20px; padding: 12px; border-radius: 8px; border: 1px solid var(--edge); background: var(--g3); }
 .foot-bar { position: sticky; bottom: 0; z-index: 30; padding: 12px 0 16px; background-color: var(--g); background-image: var(--mat); border-top: 1px solid var(--line); margin-top: 24px; }
@@ -256,7 +256,6 @@ textarea.inp { resize: vertical; }
 .k-food .f { background: #9e432a; color: #fff3e6; --hair: rgba(255, 243, 230, 0.32); }
 .k-food .mat { background-image: var(--sesame); background-size: 16px 16px; }
 .k-plain .f { background: #5c4a3a; color: #f6ecdc; --hair: rgba(246, 236, 220, 0.3); }
-.card.closed .f > :not(.hit):not(.edge) { opacity: 0.55; }
 /* back: a paper panel on the woven straw */
 .card .b { background-color: #dcc28a; background-image: var(--weave); background-size: 12px 12px; }
 .card .bp { position: absolute; inset: 8px; background: var(--paper-back); color: var(--ink); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: 96px 1fr; grid-template-rows: 1fr auto; gap: 8px 12px; font-family: var(--f-text); }

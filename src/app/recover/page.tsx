@@ -46,7 +46,7 @@ export default function Recover() {
             <input id="rp" className="inp" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t.phonePh} inputMode="tel" autoComplete="tel" dir="ltr" />
             <label className="fl" htmlFor="rpin">{t.pin}</label>
             <input id="rpin" className="inp pin" value={pin} onChange={(e) => setPin(e.target.value.replace(/[^0-9٠-٩]/g, "").slice(0, 6))} inputMode="numeric" autoComplete="off" dir="ltr" />
-            {err && <p className="err" role="alert">{err}</p>}
+            {err && <p className="err-msg" role="alert">{err}</p>}
             <button className="btn w mt20" disabled={busy || !phone.trim() || pin.length < 4}>{t.recoverBtn}</button>
           </form>
         )}
