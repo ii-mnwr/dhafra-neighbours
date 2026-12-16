@@ -2,7 +2,7 @@
 
 Tatweer Hackathon Edition 2, Track 2: Community ("From visitors to opportunity").
 
-**Live:** https://baqi-dhafra.vercel.app (placeholder until deployed)
+**Live:** https://baqi-dhafra.vercel.app
 
 ## The problem
 More than 700,000 people visited the Liwa International Festival last season, and tens of thousands visit the Liwa date festivals. They buy dates, honey, oud and sadu from Al Dhafra families, then go home. They keep the seller only through a business card or by hoping to meet them at next year's booth. The families' income arrives in lumps around festivals. Evidence with sources: [docs/evidence-visitors-makers.md](docs/evidence-visitors-makers.md).
