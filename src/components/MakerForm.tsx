@@ -106,7 +106,7 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
       <div className="foot-bar">
         <div className="stackv">
           <button className="btn w" disabled={!ready} aria-describedby={!busy && missing.length ? "missing" : undefined}>{submitLabel}</button>
-          {!busy && missing.length > 0 && <p className="t14 mu" id="missing" aria-live="polite" data-testid="missing" style={{ margin: 0 }}>{t.stillNeeded} {missing.join(t.listSep)}</p>}
+          {!busy && missing.length > 0 && <p className="t12 mu" id="missing" aria-live="polite" data-testid="missing" style={{ margin: 0 }}>{t.stillNeeded} {missing.join(t.listSep)}</p>}
           {onCancel && <button type="button" className="btn q w" onClick={onCancel}>{t.cancel}</button>}
         </div>
       </div>

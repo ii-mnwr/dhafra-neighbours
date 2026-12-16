@@ -112,6 +112,7 @@ const en = {
   remindNext: "Remind me next season",
   leftList: "You left the list",
   notFound: "This card does not exist, or the family has closed it.",
+  offlineCard: "No signal right now. The cards you kept still open in My cards.",
   photoAlt: "Photo from the family",
   // wallet
   walletSub: "Kept on this phone, no account.",
@@ -338,6 +339,7 @@ const ar: Dict = {
   remindNext: "نبّهني في الموسم القادم",
   leftList: "خرجت من القائمة",
   notFound: "هذه البطاقة غير موجودة، أو أغلقتها الأسرة.",
+  offlineCard: "لا يوجد اتصال الآن. البطاقات التي احتفظت بها تفتح في «بطاقاتي».",
   photoAlt: "صورة من الأسرة",
   walletSub: "محفوظة على هذا الهاتف، بلا حساب.",
   sortLabel: "ترتيب البطاقات",

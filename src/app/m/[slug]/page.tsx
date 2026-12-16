@@ -64,7 +64,7 @@ export default function Shop() {
   }, [data, slug]);
 
   if (status === 404 || status === 0)
-    return (<><TopBar /><main className="wrap page"><p className="t20 mt24">{t.notFound}</p><Link className="btn o w mt24" href="/kept">{t.myCards}</Link></main></>);
+    return (<><TopBar /><main className="wrap page"><p className="t20 mt24">{status === 0 ? t.offlineCard : t.notFound}</p><Link className="btn o w mt24" href="/kept">{t.myCards}</Link></main></>);
   if (!data) return (<><TopBar /><main className="wrap page" aria-busy="true" /></>);
 
   const m = data.maker;

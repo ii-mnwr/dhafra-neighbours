@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Fraunces, IBM_Plex_Sans_Arabic, Instrument_Sans, Markazi_Text, Noto_Sans_Arabic } from "next/font/google";
 import { Providers } from "@/lib/i18n";
+import { OfflineReady } from "@/components/OfflineReady";
 import { bootScript } from "@/lib/ground";
 import { TEXTURES } from "@/lib/brand";
 import { SPRING, springEasing } from "@/lib/spring";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Providers>{children}</Providers>
+        <OfflineReady />
       </body>
     </html>
   );
