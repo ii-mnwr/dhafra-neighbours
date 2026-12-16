@@ -1,76 +1,173 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { TopBar } from "@/components/TopBar";
-import { SeasonPill, Tile, Toast } from "@/components/Bits";
-import { SaduRule } from "@/components/Sadu";
-import { AR, EN, fill, useI18n } from "@/lib/i18n";
-import { event, getKept, keepToken, setKept, useUndo, waLink, type KeptItem } from "@/lib/client";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { TopBar, Toast } from "@/components/TopBar";
+import { FamilyCard, MiniCard, PlaitCount, type CardData } from "@/components/FamilyCard";
+import { Chip, Icon } from "@/components/Icons";
+import { bySoonest, byRecent, season } from "@/lib/season";
+import { fill, useI18n, type Dict } from "@/lib/i18n";
+import { event, getKept, getWait, keepToken, orderMessage, setKept, snapshot, useCardWidth, useOrigin, useUndo, waLink, type KeptItem } from "@/lib/client";
 import type { Maker } from "@/lib/store";
+
+const PEEK = 104; // px at card scale 1: the names and the season line stay fully legible
+const GAP = 20;
+
+function asCard(k: KeptItem): CardData {
+  return { slug: k.slug, name: k.name, nameAr: k.nameAr, kind: k.kind ?? "other", town: k.town ?? "other", months: k.months ?? Array(12).fill(false), line: k.line, phone: k.phone };
+}
+
+function statusChip(k: KeptItem, closed: boolean, t: Dict) {
+  if (closed) return <Chip kind="err">{t.closedChip}</Chip>;
+  const s = season(k.months ?? Array(12).fill(false));
+  const listed = !!getWait(k.slug);
+  if (s.kind === "now") return <Chip kind="season">{t.inSeason}</Chip>;
+  if (s.kind === "all") return <Chip kind="season">{t.allYear}</Chip>;
+  if (s.kind === "next") return <Chip kind="wait">{fill(listed ? t.onListChip : t.backIn, { m: t.months[s.month!] })}</Chip>;
+  return <Chip kind="wait">{listed ? t.onListNow : t.noMonths}</Chip>;
+}
 
 export default function Kept() {
   const { t, lang } = useI18n();
+  const router = useRouter();
+  const origin = useOrigin();
+  const width = useCardWidth();
+  const s = width / 350;
   const [items, setItems] = useState<KeptItem[] | null>(null);
-  const [makers, setMakers] = useState<Record<string, Maker | "closed" | undefined>>({});
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [sort, setSort] = useState<"season" | "recent">("season");
+  const [front, setFront] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState(false);
   const { toast, schedule } = useUndo();
 
   useEffect(() => {
     const list = getKept();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(list);
+    // Refresh each saved card from the server; a 404 means the family has closed their page.
     list.forEach(async (k) => {
       const r = await fetch(`/api/makers/${k.slug}`, { cache: "no-store" }).catch(() => null);
-      if (r?.status === 404) return setMakers((p) => ({ ...p, [k.slug]: "closed" }));
-      const j = r?.ok ? await r.json() : null;
-      if (j?.maker) setMakers((p) => ({ ...p, [k.slug]: j.maker }));
+      if (r?.status === 404) return setClosed((p) => new Set(p).add(k.slug));
+      const j: { maker?: Maker } | null = r?.ok ? await r.json() : null;
+      if (!j?.maker) return;
+      const cur = getKept();
+      const i = cur.findIndex((x) => x.slug === k.slug);
+      if (i < 0) return;
+      cur[i] = snapshot(j.maker, cur[i].t);
+      setKept(cur);
+      setItems(cur);
     });
   }, []);
+
+  const ordered = useMemo(() => {
+    if (!items) return [];
+    const base = sort === "season" ? bySoonest(items) : byRecent(items);
+    const f = front && base.find((x) => x.slug === front);
+    return f ? [f, ...base.filter((x) => x !== f)] : base;
+  }, [items, sort, front]);
+
+  function bringForward(slug: string) {
+    setFront(slug);
+    setFlipped(false);
+  }
 
   function remove(k: KeptItem) {
     const before = getKept();
     const next = before.filter((x) => x.slug !== k.slug);
     setKept(next);
     setItems(next);
-    const closed = makers[k.slug] === "closed";
+    setFlipped(false);
+    const wasClosed = closed.has(k.slug);
     schedule(
-      `${t.removed}: ${k.name}`,
-      () => { if (!closed) event(k.slug, "unkeep", keepToken(k.slug)); },
-      () => { setKept(before); setItems(before); },
+      fill(t.removed, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name }),
+      () => { if (!wasClosed) event(k.slug, "unkeep", keepToken(k.slug)); },
+      () => { setKept(before); setItems(before); setFront(k.slug); },
     );
   }
 
+  const top = ordered[0];
+  const rest = ordered.slice(1);
+  const h = ordered.length ? 221 * s + (rest.length ? GAP + (rest.length - 1) * PEEK * s + 221 * s : 0) : 0;
+
   return (
     <>
-      <TopBar back="/" />
-      <main className="wrap" style={{ paddingBlock: "24px 64px" }}>
-        <h1 className="h1" style={{ fontSize: "clamp(30px,7vw,44px)" }}>{t.keptTitle}</h1>
-        {items && items.length === 0 && <p className="lede">{t.keptEmpty}</p>}
-        <div className="wallet" style={{ marginTop: 16 }}>
-          {items?.map((k) => {
-            const v = makers[k.slug];
-            const m = v && v !== "closed" ? v : null;
-            const name = m ? (lang === "ar" && m.nameAr ? m.nameAr : m.name) : k.name;
-            return (
-              <article className="card" key={k.slug}>
-                <div className="card-edge"><SaduRule tone="date" /></div>
-                <div className="top">
-                  <Tile name={name} photo={m?.photo} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    {v === "closed" ? <h2 className="h2">{name}</h2> : <Link href={`/m/${k.slug}`} style={{ textDecoration: "none" }}><h2 className="h2">{name}</h2></Link>}
-                    {m && <p className="small muted" style={{ margin: "0 0 6px" }}>{t.kinds[m.kind]} · {t.towns[m.town]}</p>}
-                    {m && <SeasonPill months={m.months} />}
-                    {v === "closed" && <p className="small muted" style={{ margin: 0 }}>{t.closed}</p>}
-                  </div>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, marginTop: 14 }}>
-                  {m ? (
-                    <a className="btn wa" style={{ minHeight: 46, fontSize: 16 }} href={waLink(m.phone, `${fill(AR.waMsgAr, { name: m.nameAr || m.name })}\n\n${fill(EN.waMsg, { name: m.name })}`)} target="_blank" rel="noopener" onClick={() => event(k.slug, "wa")}>{t.order}</a>
-                  ) : <span />}
-                  <button className="chip" onClick={() => remove(k)}>{t.remove}</button>
-                </div>
-              </article>
-            );
-          })}
+      <TopBar back={{ href: "/", label: t.back }} />
+      <main className="wrap kept-page" style={{ paddingTop: 16 }}>
+        <div className="row between">
+          <h1 className="d32">{t.myCards}</h1>
+          <PlaitCount n={items?.length ?? 0} h={16} label={fill(t.keptCount, { n: items?.length ?? 0 })} />
         </div>
+        <p className="t14 mu">{t.walletSub}</p>
+
+        {items && items.length === 0 && (
+          <div className="box mt24">
+            <p className="t16">{t.walletEmpty}</p>
+            <Link className="btn o w mt16" href="/">{t.navHow}</Link>
+          </div>
+        )}
+
+        {ordered.length > 0 && (
+          <>
+            <div className="seg mt16" role="group" aria-label={t.sortLabel}>
+              <button type="button" aria-pressed={sort === "season"} onClick={() => { setSort("season"); setFront(null); setFlipped(false); }}>{t.sortSeason}</button>
+              <button type="button" aria-pressed={sort === "recent"} onClick={() => { setSort("recent"); setFront(null); setFlipped(false); }}>{t.sortRecent}</button>
+            </div>
+            <p className="t12 mu mt8">{t.walletHint}</p>
+
+            <div className="stack mt24" style={{ height: h }} data-testid="wallet">
+              {ordered.map((k, i) => {
+                const isTop = i === 0;
+                const isClosed = closed.has(k.slug);
+                const top = isTop ? 0 : 221 * s + GAP + (i - 1) * PEEK * s;
+                const d = asCard(k);
+                const name = lang === "ar" && k.nameAr ? k.nameAr : k.name;
+                return (
+                  <div key={k.slug} className="slot" style={{ top, zIndex: i }} data-slug={k.slug}>
+                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
+                    <FamilyCard
+                      d={d} width={width} t={t} qrUrl={`${origin}/m/${k.slug}`} closed={isClosed}
+                      flipped={isTop && flipped}
+                      onFlip={isTop ? () => setFlipped((f) => !f) : () => bringForward(k.slug)}
+                      ariaLabel={isTop ? undefined : fill(t.forwardAria, { name })}
+                      orderHref={!isClosed && k.phone ? waLink(k.phone, orderMessage(k)) : undefined}
+                      onOrder={() => event(k.slug, "wa")}
+                      onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
+                      listed={!!getWait(k.slug)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {top && (
+              <div className="mt16">
+                {closed.has(top.slug) ? (
+                  <div className="box" role="status">
+                    <Chip kind="err">{t.closedChip}</Chip>
+                    <p className="t14 tx2 mt8">{t.closed}</p>
+                  </div>
+                ) : (
+                  <div className="row" style={{ alignItems: "center", flexWrap: "wrap" }}>
+                    {statusChip(top, false, t)}
+                    <Link className="btn q" href={`/m/${top.slug}`}>{t.openPage}<Icon name="next" size={16} /></Link>
+                  </div>
+                )}
+                <button type="button" className="btn o w mt12" onClick={() => remove(top)}>{t.removeCard}</button>
+              </div>
+            )}
+
+            <div className="tray" style={{ marginInline: -20 }}>
+              <div className="th"><span>{t.myCards}</span><PlaitCount n={ordered.length} h={12} label={fill(t.keptCount, { n: ordered.length })} /></div>
+              <div className="minis">
+                {ordered.map((k) => (
+                  <button key={k.slug} type="button" onClick={() => { bringForward(k.slug); scrollTo({ top: 0 }); }} style={{ padding: 0, borderRadius: 4 }} aria-label={fill(t.forwardAria, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name })}>
+                    <MiniCard d={asCard(k)} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </main>
       <Toast toast={toast} undoLabel={t.undo} />
     </>

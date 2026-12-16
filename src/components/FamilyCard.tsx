@@ -1,0 +1,171 @@
+"use client";
+import { CRAFTS, FROND_PATH } from "@/lib/brand";
+import { rangeText } from "@/lib/season";
+import { AR, EN, fill, type Dict } from "@/lib/i18n";
+import type { Kind, Town } from "@/lib/store";
+import { SeasonRing } from "./SeasonRing";
+import { Qr } from "./Qr";
+
+// The family card: 350 × 221 px on screen = 85.6 × 54 mm in print. Front and back.
+// It is a printed object, so it never mirrors: English name left, Arabic name right, in both languages.
+export type CardData = { slug?: string; name: string; nameAr?: string; kind: Kind; town: Town; months: boolean[]; line?: string; phone?: string };
+
+export const CARD_W = 350;
+export const CARD_H = 221;
+
+function nameSize(d: CardData) {
+  const len = Math.max(d.name.length, d.nameAr?.length ?? 0);
+  return len <= 26 ? 24 : len <= 40 ? 20 : 16; // Arabic always the same size as English
+}
+
+function Material({ kind }: { kind: Kind }) {
+  const cls = CRAFTS[kind].cls;
+  if (cls === "k-date")
+    return (
+      <svg className="mat" viewBox="0 0 350 221" aria-hidden="true">
+        <path d={FROND_PATH} fill="none" stroke="#f0d6aa" strokeOpacity={0.16} strokeWidth={1.4} strokeLinecap="round" />
+      </svg>
+    );
+  if (cls === "k-oud")
+    return (
+      <>
+        <div className="mat frame" />
+        <svg className="mat" viewBox="0 0 350 221" aria-hidden="true">
+          <g fill="none" stroke="#dcbb72" strokeOpacity={0.22} strokeWidth={1.2}>
+            <path d="M300 200c-30-30 20-50-6-80s14-50-10-90" />
+            <path d="M318 200c-24-26 16-44-4-72s10-46-6-80" />
+          </g>
+        </svg>
+      </>
+    );
+  if (cls === "k-plain") return null;
+  return <div className="mat" />;
+}
+
+export function FamilyCard({
+  d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel,
+}: {
+  d: CardData; width?: number; t: Dict; mode?: "screen" | "print"; flipped?: boolean; onFlip?: () => void; qrUrl?: string;
+  listed?: boolean; onRemind?: () => void; orderHref?: string; onOrder?: () => void; closed?: boolean; decorative?: boolean; className?: string; ariaLabel?: string;
+}) {
+  const s = width / CARD_W;
+  const craft = CRAFTS[d.kind] ?? CRAFTS.other;
+  const ar = t.langCode === "en";
+  const nameAr = d.nameAr || d.name;
+  const shown = ar ? nameAr : d.name;
+  const rangeEn = rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe);
+  const rangeAr = rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe);
+  const flip = decorative || !onFlip ? undefined : onFlip;
+  const aria = ariaLabel ?? fill(t.cardAria, { name: shown });
+  const town = `${EN.towns[d.town]} · `;
+
+  const back =
+    mode === "print" ? (
+      <div className="bp">
+        <div><SeasonRing months={d.months} color={craft.ring} size={96} t={EN} center="range" /></div>
+        <div className="info">
+          <div className="bn" style={{ fontSize: 22, lineHeight: "24px" }}>{d.name}</div>
+          <div className="lbl" lang="ar" style={{ fontFamily: "var(--f-card-ar)", fontStretch: "75%", fontWeight: 700, fontSize: 16, lineHeight: "20px", color: "#26170e", direction: "rtl", textAlign: "left" }}>{nameAr}</div>
+          <div className="val" style={{ marginTop: 4 }}>{EN.kinds[d.kind]} · {rangeEn}</div>
+          {d.phone && (
+            <div className="pr">WhatsApp · <span lang="ar">واتساب</span> <b className="ph">{d.phone.startsWith("971") ? "0" + d.phone.slice(3, 5) + " " + d.phone.slice(5, 8) + " " + d.phone.slice(8) : "+" + d.phone}</b></div>
+          )}
+        </div>
+        <div className="pfoot">
+          <span>{EN.scanHint} · <span lang="ar">{AR.scanHint}</span></span>
+          <span style={{ whiteSpace: "nowrap" }}>baqi · <span lang="ar">باقي</span></span>
+        </div>
+      </div>
+    ) : (
+      <div className="bp" dir={ar ? "rtl" : "ltr"} lang={ar ? "ar" : "en"}>
+        {flip && <button type="button" className="hit" aria-label={aria} onClick={flip} tabIndex={flipped ? 0 : -1} />}
+        <div style={{ pointerEvents: "none" }}><SeasonRing months={d.months} color={craft.ring} size={96} t={t} /></div>
+        <div className="info">
+          <div className="bn">{shown}</div>
+          <div className="lbl">{t.towns[d.town]} · {t.region}</div>
+          <div className="lbl" style={{ marginTop: 4 }}>{t.seasonLbl}</div>
+          <div className="val">{ar ? rangeAr : rangeEn}</div>
+          <div className="lbl">{t.kinds[d.kind]}</div>
+        </div>
+        {!decorative && (orderHref || onRemind) ? (
+          <div className="acts">
+            {orderHref ? (
+              <a className="wa" href={orderHref} target="_blank" rel="noopener" onClick={onOrder} tabIndex={flipped ? 0 : -1}>{t.orderShort}</a>
+            ) : <span aria-hidden="true" style={{ visibility: "hidden" }} />}
+            {onRemind && (
+              <button type="button" aria-pressed={listed} onClick={onRemind} tabIndex={flipped ? 0 : -1}>{listed ? t.onTheList : t.remindMe}</button>
+            )}
+          </div>
+        ) : null}
+      </div>
+    );
+
+  return (
+    <div className={`cw ${className ?? ""}`} style={{ width, height: CARD_H * s }} aria-hidden={decorative || undefined} data-slug={d.slug}>
+      <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}`} style={{ transform: `scale(${s})` }}>
+        <div className="in">
+          <div className="f" inert={flipped || undefined}>
+            {flip && <button type="button" className="hit" aria-label={aria} onClick={flip} />}
+            <Material kind={d.kind} />
+            <div className="names" style={{ ["--nm" as string]: `${nameSize(d)}px` }}>
+              <div className="en" lang="en">{d.name}</div>
+              <div className="arn" lang="ar">{nameAr}</div>
+            </div>
+            <div className="seas">
+              <span lang="en">{EN.kinds[d.kind]} · {rangeEn}</span>
+              <span className="sa" lang="ar">{AR.kinds[d.kind]} · {rangeAr}</span>
+            </div>
+            {d.line && <div className="craft" dir="auto">{d.line}</div>}
+            <div className="town" lang="en">{town}<span lang="ar">{AR.towns[d.town]}</span></div>
+            <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${d.name}`} /></div>
+            <div className="edge" />
+          </div>
+          <div className="b" inert={!flipped || undefined}>{back}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// The mini card in the wallet tray.
+export function MiniCard({ d, href, isNew }: { d: CardData; href?: string; isNew?: boolean }) {
+  const craft = CRAFTS[d.kind] ?? CRAFTS.other;
+  const inner = (
+    <>
+      <div className="f"><Material kind={d.kind} /></div>
+      <span className="me" lang="en">{d.name}</span>
+      <span className="ma" lang="ar">{d.nameAr || d.name}</span>
+      <span className="edge" />
+    </>
+  );
+  const cls = `mini ${craft.cls}${isNew ? " new" : ""}`;
+  const style = { color: craft.mini };
+  return href ? <a className={cls} style={style} href={href} aria-label={d.name}>{inner}</a> : <div className={cls} style={style} aria-label={d.name}>{inner}</div>;
+}
+
+// A swatch of the family's material, for lists.
+export function Swatch({ kind }: { kind: Kind }) {
+  return <div className={`sw ${CRAFTS[kind]?.cls ?? "k-plain"}`} aria-hidden="true"><div className="f"><Material kind={kind} /></div></div>;
+}
+
+// The plait counter: one strand per kept card. It replaces a number on public screens.
+export function PlaitCount({ n, h = 16, label }: { n: number; h?: number; label: string }) {
+  if (n <= 0) return null;
+  const col = 8;
+  const strands = [];
+  for (let c = 0; c < n; c++) {
+    const x = c * col, dyed = c % 4 === 2, w = col / 2;
+    strands.push(
+      <g key={c}>
+        <path d={`M${x} 0h${w}l${w} 6h-${w}z`} fill={dyed ? "#7a2b1f" : c % 2 ? "#e0c58a" : "#ead39c"} stroke="#9a7b3f" strokeWidth={0.4} />
+        <path d={`M${x + w} 6h${w}l-${w} 6h-${w}z`} fill={dyed ? "#5e2017" : c % 2 ? "#c4a463" : "#cfb071"} stroke="#9a7b3f" strokeWidth={0.4} />
+      </g>,
+    );
+  }
+  return (
+    <svg width={n * col} height={h} viewBox={`0 0 ${n * col} 12`} preserveAspectRatio="none" role="img" aria-label={label} style={{ direction: "ltr", flex: "none" }}>
+      <rect width={n * col} height={12} fill="#b8975a" />
+      {strands}
+    </svg>
+  );
+}

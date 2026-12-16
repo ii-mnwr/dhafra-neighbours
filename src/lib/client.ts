@@ -1,13 +1,20 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { Kind, Maker, Town } from "./store";
+import { AR, EN, fill } from "./i18n";
 
-export type KeptItem = { slug: string; name: string; t: number };
+// A kept card carries a copy of the card, so the wallet and the WhatsApp order work offline.
+export type KeptItem = { slug: string; name: string; t: number; nameAr?: string; kind?: Kind; town?: Town; phone?: string; months?: boolean[]; line?: string };
 
 export function getKept(): KeptItem[] {
   try { return JSON.parse(localStorage.getItem("bq-kept") || "[]"); } catch { return []; }
 }
 export function setKept(list: KeptItem[]) {
   localStorage.setItem("bq-kept", JSON.stringify(list));
+  window.dispatchEvent(new Event("bq-kept"));
+}
+export function snapshot(m: Maker, t = Date.now()): KeptItem {
+  return { slug: m.slug, name: m.name, nameAr: m.nameAr, kind: m.kind, town: m.town, phone: m.phone, months: m.months, line: m.line, t };
 }
 
 // One random token per browser per maker, so a keep is counted once and only a real keep can be undone.
@@ -31,33 +38,30 @@ export function storedKey(slug: string) {
   return localStorage.getItem(`bq-key-${slug}`);
 }
 
-export function useJson<T>(url: string | null, headers?: Record<string, string>) {
+export function useJson<T>(url: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [status, setStatus] = useState<number | null>(null);
-  const key = headers ? JSON.stringify(headers) : "";
   const load = useCallback(async () => {
     if (!url) return;
     try {
-      const r = await fetch(url, { cache: "no-store", headers: key ? JSON.parse(key) : undefined });
+      const r = await fetch(url, { cache: "no-store" });
       setStatus(r.status);
       setData(r.ok ? await r.json() : null);
     } catch {
       setStatus(0);
     }
-  }, [url, key]);
-  useEffect(() => { load(); }, [load]);
+  }, [url]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
   return { data, status, reload: load };
 }
 
-// Season helpers. months: 12 booleans, Jan..Dec.
-export function seasonState(months: boolean[]) {
-  const now = new Date().getMonth();
-  const on = months.filter(Boolean).length;
-  if (on === 12) return { kind: "all" as const };
-  if (on === 0) return { kind: "none" as const };
-  if (months[now]) return { kind: "now" as const };
-  for (let i = 1; i < 12; i++) if (months[(now + i) % 12]) return { kind: "next" as const, month: (now + i) % 12 };
-  return { kind: "none" as const };
+// The page's origin, for QR codes. Empty on the server, so the first client render matches.
+const noop = () => () => {};
+export function useOrigin() {
+  return useSyncExternalStore(noop, () => location.origin, () => "");
 }
 
 export function waLink(phone: string, text: string) {
@@ -65,7 +69,7 @@ export function waLink(phone: string, text: string) {
 }
 
 export function localPhone(p: string) {
-  return p.startsWith("971") ? "0" + p.slice(3) : "+" + p;
+  return p.startsWith("971") ? "0" + p.slice(3, 5) + " " + p.slice(5, 8) + " " + p.slice(8) : "+" + p;
 }
 
 export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa", token?: string) {
@@ -78,6 +82,14 @@ export async function event(slug: string, e: "scan" | "keep" | "unkeep" | "wa", 
       keepalive: true,
     });
   } catch {}
+}
+
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    (cb) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 }
 
 // Undo toast: runs `commit` after `ms` unless undone.
@@ -108,3 +120,24 @@ export function useUndo(ms = 6000) {
   }, [flush, ms]);
   return { toast, schedule };
 }
+
+// The visitor's order message: Arabic first, then English, so either half reads on its own.
+export function orderMessage(m: { name: string; nameAr?: string }) {
+  return `${fill(AR.waMsg, { name: m.nameAr || m.name })}\n\n${fill(EN.waMsg, { name: m.name })}`;
+}
+
+// A card as wide as the phone allows, up to its true 350 px.
+export function useCardWidth(max = 350, gutter = 40) {
+  return useSyncExternalStore(
+    (cb) => { addEventListener("resize", cb); return () => removeEventListener("resize", cb); },
+    () => Math.min(max, Math.max(260, innerWidth - gutter)),
+    () => max,
+  );
+}
+
+// The "it's ready" message: Arabic, then English. Opens with the family's name, ends by naming its trigger.
+export function readyMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: string) {
+  const x = extra.trim() ? `${extra.trim()}\n` : "";
+  return `${fill(AR.readyTpl, { name: m.nameAr || m.name, ready: AR.readyKind[m.kind], extra: x })}\n\n${fill(EN.readyTpl, { name: m.name, ready: EN.readyKind[m.kind], extra: x })}`;
+}
+

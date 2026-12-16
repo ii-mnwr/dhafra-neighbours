@@ -1,27 +1,48 @@
 "use client";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { SaduRule } from "./Sadu";
+import { Icon } from "./Icons";
 
-export function TopBar({ back }: { back?: string }) {
-  const { t, toggleLang, night, toggleNight } = useI18n();
+// The wordmark: Fraunces for Baqi, Markazi Text for باقي one step larger, on a shared baseline.
+export function Wordmark({ arOnly = false }: { arOnly?: boolean }) {
   return (
-    <header className="topbar">
-      <div className="topbar-row">
+    <span className="wm-in" style={{ display: "inline-flex", alignItems: "baseline", gap: 8, direction: "ltr" }}>
+      {!arOnly && <span className="l" lang="en">Baqi</span>}
+      {!arOnly && <span className="d" aria-hidden="true">·</span>}
+      <span className="a" lang="ar">باقي</span>
+    </span>
+  );
+}
+
+export function TopBar({ back, children }: { back?: { href: string; label: string }; children?: React.ReactNode }) {
+  const { t, toggleLang, sundown, toggleGround } = useI18n();
+  return (
+    <header className="top">
+      <div className="top-in">
         {back ? (
-          <Link href={back} className="chip" aria-label={t.back}>
-            <span className="flip">←</span> {t.back}
-          </Link>
+          <Link href={back.href} className="backlink"><Icon name="back" size={20} />{back.label}</Link>
         ) : (
-          <Link href="/" className="brand">{t.app}</Link>
+          <Link href="/" className="wm" aria-label="Baqi · باقي"><Wordmark /></Link>
         )}
-        <div className="topbar-actions">
-          <Link href="/kept" className="chip">{t.keptShort}</Link>
-          <button className="chip" onClick={toggleNight} aria-pressed={night}>{night ? t.day : t.night}</button>
-          <button className="chip" onClick={toggleLang} lang={t.lang === "English" ? "en" : "ar"}>{t.lang}</button>
+        {children}
+        <div className="top-acts">
+          <Link href="/kept" className="ctl">{t.myCards}</Link>
+          <button type="button" className="ctl" onClick={toggleGround} aria-label={t.groundAria} title={t.groundAria}>
+            <Icon name={sundown ? "lamp" : "sun"} size={16} />{sundown ? t.sundown : t.day}
+          </button>
+          <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
         </div>
       </div>
-      <SaduRule tone="date" />
     </header>
+  );
+}
+
+export function Toast({ toast, undoLabel }: { toast: { label: string; undo: () => void } | null; undoLabel: string }) {
+  if (!toast) return null;
+  return (
+    <div className="toast" role="status">
+      <span>{toast.label}</span>
+      <button type="button" onClick={toast.undo}>{undoLabel}</button>
+    </div>
   );
 }
