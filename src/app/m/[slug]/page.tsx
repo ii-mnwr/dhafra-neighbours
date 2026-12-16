@@ -138,6 +138,13 @@ export default function Shop() {
     const j = await r?.json().catch(() => null);
     if (r?.ok) {
       const w = { phone: j.phone, token: j.token };
+      // Asking to be told about the season also keeps the card, so the visitor can find the family again.
+      if (!getKept().some((k) => k.slug === slug)) {
+        const next = [snapshot(m), ...getKept()];
+        setKept(next); setList(next); setKeptState(true);
+        event(slug, "keep", keepToken(slug));
+        localStorage.setItem("bq-front", slug);
+      }
       setWait(slug, w); setWaitState(w); setJoinState("idle"); setPhone(""); setAsking(false);
       setView("list"); setFlipped(true); scrollTo({ top: 0 });
     } else setJoinState(r?.status === 400 ? "bad" : "fail");
@@ -234,8 +241,8 @@ export default function Shop() {
           </a>
         </div>
         <p className="t12 mu center mt12">{kept ? t.unkeepHint : t.keepHint}</p>
-        {!wait && !asking && (s.kind === "next" || s.kind === "none") && (
-          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{t.remindOpen}</button>
+        {!wait && !asking && s.kind !== "all" && (
+          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{s.kind === "now" ? t.remindNext : t.remindOpen}</button>
         )}
         {wait && (
           <button type="button" className="btn q w mt4" onClick={() => { setView("list"); setFlipped(true); scrollTo({ top: 0 }); }}><Icon name="waiting" size={18} />{t.onTheList}</button>
