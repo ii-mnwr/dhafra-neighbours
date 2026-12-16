@@ -4,15 +4,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SPRING, reducedMotion, springAnimate } from "@/lib/motion";
 import { TopBar, Toast } from "@/components/TopBar";
-import { FamilyCard, MiniCard, PlaitCount, type CardData } from "@/components/FamilyCard";
+import { FamilyCard, MiniCard, PlaitCount, seasonTwoLines, type CardData } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
 import { bySoonest, byRecent, season } from "@/lib/season";
-import { fill, useI18n, type Dict } from "@/lib/i18n";
+import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
 import { event, getKept, getWait, keepToken, orderMessage, setKept, snapshot, useCardWidth, useOrigin, useUndo, waLink, type KeptItem } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
-const PEEK = 104; // px at card scale 1, as in the concept: the names and the season line stay fully legible
+// The concept's 104 px peek ≈ the header (92 px, to just under the season line) + the gap; two season lines: 108 px.
 const CHIP_ROW = 28; // plus a strip for the status chip, so it never covers a name or the season line
+// A card under another shows only its header (names + the whole season line), cut cleanly as a tab.
+const tabOf = (k: KeptItem) => (seasonTwoLines(asCard(k)) ? 108 : 92); // season line ends at 88 / 104
 const GAP = 20;
 
 function asCard(k: KeptItem): CardData {
@@ -111,8 +113,14 @@ export default function Kept() {
   }
 
   const top = ordered[0];
-  const rest = ordered.slice(1);
-  const h = ordered.length ? 221 * s + (rest.length ? GAP + CHIP_ROW + (rest.length - 1) * (PEEK * s + CHIP_ROW) + 221 * s : 0) : 0;
+  // Slot tops: the front card, a gap, then each tab (its header + 8 px) and a strip for the next card's chip.
+  const slotTops = ordered.reduce<number[]>((acc, k, i) => {
+    if (i === 0) acc.push(0);
+    else if (i === 1) acc.push(221 * s + GAP + CHIP_ROW);
+    else acc.push(acc[i - 1] + (tabOf(ordered[i - 1]) + 12) * s + CHIP_ROW);
+    return acc;
+  }, []);
+  const h = ordered.length ? (ordered.length > 1 ? slotTops[slotTops.length - 1] : 0) + 221 * s : 0;
 
   useLayoutEffect(() => {
     const host = stackRef.current;
@@ -153,7 +161,7 @@ export default function Kept() {
       <main className="wrap kept-page" style={{ paddingTop: 4 }}>
         <div className="row between mt4">
           <h1 className="d32">{t.myCards}</h1>
-          <PlaitCount n={items?.length ?? 0} h={16} label={fill(t.keptCount, { n: items?.length ?? 0 })} />
+          <PlaitCount n={items?.length ?? 0} h={16} label={plural(t, t.keptCount, items?.length ?? 0)} />
         </div>
         <p className="t12 mu">{t.walletSub}</p>
 
@@ -175,11 +183,16 @@ export default function Kept() {
               {ordered.map((k, i) => {
                 const isTop = i === 0;
                 const isClosed = closed.has(k.slug);
-                const top = isTop ? 0 : 221 * s + GAP + CHIP_ROW + (i - 1) * (PEEK * s + CHIP_ROW);
+                const tab = !isTop && i < ordered.length - 1;
+                const top = slotTops[i];
+                const TAB = tabOf(k);
                 const d = asCard(k);
                 const name = lang === "ar" && k.nameAr ? k.nameAr : k.name;
                 return (
                   <div key={k.slug} className="slot" style={{ top, zIndex: i }} data-slug={k.slug}>
+                    {/* A card with another card below it shows only its header, as a tab, so the next card's
+                        status chip sits on the ground between them and never covers any card. */}
+                    <div style={tab ? { clipPath: `inset(-40px 0 ${(221 - TAB) * s}px 0 round 0 0 ${12 * s}px ${12 * s}px)` } : undefined}>
                     <FamilyCard
                       d={d} width={width} t={t} qrUrl={`${origin}/m/${k.slug}`} closed={isClosed}
                       flipped={isTop && flipped}
@@ -191,6 +204,8 @@ export default function Kept() {
                       onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
                       listed={!!getWait(k.slug)}
                     />
+                    </div>
+                    {tab && <span className="tab-edge" style={{ height: TAB * s, width, borderRadius: 12 * s }} aria-hidden="true" />}
                     {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
                   </div>
                 );
@@ -215,7 +230,7 @@ export default function Kept() {
             )}
 
             <div className="tray" style={{ marginInline: -20 }}>
-              <div className="th"><span>{t.myCards}</span><PlaitCount n={ordered.length} h={12} label={fill(t.keptCount, { n: ordered.length })} /></div>
+              <div className="th"><span>{t.myCards}</span><PlaitCount n={ordered.length} h={12} label={plural(t, t.keptCount, ordered.length)} /></div>
               <div className="minis">
                 {ordered.map((k) => (
                   <button key={k.slug} type="button" onClick={() => { bringForward(k.slug); scrollTo({ top: 0 }); }} style={{ padding: 0, borderRadius: 4 }} aria-label={fill(t.forwardAria, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name })}>

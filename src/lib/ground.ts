@@ -5,6 +5,7 @@
 // A visitor's own choice (the Day/Sundown button) is stored and always wins.
 export type Ground = "sabkha" | "mudbrick";
 export const GROUND_KEY = "bq-ground";
+export const GROUND_COLOUR: Record<Ground, string> = { sabkha: "#e8e5de", mudbrick: "#b8926a" };
 
 // THE ONE PLACE to change the default: "sun" follows Liwa's sunrise and sunset; "sabkha" or "mudbrick"
 // fixes it for everyone who has not chosen.

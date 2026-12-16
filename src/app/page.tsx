@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/TopBar";
+import { GroundButton } from "@/components/GroundButton";
 import { FamilyCard, Swatch, PlaitCount, type CardData } from "@/components/FamilyCard";
 import { SeasonRing } from "@/components/SeasonRing";
 import { Chip, Icon } from "@/components/Icons";
 import { CRAFTS } from "@/lib/brand";
 import { bySoonest, season } from "@/lib/season";
-import { fill, useI18n, type Dict } from "@/lib/i18n";
+import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
 import { EXAMPLES, EXAMPLE_WAITERS, ex } from "@/lib/examples";
 import { useOrigin } from "@/lib/client";
 
@@ -23,7 +24,7 @@ function statusChip(months: boolean[], t: Dict) {
 }
 
 export default function Home() {
-  const { t, lang, toggleLang, sundown, toggleGround } = useI18n();
+  const { t, lang, toggleLang } = useI18n();
   const [stats, setStats] = useState<Stats | null | "error">(null);
   const [makers, setMakers] = useState<Row[] | null>(null);
   const [sent, setSent] = useState(false);
@@ -49,9 +50,7 @@ export default function Home() {
           </nav>
           <div className="top-acts" style={{ marginInlineStart: 0 }}>
             <Link href="/kept" className="ctl">{t.myCards}</Link>
-            <button type="button" className="ctl" onClick={toggleGround} aria-label={t.groundAria} title={t.groundAria}>
-              <Icon name={sundown ? "lamp" : "sun"} size={16} className="gi" />{sundown ? t.sundown : t.day}
-            </button>
+            <GroundButton />
             <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
             <Link href="/new" className="btn s44 j-cta">{t.makeCard}</Link>
           </div>
@@ -91,7 +90,7 @@ export default function Home() {
               ))}
             </ul>
             <button type="button" className="pbtn fill w mt16" aria-pressed={sent} onClick={() => setSent((s) => !s)}>
-              {fill(sent ? t.mockSent : t.mockSend, { n: EXAMPLE_WAITERS.length })}
+              {sent ? t.mockSent : t.mockSend}
             </button>
             <p className="t12 mu center mt8">{t.mockNote}</p>
           </section>
@@ -124,7 +123,7 @@ export default function Home() {
             ) : keeps > 0 ? (
               <>
                 <div className="big1">{keeps.toLocaleString("en")}</div>
-                <div><h2 className="d24">{t.oneNumberLbl}</h2><p className="t16 tx2 mt8">{t.oneNumberSub}</p></div>
+                <div><h2 className="d24">{plural(t, t.oneNumberLbl, keeps)}</h2><p className="t16 tx2 mt8">{t.oneNumberSub}</p></div>
               </>
             ) : (
               <div><h2 className="d24">{t.oneNumberEmpty}</h2><p className="t16 tx2 mt8">{t.oneNumberEmptySub}</p></div>
@@ -168,7 +167,7 @@ function Scene({ t, order, setOrder }: { t: Dict; order: string[]; setOrder: (o:
         <div className="phone-mock" style={{ right: 0, top: 40, transform: "rotate(5deg)" }}>
           <div className="row between" style={{ padding: "20px 12px 0" }}>
             <span className="d24" style={{ fontSize: 18, lineHeight: "24px" }}>{t.myCards}</span>
-            <PlaitCount n={order.length} h={12} label={fill(t.keptCount, { n: order.length })} />
+            <PlaitCount n={order.length} h={12} label={plural(t, t.keptCount, order.length)} />
           </div>
           <div className="stack" style={{ margin: "12px 0 0 4px", height: 221 * s + gap + (order.length - 2) * peek * s + 221 * s, direction: "ltr" }}>
             {order.map((id, i) => (

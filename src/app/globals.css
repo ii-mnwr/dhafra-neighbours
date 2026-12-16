@@ -236,8 +236,8 @@ textarea.inp { resize: vertical; }
 .card .en { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: var(--nm, 24px); line-height: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 4px; }
 .card .arn { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: var(--nm, 24px); line-height: 1.2; text-align: right; direction: rtl; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .card .seas { position: absolute; left: 16px; right: 16px; top: 68px; display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; font-family: var(--f-text); font-size: 12px; line-height: 16px; font-weight: 600; border-top: 1px solid var(--hair); pointer-events: none; }
-.card .seas .sa { font-family: var(--f-text-ar); font-size: 13px; direction: rtl; line-height: 16px; }
-.card .craft { position: absolute; left: 16px; top: 100px; width: 192px; font-family: var(--f-text); font-size: 12px; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
+.card .seas .sa { font-family: var(--f-text-ar); font-size: 13px; direction: rtl; line-height: 16px; text-align: right; }
+.card .craft { position: absolute; left: 16px; top: 100px; width: 228px; font-family: var(--f-text); font-size: 12px; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
 .card .craft:lang(ar) { font-family: var(--f-text-ar); font-size: 13px; line-height: 16px; }
 .card .town { position: absolute; left: 16px; bottom: 20px; font-family: var(--f-text); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
 .card .town span { font-family: var(--f-text-ar); font-size: 13px; }
@@ -250,7 +250,12 @@ textarea.inp { resize: vertical; }
 .k-honey .mat { background-image: var(--comb); background-size: 20.78px 36px; }
 .k-sadu .f { background: #eee4d2; color: #231812; --hair: rgba(35, 24, 18, 0.25); }
 .k-sadu .mat { top: 128px; bottom: auto; height: 44px; background-image: var(--sadu); background-size: 24px 44px; }
-.k-sadu .craft { -webkit-line-clamp: 1; }
+/* the sadu band starts at 128 px: her line gets two full-width lines above it */
+.k-sadu .craft { top: 92px; width: 318px; -webkit-line-clamp: 2; }
+.card .craft.low { top: 116px; -webkit-line-clamp: 2; }
+/* two seasons on the sadu card: the band moves down 12 px so her line keeps two lines */
+.k-sadu.seas2 .craft.low { top: 108px; -webkit-line-clamp: 2; }
+.k-sadu.seas2 .mat { top: 140px; }
 .k-oud .f { background: #16110e; color: #dcbb72; --hair: rgba(220, 187, 114, 0.35); }
 .k-oud .mat.frame { inset: 8px 8px 16px; border: 1px solid rgba(220, 187, 114, 0.55); border-radius: 8px; }
 .k-food .f { background: #9e432a; color: #fff3e6; --hair: rgba(255, 243, 230, 0.32); }
@@ -266,7 +271,7 @@ textarea.inp { resize: vertical; }
 .card .bp .lbl { font-size: 12px; line-height: 16px; color: var(--ink-mu); }
 .card .bp .val { font-size: 13px; font-weight: 650; line-height: 16px; }
 .card .bp .acts { grid-column: 1 / -1; display: flex; gap: 8px; }
-.card .bp .acts > * { flex: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; min-height: 48px; padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; text-align: center; line-height: 16px; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.card .bp .acts > * { flex: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; min-height: max(48px, calc(46px / var(--s, 1))); padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; text-align: center; line-height: 16px; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
 .card .bp .acts .wa { background: var(--ink); color: var(--straw); }
 .card .bp .acts [aria-pressed="true"] { background: #55606b; border-color: #55606b; color: #ffffff; }
 .card .bp[dir="rtl"] { font-family: var(--f-text-ar); }
@@ -296,11 +301,13 @@ textarea.inp { resize: vertical; }
 .mini { width: 80px; height: 52px; border-radius: 4px; position: relative; overflow: hidden; flex: none; padding: 4px 8px; direction: ltr; text-decoration: none; transition: transform 0.4s var(--ease), opacity 0.4s var(--ease); }
 .mini .f { position: absolute; inset: 0; }
 .mini .mat { position: absolute; inset: 0; }
-.mini .me { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: 13px; line-height: 16px; position: relative; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini .ma { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: 13px; line-height: 16px; position: absolute; right: 8px; left: 8px; bottom: 8px; direction: rtl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* names wrap at word boundaries and stop at whole lines: never an ellipsis */
+.mini .me { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: 12px; line-height: 13px; position: relative; display: block; max-height: 26px; overflow: hidden; }
+.mini .ma { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: 12px; line-height: 16px; position: absolute; right: 8px; left: 8px; bottom: 6px; direction: rtl; max-height: 16px; overflow: hidden; }
 .mini .edge { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background-image: var(--plait); background-size: 16px 4px; }
 .mini.k-sadu .mat { top: auto; bottom: 4px; height: 12px; background-size: 6.5px 12px; }
-.mini.k-sadu .ma { bottom: 16px; }
+/* the sadu band takes the bottom 12 px: one line of each name above it */
+.mini.k-sadu .me { max-height: 13px; } .mini.k-sadu .ma { bottom: 16px; }
 .mini.k-oud .mat.frame { inset: 4px 4px 8px; border-radius: 4px; }
 .mini.new { transform: translateY(-24px); opacity: 0; }
 .fade { transition: opacity 0.2s var(--ease); }
@@ -480,3 +487,11 @@ main.shop > :nth-last-child(2) { margin-bottom: 32px; }
   .card .sheen { display: none; }
   .card.ring-draw.flipped .b .ring-seg { animation: none; }
 }
+/* board waiting list: quiet rows that open to their actions */
+.wr-q { border-bottom: 1px solid var(--rule); }
+.wr-row { width: 100%; min-height: 52px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 8px 0; text-align: start; font-size: 14px; line-height: 20px; color: var(--ink); }
+.wr-row small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-mu); }
+.wr-row small:lang(ar) { font-size: 14px; line-height: 20px; }
+.wr-q .acts { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 12px; }
+/* the keyline around a wallet tab, so a honey card still has an edge on mud brick */
+.tab-edge { position: absolute; left: 0; top: 0; margin-inline: auto; inset-inline: 0; pointer-events: none; box-shadow: 0 0 0 1px rgba(38, 23, 14, 0.25), 0 4px 8px rgba(38, 23, 14, 0.18); z-index: 2; }

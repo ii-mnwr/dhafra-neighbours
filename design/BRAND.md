@@ -16,7 +16,7 @@ This file replaces `design/REFERENCE_LOCK.md` for Baqi. That older file still de
 ## Grounds: two themes
 **Sabkha is the default light theme, used by day. Mud brick is the dark theme, used after sundown.**
 
-The app picks the ground from the real sunrise and sunset at Liwa (23.12 N, 53.77 E, UTC+4), using NOAA's short solar formula in `src/lib/ground.ts`. There is no API and no library. The system dark-mode setting is ignored. The Day/Sundown button overrides the automatic choice, and the choice is stored (`bq-ground`). To fix a default for everyone, change `DEFAULT_GROUND` in `src/lib/ground.ts`, which is the one place it is set.
+The app picks the ground from the real sunrise and sunset at Liwa (23.12 N, 53.77 E, UTC+4), using NOAA's short solar formula in `src/lib/ground.ts`. There is no API and no library. The system dark-mode setting is ignored. One compact button cycles **Auto (follows the sun) → Day → Sundown → Auto**; a fixed choice is stored in `bq-ground`, Auto removes it. The browser's `theme-color` follows the ground. To fix a default for everyone, change `DEFAULT_GROUND` in `src/lib/ground.ts`, which is the one place it is set.
 
 The date-brown Khalas ground (#21140c) is no longer an app theme. It stays in the brand book as a print and reserve colour.
 

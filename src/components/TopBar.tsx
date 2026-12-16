@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "./Icons";
+import { GroundButton } from "./GroundButton";
 
 // The wordmark: Fraunces for Baqi, Markazi Text for باقي one step larger, on a shared baseline.
 export function Wordmark({ arOnly = false }: { arOnly?: boolean }) {
@@ -15,7 +16,7 @@ export function Wordmark({ arOnly = false }: { arOnly?: boolean }) {
 }
 
 export function TopBar({ back, children, hideLang = false }: { back?: { href: string; label: string }; children?: React.ReactNode; hideLang?: boolean }) {
-  const { t, toggleLang, sundown, toggleGround } = useI18n();
+  const { t, toggleLang } = useI18n();
   return (
     <header className="top">
       <div className="top-in">
@@ -27,9 +28,7 @@ export function TopBar({ back, children, hideLang = false }: { back?: { href: st
         {children}
         <div className="top-acts">
           <Link href="/kept" className="ctl">{t.myCards}</Link>
-          <button type="button" className="ctl" onClick={toggleGround} aria-label={t.groundAria} title={t.groundAria}>
-            <Icon name={sundown ? "lamp" : "sun"} size={16} className="gi" />{sundown ? t.sundown : t.day}
-          </button>
+          <GroundButton />
           {!hideLang && <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>}
         </div>
       </div>

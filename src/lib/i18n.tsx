@@ -1,9 +1,13 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { GROUND_KEY, autoGround, type Ground } from "./ground";
+import { GROUND_COLOUR, GROUND_KEY, autoGround, type Ground } from "./ground";
 
 // English and Arabic are written separately, not translated. Every Arabic string still needs a fluent
 // reader: see docs/arabic-review.md. Data (prices, phones, counts, dates) always uses Western digits.
+
+// Plural forms, chosen with Intl.PluralRules: English uses one/other; Arabic zero/one/two/few/many/other.
+export type Plural = { zero?: string; one: string; two?: string; few?: string; many?: string; other: string };
+const P = (x: Plural) => x;
 
 const en = {
   app: "Baqi",
@@ -11,7 +15,10 @@ const en = {
   langCode: "ar",
   sundown: "Sundown",
   day: "Day",
-  groundAria: "Ground colour: day (Sabkha) or sundown (mud brick)",
+  groundAuto: "Auto",
+  groundAria: "Ground colour: {state}. Tap to change.",
+  groundStates: { auto: "follows the sun at Liwa, now {g}", sabkha: "always day (Sabkha)", mudbrick: "always sundown (mud brick)" },
+  groundNow: { sabkha: "day", mudbrick: "sundown" },
   back: "Back",
   myCards: "My cards",
   kinds: { honey: "Honey", dates: "Dates", sadu: "Sadu", perfume: "Oud and bukhoor", food: "Home food", other: "Other craft" },
@@ -66,14 +73,14 @@ const en = {
   samePhone: "The same card, kept on the phone",
   mockTitle: "A family's board · private link",
   mockWaiting: "Waiting for the new covers",
-  mockSend: "It's ready: message {n}",
-  mockSent: "Sent to {n} · undo",
+  mockSend: "It's ready: message everyone",
+  mockSent: "Sent · undo",
   mockNote: "Opens your own WhatsApp, one message each.",
   mockLedger: "Scans, keeps and WhatsApp taps are counted on this board, for the family only.",
   comingBack: "Coming back",
   comingBackSub: "The wallet puts the family whose season is nearest first.",
   ringCaption: "The season ring on the back of every card",
-  oneNumberLbl: "cards kept on visitors' phones so far",
+  oneNumberLbl: P({ one: "card kept on a visitor's phone so far", other: "cards kept on visitors' phones so far" }),
   oneNumberSub: "Counted live in the app. Each phone counts once for each family.",
   oneNumberEmpty: "No cards kept yet.",
   oneNumberEmptySub: "The count starts with the first card kept at a stall. It appears here when it is real.",
@@ -118,7 +125,7 @@ const en = {
   removed: "Removed {name}",
   undo: "Undo",
   openPage: "Open the card's page",
-  keptCount: "{n} cards kept",
+  keptCount: P({ one: "{n} card kept", other: "{n} cards kept" }),
   // onboarding
   newTitle: "Your card in two minutes",
   newLede: "Free. Visitors scan your card at the stall and can order from you after the festival.",
@@ -155,9 +162,9 @@ const en = {
   // board
   board: "Your board · private link",
   waitHead: "Waiting for your season · {n}",
-  scans: "card scans",
-  keptN: "cards kept",
-  waTaps: "WhatsApp taps",
+  scans: P({ one: "card scan", other: "card scans" }),
+  keptN: P({ one: "card kept", other: "cards kept" }),
+  waTaps: P({ one: "WhatsApp tap", other: "WhatsApp taps" }),
   waitingN: "waiting",
   waitTitle: "Waiting for your season",
   waitEmpty: "No one is waiting yet. Visitors join from your card's page.",
@@ -228,7 +235,10 @@ const ar: Dict = {
   langCode: "en",
   sundown: "مغيب",
   day: "نهار",
-  groundAria: "لون الخلفية: نهار (السبخة) أو مغيب (طين الحصون)",
+  groundAuto: "تلقائي",
+  groundAria: "لون الخلفية: {state}. اضغط للتغيير.",
+  groundStates: { auto: "يتبع الشمس في ليوا، الآن {g}", sabkha: "نهار دائمًا (السبخة)", mudbrick: "مغيب دائمًا (طين الحصون)" },
+  groundNow: { sabkha: "نهار", mudbrick: "مغيب" },
   back: "رجوع",
   myCards: "بطاقاتي",
   kinds: { honey: "عسل", dates: "تمور", sadu: "سدو", perfume: "عود وبخور", food: "أكل بيت", other: "حرفة أخرى" },
@@ -282,14 +292,14 @@ const ar: Dict = {
   samePhone: "البطاقة نفسها، محفوظة على الهاتف",
   mockTitle: "لوحة أسرة · رابط خاص",
   mockWaiting: "ينتظرون الأغطية الجديدة",
-  mockSend: "جاهز: راسل {n}",
-  mockSent: "أُرسلت إلى {n} · تراجع",
+  mockSend: "جاهز: راسل الجميع",
+  mockSent: "أُرسلت · تراجع",
   mockNote: "يفتح واتساب الخاص بك، رسالة لكل شخص.",
   mockLedger: "تُعدّ في هذه اللوحة مرات المسح والحفظ ونقرات واتساب، للأسرة وحدها.",
   comingBack: "مواسم قادمة",
   comingBackSub: "تضع المحفظة الأسرة الأقرب موسمًا في المقدمة.",
   ringCaption: "حلقة الموسم على ظهر كل بطاقة",
-  oneNumberLbl: "بطاقة محفوظة على هواتف الزوار حتى الآن",
+  oneNumberLbl: P({ zero: "بطاقة محفوظة على هواتف الزوار حتى الآن", one: "بطاقة محفوظة على هاتف زائر حتى الآن", two: "بطاقتان محفوظتان على هواتف الزوار حتى الآن", few: "بطاقات محفوظة على هواتف الزوار حتى الآن", many: "بطاقة محفوظة على هواتف الزوار حتى الآن", other: "بطاقة محفوظة على هواتف الزوار حتى الآن" }),
   oneNumberSub: "يُحسب مباشرة من التطبيق. يُحسب كل هاتف مرة واحدة لكل أسرة.",
   oneNumberEmpty: "لم تُحفظ أي بطاقة بعد.",
   oneNumberEmptySub: "يبدأ العدّ مع أول بطاقة تُحفظ عند بسطة، ويظهر هنا عندما يكون حقيقيًا.",
@@ -332,7 +342,7 @@ const ar: Dict = {
   removed: "أُزيلت {name}",
   undo: "تراجع",
   openPage: "افتح صفحة البطاقة",
-  keptCount: "{n} بطاقات محفوظة",
+  keptCount: P({ zero: "لا بطاقات محفوظة", one: "بطاقة واحدة محفوظة", two: "بطاقتان محفوظتان", few: "{n} بطاقات محفوظة", many: "{n} بطاقة محفوظة", other: "{n} بطاقة محفوظة" }),
   newTitle: "بطاقتك في دقيقتين",
   newLede: "مجانًا. يمسح الزوار بطاقتك عند البسطة، ويطلبون منك بعد المهرجان.",
   nameAr: "اسم المشروع بالعربية",
@@ -367,9 +377,9 @@ const ar: Dict = {
   boardMsg: "*بطاقتكم على باقي جاهزة يا {name}.*\nرابط لوحتكم الخاصة: {link}\nاحتفظوا بهذا الرابط لأنفسكم، ففيه قائمتكم وورقة الطباعة.\n_صنعتم بطاقة على باقي اليوم، وهذه الرسالة الوحيدة التي نرسلها لكم._",
   board: "لوحتك · رابط خاص",
   waitHead: "ينتظرون موسمك · {n}",
-  scans: "مرات المسح",
-  keptN: "بطاقات محفوظة",
-  waTaps: "نقرات واتساب",
+  scans: P({ zero: "مسحة", one: "مسحة", two: "مسحتان", few: "مسحات", many: "مسحة", other: "مسحة" }),
+  keptN: P({ zero: "بطاقة محفوظة", one: "بطاقة محفوظة", two: "بطاقتان محفوظتان", few: "بطاقات محفوظة", many: "بطاقة محفوظة", other: "بطاقة محفوظة" }),
+  waTaps: P({ zero: "نقرة واتساب", one: "نقرة واتساب", two: "نقرتا واتساب", few: "نقرات واتساب", many: "نقرة واتساب", other: "نقرة واتساب" }),
   waitingN: "في الانتظار",
   waitTitle: "ينتظرون موسمك",
   waitEmpty: "لا أحد في الانتظار بعد. ينضم الزوار من صفحة بطاقتك.",
@@ -429,12 +439,14 @@ const ar: Dict = {
 };
 export const AR = ar;
 
-type Ctx = { t: Dict; lang: "en" | "ar"; toggleLang: () => void; ground: Ground; sundown: boolean; toggleGround: () => void };
+export type GroundChoice = "auto" | Ground;
+type Ctx = { t: Dict; lang: "en" | "ar"; toggleLang: () => void; ground: Ground; choice: GroundChoice; sundown: boolean; toggleGround: () => void };
 const I18n = createContext<Ctx | null>(null);
 
 export function Providers({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<"en" | "ar">("en");
   const [ground, setGround] = useState<Ground>("sabkha");
+  const [choice, setChoice] = useState<GroundChoice>("auto");
   const [ready, setReady] = useState(false); // until the boot values are read, never write over them
   useEffect(() => {
     // The boot script in layout.tsx set these on <html> before paint; read them back once.
@@ -443,6 +455,8 @@ export function Providers({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem("bq-lang"); // a page may have set it in its own first effect
     setLang(stored === "ar" || stored === "en" ? stored : h.lang === "ar" ? "ar" : "en");
     setGround(h.dataset.theme === "mudbrick" ? "mudbrick" : "sabkha");
+    const c = localStorage.getItem(GROUND_KEY);
+    setChoice(c === "sabkha" || c === "mudbrick" ? c : "auto");
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     // Follow the sun while the page stays open, unless the visitor has chosen.
@@ -457,7 +471,12 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang, ready]);
   useEffect(() => {
-    if (ready) document.documentElement.dataset.theme = ground;
+    if (!ready) return;
+    document.documentElement.dataset.theme = ground;
+    // The browser's own chrome follows the ground too.
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+    meta.content = GROUND_COLOUR[ground];
   }, [ground, ready]);
   const value: Ctx = {
     t: lang === "ar" ? ar : en,
@@ -468,11 +487,14 @@ export function Providers({ children }: { children: ReactNode }) {
       setLang(n);
     },
     ground,
+    choice,
     sundown: ground === "mudbrick",
+    // One button, three states: follow the sun at Liwa (default) → always day → always sundown → follow the sun.
     toggleGround: () => {
-      const n: Ground = ground === "mudbrick" ? "sabkha" : "mudbrick";
-      localStorage.setItem(GROUND_KEY, n);
-      setGround(n);
+      const n: GroundChoice = choice === "auto" ? "sabkha" : choice === "sabkha" ? "mudbrick" : "auto";
+      if (n === "auto") localStorage.removeItem(GROUND_KEY); else localStorage.setItem(GROUND_KEY, n);
+      setChoice(n);
+      setGround(n === "auto" ? autoGround() : n);
     },
   };
   return <I18n.Provider value={value}>{children}</I18n.Provider>;
@@ -486,4 +508,10 @@ export function useI18n() {
 
 export function fill(s: string, vars: Record<string, string | number>) {
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+}
+
+// Pick the plural form for n in this dictionary's language, and fill {n}.
+export function plural(t: Dict, forms: Plural, n: number) {
+  const cat = new Intl.PluralRules(t.langCode === "en" ? "ar" : "en").select(n) as keyof Plural;
+  return (forms[cat] ?? forms.other).replace("{n}", String(n));
 }

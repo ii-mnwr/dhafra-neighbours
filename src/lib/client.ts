@@ -72,6 +72,12 @@ export function localPhone(p: string) {
   return p.startsWith("971") ? "0" + p.slice(3, 5) + " " + p.slice(5, 8) + " " + p.slice(8) : "+" + p;
 }
 
+// The quiet form on the board list: "050 ••• 7712". The full number shows when the row is opened.
+export function maskPhone(p: string) {
+  const l = localPhone(p).replace(/\s/g, "");
+  return `${l.slice(0, 3)} ••• ${l.slice(-4)}`;
+}
+
 // A phone number inside running text: isolated left-to-right, so it never reverses in Arabic.
 export function phoneInText(p: string) {
   return "\u2066" + localPhone(p) + "\u2069";

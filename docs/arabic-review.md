@@ -262,3 +262,19 @@ Question: الأقرب موسمًا ("soonest season") and آخر ما حفظت 
 | `extraLine` | "أضف سطرًا واحدًا، بالعربية أو الإنجليزية (اختياري)" |
 | `tiltOn` | "دع البطاقة تلتقط الضوء" |
 | `tiltOff` | "ثبّت البطاقة" |
+
+## Added in round 3
+
+Counts now use Arabic number agreement through `Intl.PluralRules` (zero / one / two / few 3–10 / many 11–99 / other 100+). Please check each form, and whether zero should read differently (for example «لا مسحات» instead of «0 مسحة»).
+
+| Key | Forms (zero · one · two · few · many · other) |
+|---|---|
+| `scans` | مسحة · مسحة · مسحتان · مسحات · مسحة · مسحة |
+| `keptN` | بطاقة محفوظة · بطاقة محفوظة · بطاقتان محفوظتان · بطاقات محفوظة · بطاقة محفوظة · بطاقة محفوظة |
+| `waTaps` | نقرة واتساب · نقرة واتساب · نقرتا واتساب · نقرات واتساب · نقرة واتساب · نقرة واتساب |
+| `keptCount` | لا بطاقات محفوظة · بطاقة واحدة محفوظة · بطاقتان محفوظتان · {n} بطاقات محفوظة · {n} بطاقة محفوظة · {n} بطاقة محفوظة |
+| `oneNumberLbl` | the same pattern, with «على هواتف الزوار حتى الآن» (one: «على هاتف زائر») |
+| `mockSend` / `mockSent` | جاهز: راسل الجميع / أُرسلت · تراجع |
+| `groundAuto` | تلقائي |
+| `groundAria` | لون الخلفية: {state}. اضغط للتغيير. |
+| `groundStates` | يتبع الشمس في ليوا، الآن {g} · نهار دائمًا (السبخة) · مغيب دائمًا (طين الحصون) |

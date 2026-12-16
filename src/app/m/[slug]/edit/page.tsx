@@ -7,8 +7,8 @@ import { MakerForm, type FormValue } from "@/components/MakerForm";
 import { BoardLinkActions } from "@/components/BoardLink";
 import { FamilyCard } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
-import { fill, useI18n, type Dict } from "@/lib/i18n";
-import { localPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
+import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
+import { localPhone, maskPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
 import type { Counts, Maker, Waiter } from "@/lib/store";
 
 type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; waiters?: Waiter[] };
@@ -42,6 +42,7 @@ function Board() {
   const [typed, setTyped] = useState("");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [compose, setCompose] = useState(false);
+  const [openRow, setOpenRow] = useState<string | null>(null);
   const [extra, setExtra] = useState("");
   const [kindMsg, setKindMsg] = useState<"ready" | "soon">("ready");
   const [soonAt, setSoonAt] = useState(0); // season-soon sends do not mark anyone, so count them here
@@ -142,28 +143,37 @@ function Board() {
 
       <section className="paper on-paper mt16" aria-live="polite">
         <div className="kp">
-          <div><b>{c.scans}</b><span>{t.scans}</span></div>
-          <div><b>{c.keeps}</b><span>{t.keptN}</span></div>
-          <div><b>{c.wa}</b><span>{t.waTaps}</span></div>
+          <div><b>{c.scans}</b><span>{plural(t, t.scans, c.scans)}</span></div>
+          <div><b>{c.keeps}</b><span>{plural(t, t.keptN, c.keeps)}</span></div>
+          <div><b>{c.wa}</b><span>{plural(t, t.waTaps, c.wa)}</span></div>
         </div>
         <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{fill(t.waitHead, { n: pending.length })}</h2>
         {waiters.length === 0 ? (
           <p className="t14 mu mt8">{t.waitEmpty}</p>
         ) : (
           <ul style={{ listStyle: "none" }} data-testid="waiters">
-            {waiters.map((w) => (
-              <li key={w.id} className="wr">
-                <span><bdi className="ph b6">{localPhone(w.phone)}</bdi><small>{fill(t.joined, { d: ago(w.t, t) })}</small></span>
-                <span className="fade">{w.notified ? <Chip kind="sent">{t.sent}</Chip> : <Chip kind="wait">{t.waiting}</Chip>}</span>
-                <div className="acts">
-                  {!w.notified && (
-                    <a className="pbtn fill" href={waLink(w.phone, ready)} target="_blank" rel="noopener" onClick={() => mark(w.id, true)}><Icon name="chat" size={16} />{t.sendOne}</a>
+            {waiters.map((w) => {
+              const isOpen = openRow === w.id;
+              return (
+                <li key={w.id} className="wr-q">
+                  {/* A quiet row, as in the concept: masked number, when they joined, and a chip. Tap to act on it. */}
+                  <button type="button" className="wr-row" aria-expanded={isOpen} onClick={() => setOpenRow(isOpen ? null : w.id)}>
+                    <span><bdi className="ph">{maskPhone(w.phone)}</bdi><small>{fill(t.joined, { d: ago(w.t, t) })}</small></span>
+                    <span className="fade">{w.notified ? <Chip kind="sent">{t.sent}</Chip> : <Chip kind="wait">{t.waiting}</Chip>}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="acts">
+                      <bdi className="ph t14 b6" style={{ alignSelf: "center" }}>{localPhone(w.phone)}</bdi>
+                      {!w.notified && (
+                        <a className="pbtn fill" href={waLink(w.phone, readyMessage(m, extra))} target="_blank" rel="noopener" onClick={() => mark(w.id, true)}><Icon name="chat" size={16} />{t.sendOne}</a>
+                      )}
+                      <button type="button" className="pbtn" onClick={() => mark(w.id, !w.notified)}>{w.notified ? t.undo : t.markSent}</button>
+                      <button type="button" className="pbtn" onClick={() => { setOpenRow(null); removeWaiter(w); }} aria-label={`${t.remove} ${localPhone(w.phone)}`}>{t.remove}</button>
+                    </div>
                   )}
-                  <button type="button" className="pbtn" onClick={() => mark(w.id, !w.notified)}>{w.notified ? t.undo : t.markSent}</button>
-                  <button type="button" className="pbtn" onClick={() => removeWaiter(w)} aria-label={`${t.remove} ${localPhone(w.phone)}`}>{t.remove}</button>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
 

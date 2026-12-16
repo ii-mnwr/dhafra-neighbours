@@ -10,7 +10,7 @@ import { CRAFTS } from "@/lib/brand";
 import { rangeWords, season } from "@/lib/season";
 import { SPRING, arcKeyframes, reducedMotion, springAnimate } from "@/lib/motion";
 import { askDeviceTilt, canDeviceTilt } from "@/components/useTilt";
-import { fill, useI18n } from "@/lib/i18n";
+import { fill, plural, useI18n } from "@/lib/i18n";
 import { event, orderMessage, getKept, getWait, keepToken, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
@@ -286,7 +286,7 @@ function Tray({ list, fresh }: { list: KeptItem[]; fresh: string | null }) {
     <div className="tray" style={{ marginInline: -20 }}>
       <Link href="/kept" className="th">
         <span>{t.myCards}</span>
-        <PlaitCount n={list.length} h={12} label={fill(t.keptCount, { n: list.length })} />
+        <PlaitCount n={list.length} h={12} label={plural(t, t.keptCount, list.length)} />
       </Link>
       {list.length > 0 ? (
         <div className="minis">

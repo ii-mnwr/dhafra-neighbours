@@ -44,6 +44,14 @@ function Material({ kind }: { kind: Kind }) {
   return <div className="mat" />;
 }
 
+// Whether the bilingual season line needs two lines (two seasons, long month names). Shared with the wallet,
+// whose tabs must show the whole season line.
+export function seasonTwoLines(d: CardData) {
+  const en = `${EN.kinds[d.kind]} · ${rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe)}`;
+  const ar = `${AR.kinds[d.kind]} · ${rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe)}`;
+  return en.length * 6.4 + ar.length * 6 + 8 > 318;
+}
+
 export function FamilyCard({
   d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel, tilt = false, deviceTilt = false,
 }: {
@@ -58,6 +66,11 @@ export function FamilyCard({
   const rangeEn = rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe);
   const rangeAr = rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe);
   const flip = decorative || !onFlip ? undefined : onFlip;
+  // A family with two seasons can need two lines for the season line; the family's own line then moves down
+  // one line and gives up one line, so nothing overlaps (widths measured for Instrument Sans 600 / Plex Arabic).
+  const seasEn = `${EN.kinds[d.kind]} · ${rangeEn}`;
+  const seasAr = `${AR.kinds[d.kind]} · ${rangeAr}`;
+  const twoLineSeason = seasonTwoLines(d);
   const aria = ariaLabel ?? fill(t.cardAria, { name: shown });
   const town = `${EN.towns[d.town]} · `;
   const liftRef = useRef<HTMLDivElement>(null);
@@ -114,7 +127,7 @@ export function FamilyCard({
 
   return (
     <div ref={hostRef} className={`cw ${className ?? ""}`} style={{ width, height: CARD_H * s }} aria-hidden={decorative || undefined} data-slug={d.slug}>
-      <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}${draw ? " ring-draw" : ""}`} style={{ transform: `scale(${s})` }}>
+      <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}${draw ? " ring-draw" : ""}${twoLineSeason ? " seas2" : ""}`} style={{ transform: `scale(${s})`, ["--s" as string]: s }}>
         <div className="lift" ref={liftRef}>
         <div className="in">
           <div className="f" inert={flipped || undefined}>
@@ -125,10 +138,10 @@ export function FamilyCard({
               <div className="arn" lang="ar">{nameAr}</div>
             </div>
             <div className="seas">
-              <span lang="en">{EN.kinds[d.kind]} · {rangeEn}</span>
-              <span className="sa" lang="ar">{AR.kinds[d.kind]} · {rangeAr}</span>
+              <span lang="en">{seasEn}</span>
+              <span className="sa" lang="ar">{seasAr}</span>
             </div>
-            {d.line && <div className="craft" dir="auto">{d.line}</div>}
+            {d.line && <div className={`craft${twoLineSeason ? " low" : ""}`} dir="auto">{d.line}</div>}
             <div className="town" lang="en">{town}<span lang="ar">{AR.towns[d.town]}</span></div>
             <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${d.name}`} /></div>
             <div className="edge" />

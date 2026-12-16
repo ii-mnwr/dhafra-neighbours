@@ -37,7 +37,8 @@ export function rangeText(months: boolean[], names: string[], sep: string, all: 
   const on = months.filter(Boolean).length;
   if (on === 12) return all;
   if (on === 0) return none;
-  return runs(months).map(([a, b]) => (a === b ? names[a] : `${names[a]}–${names[b]}`)).join(sep);
+  // word joiners keep a range like "Oct–Dec" on one line
+  return runs(months).map(([a, b]) => (a === b ? names[a] : `${names[a]}\u2060–\u2060${names[b]}`)).join(sep);
 }
 
 // Soonest season first: in season now, then all year, then by months until the next season starts,
