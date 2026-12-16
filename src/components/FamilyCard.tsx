@@ -4,6 +4,7 @@ import { useTilt } from "./useTilt";
 import { CRAFTS, FROND_PATH } from "@/lib/brand";
 import { rangeText } from "@/lib/season";
 import { AR, EN, fill, type Dict } from "@/lib/i18n";
+import { nameAr as arOf, nameEn as enOf } from "@/lib/names";
 import type { Kind, Town } from "@/lib/store";
 import { SeasonRing } from "./SeasonRing";
 import { Qr } from "./Qr";
@@ -16,7 +17,7 @@ export const CARD_W = 350;
 export const CARD_H = 221;
 
 function nameSize(d: CardData) {
-  const len = Math.max(d.name.length, d.nameAr?.length ?? 0);
+  const len = Math.max(d.name?.length ?? 0, d.nameAr?.length ?? 0);
   return len <= 26 ? 24 : len <= 40 ? 20 : 16; // Arabic always the same size as English
 }
 
@@ -61,8 +62,13 @@ export function FamilyCard({
   const s = width / CARD_W;
   const craft = CRAFTS[d.kind] ?? CRAFTS.other;
   const ar = t.langCode === "en";
-  const nameAr = d.nameAr || d.name;
-  const shown = ar ? nameAr : d.name;
+  // One name is enough: a family may give only Arabic or only English. Each place falls back to the other.
+  const nameAr = arOf(d);
+  const nameEn = enOf(d);
+  const hasEn = !!d.name?.trim();
+  const hasAr = !!d.nameAr?.trim();
+  const shown = ar ? nameAr : nameEn;
+  const lineAr = !!d.line && /[\u0600-\u06FF]/.test(d.line);
   const rangeEn = rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe);
   const rangeAr = rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe);
   const flip = decorative || !onFlip ? undefined : onFlip;
@@ -89,8 +95,8 @@ export function FamilyCard({
       <div className="bp">
         <div><SeasonRing months={d.months} color={craft.ring} size={96} t={EN} center="range" /></div>
         <div className="info">
-          <div className="bn" style={{ fontSize: 22, lineHeight: "24px" }}>{d.name}</div>
-          <div className="lbl" lang="ar" style={{ fontFamily: "var(--f-card-ar)", fontStretch: "75%", fontWeight: 700, fontSize: 16, lineHeight: "20px", color: "#26170e", direction: "rtl", textAlign: "left" }}>{nameAr}</div>
+          {hasEn && <div className="bn" style={{ fontSize: 22, lineHeight: "24px" }}>{d.name}</div>}
+          {(hasAr || !hasEn) && <div className="lbl" lang="ar" style={{ fontFamily: "var(--f-card-ar)", fontStretch: "75%", fontWeight: 700, fontSize: 16, lineHeight: "20px", color: "#26170e", direction: "rtl", textAlign: "left" }}>{nameAr}</div>}
           <div className="val" style={{ marginTop: 4 }}>{EN.kinds[d.kind]} · {rangeEn}</div>
           {d.phone && (
             <div className="pr">WhatsApp · <span lang="ar">واتساب</span> <b className="ph">{d.phone.startsWith("971") ? "0" + d.phone.slice(3, 5) + " " + d.phone.slice(5, 8) + " " + d.phone.slice(8) : "+" + d.phone}</b></div>
@@ -134,16 +140,17 @@ export function FamilyCard({
             {flip && <button type="button" className="hit" aria-label={aria} onClick={flip} />}
             <Material kind={d.kind} />
             <div className="names" style={{ ["--nm" as string]: `${nameSize(d)}px` }}>
-              <div className="en" lang="en">{d.name}</div>
-              <div className="arn" lang="ar">{nameAr}</div>
+              {/* Only one name: it takes the whole line, on its own side. */}
+              {(hasEn || !hasAr) && <div className="en" lang="en" style={hasAr ? undefined : { gridColumn: "1 / -1" }}>{nameEn}</div>}
+              {hasAr && <div className="arn" lang="ar" style={hasEn ? undefined : { gridColumn: "1 / -1" }}>{nameAr}</div>}
             </div>
             <div className="seas">
               <span lang="en">{seasEn}</span>
               <span className="sa" lang="ar">{seasAr}</span>
             </div>
-            {d.line && <div className={`craft${twoLineSeason ? " low" : ""}`} dir="auto">{d.line}</div>}
+            {d.line && <div className={`craft${twoLineSeason ? " low" : ""}`} dir={lineAr ? "rtl" : "ltr"} lang={lineAr ? "ar" : "en"}>{d.line}</div>}
             <div className="town" lang="en">{town}<span lang="ar">{AR.towns[d.town]}</span></div>
-            <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${d.name}`} /></div>
+            <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${nameEn}`} /></div>
             <div className="edge" />
           </div>
           <div className="b" inert={!flipped || undefined}>{back}</div>
@@ -161,14 +168,14 @@ export function MiniCard({ d, href, isNew }: { d: CardData; href?: string; isNew
   const inner = (
     <>
       <div className="f"><Material kind={d.kind} /></div>
-      <span className="me" lang="en">{d.name}</span>
-      <span className="ma" lang="ar">{d.nameAr || d.name}</span>
+      {d.name?.trim() ? <span className="me" lang="en">{d.name}</span> : <span className="me" aria-hidden="true" />}
+      {(d.nameAr?.trim() || !d.name?.trim()) && <span className="ma" lang="ar">{arOf(d)}</span>}
       <span className="edge" />
     </>
   );
   const cls = `mini ${craft.cls}${isNew ? " new" : ""}`;
   const style = { color: craft.mini };
-  return href ? <a className={cls} style={style} href={href} aria-label={d.name}>{inner}</a> : <div className={cls} style={style} aria-label={d.name}>{inner}</div>;
+  return href ? <a className={cls} style={style} href={href} aria-label={enOf(d)}>{inner}</a> : <div className={cls} style={style} aria-label={enOf(d)}>{inner}</div>;
 }
 
 // A swatch of the family's material, for lists.

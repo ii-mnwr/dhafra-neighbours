@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameIn } from "@/lib/names";
 import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/TopBar";
 import { GroundButton } from "@/components/GroundButton";
@@ -37,7 +38,7 @@ export default function Home() {
 
   const real = makers && makers.length > 0 ? bySoonest(makers).slice(0, 3) : null;
   const keeps = stats && stats !== "error" ? stats.keeps : 0;
-  const nameOf = (d: CardData) => (lang === "ar" && d.nameAr ? d.nameAr : d.name);
+  const nameOf = (d: CardData) => nameIn(d, lang);
 
   return (
     <>

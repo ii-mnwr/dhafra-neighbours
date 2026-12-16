@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Kind, Maker, Town } from "./store";
 import { AR, EN, fill } from "./i18n";
+import { nameAr, nameEn } from "./names";
 
 // A kept card carries a copy of the card, so the wallet and the WhatsApp order work offline.
 export type KeptItem = { slug: string; name: string; t: number; nameAr?: string; kind?: Kind; town?: Town; phone?: string; months?: boolean[]; line?: string };
@@ -134,7 +135,7 @@ export function useUndo(ms = 6000) {
 
 // The visitor's order message: Arabic first, then English, so either half reads on its own.
 export function orderMessage(m: { name: string; nameAr?: string }) {
-  return `${fill(AR.waMsg, { name: m.nameAr || m.name })}\n\n${fill(EN.waMsg, { name: m.name })}`;
+  return `${fill(AR.waMsg, { name: nameAr(m) })}\n\n${fill(EN.waMsg, { name: nameEn(m) })}`;
 }
 
 // A card as wide as the phone allows, up to its true 350 px.
@@ -153,7 +154,7 @@ export function readyMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: 
   const isAr = /[\u0600-\u06FF]/.test(line);
   const xa = line && isAr ? `${line}\n` : "";
   const xe = line && !isAr ? `${line}\n` : "";
-  return `${fill(AR.readyTpl, { name: m.nameAr || m.name, ready: AR.readyKind[m.kind], extra: xa })}\n\n${fill(EN.readyTpl, { name: m.name, ready: EN.readyKind[m.kind], extra: xe })}`;
+  return `${fill(AR.readyTpl, { name: nameAr(m), ready: AR.readyKind[m.kind], extra: xa })}\n\n${fill(EN.readyTpl, { name: nameEn(m), ready: EN.readyKind[m.kind], extra: xe })}`;
 }
 
 
@@ -163,5 +164,5 @@ export function soonMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: s
   const isAr = /[\u0600-\u06FF]/.test(line);
   const xa = line && isAr ? `${line}\n` : "";
   const xe = line && !isAr ? `${line}\n` : "";
-  return `${fill(AR.soonTpl, { name: m.nameAr || m.name, soon: AR.soonKind[m.kind], extra: xa })}\n\n${fill(EN.soonTpl, { name: m.name, soon: EN.soonKind[m.kind], extra: xe })}`;
+  return `${fill(AR.soonTpl, { name: nameAr(m), soon: AR.soonKind[m.kind], extra: xa })}\n\n${fill(EN.soonTpl, { name: nameEn(m), soon: EN.soonKind[m.kind], extra: xe })}`;
 }

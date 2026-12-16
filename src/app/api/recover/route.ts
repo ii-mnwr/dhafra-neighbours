@@ -9,14 +9,14 @@ export async function POST(req: Request) {
   if (!phone || !pin) return Response.json({ error: "input" }, { status: 400 });
   const mine = (await listMakers()).filter((m) => m.phone === phone);
   if (!mine.length) return Response.json({ error: "nomatch" }, { status: 404 });
-  const found: { slug: string; name: string; key: string }[] = [];
+  const found: { slug: string; name: string; nameAr?: string; key: string }[] = [];
   let locked = 0;
   for (const m of mine) {
     if (await isLocked(m.slug)) { locked++; continue; }
     if (await checkPin(m.slug, pin)) {
       await clearFails(m.slug);
       const key = await getKey(m.slug);
-      if (key) found.push({ slug: m.slug, name: m.name, key });
+      if (key) found.push({ slug: m.slug, name: m.name, nameAr: m.nameAr, key });
     } else await addFail(m.slug);
   }
   if (found.length) return Response.json({ pages: found });

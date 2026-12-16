@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameIn } from "@/lib/names";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TopBar, Toast } from "@/components/TopBar";
@@ -67,7 +68,7 @@ export default function Shop() {
   if (!data) return (<><TopBar /><main className="wrap page" aria-busy="true" /></>);
 
   const m = data.maker;
-  const shown = lang === "ar" && m.nameAr ? m.nameAr : m.name;
+  const shown = nameIn(m, lang);
   const s = season(m.months);
   const words = rangeWords(m.months, t.monthsLong, t.rangeTo, t.rangeAnd, t.allYear, t.askMe);
   const head = s.kind === "now" ? t.inSeasonNow : s.kind === "all" ? t.allYearNow : s.kind === "next" ? fill(t.backIn, { m: t.monthsLong[s.month!] }) : t.noMonths;

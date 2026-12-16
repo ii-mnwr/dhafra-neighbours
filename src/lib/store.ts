@@ -9,7 +9,7 @@ export type Town = (typeof TOWNS)[number];
 export type Maker = {
   slug: string;
   t: number;
-  name: string;
+  name: string; // English name; may be empty when the family gave only the Arabic one
   nameAr?: string;
   kind: Kind;
   town: Town;
@@ -204,12 +204,30 @@ export function localPhone(p: string) {
   return p.startsWith("971") ? "0" + p.slice(3) : "+" + p;
 }
 
+// Arabic letters to plain Latin, so a family with only an Arabic name still gets a readable link
+// (عسل أم سعيد -> asl-am-said-x7k2). Rough on purpose: it is only a link, never shown as the name.
+const AR_LATIN: Record<string, string> = {
+  ا: "a", أ: "a", إ: "i", آ: "a", ٱ: "a", ء: "", ؤ: "u", ئ: "i", ب: "b", ت: "t", ث: "th", ج: "j", ح: "h", خ: "kh",
+  د: "d", ذ: "dh", ر: "r", ز: "z", س: "s", ش: "sh", ص: "s", ض: "d", ط: "t", ظ: "z", ع: "a", غ: "gh", ف: "f",
+  ق: "q", ك: "k", ل: "l", م: "m", ن: "n", ه: "h", ة: "a", و: "w", ي: "y", ى: "a", "پ": "p", "چ": "ch", "گ": "g", "ڤ": "v",
+};
 export function slugify(name: string) {
-  const base = name
+  const latin = name.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u0621-\u06FF]/g, (c) => AR_LATIN[c] ?? "");
+  const base = latin
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, 24);
+    .slice(0, 24)
+    .replace(/-$/, "");
   return (base || "maker") + "-" + Math.random().toString(36).slice(2, 6);
+}
+
+// A slug no other family has: tries a few random endings before giving up.
+export async function uniqueSlug(name: string) {
+  for (let i = 0; i < 8; i++) {
+    const s = slugify(name);
+    if (/^[a-z0-9-]{3,40}$/.test(s) && !(await getMaker(s))) return s;
+  }
+  return "maker-" + newId();
 }

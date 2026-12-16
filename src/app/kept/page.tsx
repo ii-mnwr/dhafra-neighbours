@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameIn } from "@/lib/names";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SPRING, reducedMotion, springAnimate } from "@/lib/motion";
@@ -106,7 +107,7 @@ export default function Kept() {
     setFlipped(false);
     const wasClosed = closed.has(k.slug);
     schedule(
-      fill(t.removed, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name }),
+      fill(t.removed, { name: nameIn(k, lang) }),
       () => { if (!wasClosed) event(k.slug, "unkeep", keepToken(k.slug)); },
       () => { motion.current = { kind: "return", slug: k.slug }; setKept(before); setItems(before); setFront(k.slug); },
     );
@@ -187,7 +188,7 @@ export default function Kept() {
                 const top = slotTops[i];
                 const TAB = tabOf(k);
                 const d = asCard(k);
-                const name = lang === "ar" && k.nameAr ? k.nameAr : k.name;
+                const name = nameIn(k, lang);
                 return (
                   <div key={k.slug} className="slot" style={{ top, zIndex: i }} data-slug={k.slug}>
                     {/* A card with another card below it shows only its header, as a tab, so the next card's
@@ -233,7 +234,7 @@ export default function Kept() {
               <div className="th"><span>{t.myCards}</span><PlaitCount n={ordered.length} h={12} label={plural(t, t.keptCount, ordered.length)} /></div>
               <div className="minis">
                 {ordered.map((k) => (
-                  <button key={k.slug} type="button" onClick={() => { bringForward(k.slug); scrollTo({ top: 0 }); }} style={{ padding: 0, borderRadius: 4 }} aria-label={fill(t.forwardAria, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name })}>
+                  <button key={k.slug} type="button" onClick={() => { bringForward(k.slug); scrollTo({ top: 0 }); }} style={{ padding: 0, borderRadius: 4 }} aria-label={fill(t.forwardAria, { name: nameIn(k, lang) })}>
                     <MiniCard d={asCard(k)} />
                   </button>
                 ))}

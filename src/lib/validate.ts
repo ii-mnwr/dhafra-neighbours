@@ -7,8 +7,10 @@ export function parsePin(raw: unknown): string | null {
 
 export function parseMaker(b: Record<string, unknown> | null): Omit<Maker, "slug" | "t"> | string {
   if (!b) return "body";
+  // One name is enough: Arabic or English (an elderly maker may only write Arabic).
   const name = String(b.name ?? "").trim().slice(0, 60);
-  if (name.length < 2) return "name";
+  const nameAr = String(b.nameAr ?? "").trim().slice(0, 60) || undefined;
+  if (name.length < 2 && (nameAr?.length ?? 0) < 2) return "name";
   const phone = normPhone(b.phone);
   if (!phone) return "phone";
   const kind = (KINDS as readonly string[]).includes(String(b.kind)) ? (b.kind as Maker["kind"]) : null;
@@ -20,7 +22,6 @@ export function parseMaker(b: Record<string, unknown> | null): Omit<Maker, "slug
     if (!/^data:image\/(jpeg|png|webp);base64,/.test(b.photo) || b.photo.length > 160_000) return "photo";
     photo = b.photo;
   }
-  const nameAr = String(b.nameAr ?? "").trim().slice(0, 60) || undefined;
   return { name, nameAr, kind, town, phone, line: String(b.line ?? "").trim().slice(0, 140), photo, months };
 }
 

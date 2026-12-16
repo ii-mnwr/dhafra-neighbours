@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameIn } from "@/lib/names";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { TopBar, Toast } from "@/components/TopBar";
@@ -94,9 +95,10 @@ function Board() {
   const pending = waiters.filter((w) => !w.notified);
   const hdr = { "content-type": "application/json", "x-edit-key": key };
   const link = `${origin}/m/${slug}/edit?k=${key}`;
-  const display = lang === "ar" && m.nameAr ? m.nameAr : m.name;
+  const display = nameIn(m, lang);
   const ready = kindMsg === "ready" ? readyMessage(m, extra) : soonMessage(m, extra);
-  const nameMatch = typed.trim().toLowerCase() === m.name.trim().toLowerCase() || (!!m.nameAr && typed.trim() === m.nameAr.trim());
+  // An empty English name must never match an empty box.
+  const nameMatch = !!typed.trim() && ((!!m.name.trim() && typed.trim().toLowerCase() === m.name.trim().toLowerCase()) || (!!m.nameAr && typed.trim() === m.nameAr.trim()));
 
   async function save(v: FormValue) {
     setBusy(true);
@@ -235,7 +237,7 @@ function Board() {
             />
           </div>
         )}
-        <div className="mt20"><BoardLinkActions link={link} phone={m.phone} name={lang === "ar" && m.nameAr ? m.nameAr : m.name} /></div>
+        <div className="mt20"><BoardLinkActions link={link} phone={m.phone} name={display} /></div>
       </section>
 
       <section className="mt48" style={{ borderTop: "1px solid var(--line)", paddingTop: 20 }}>
@@ -243,7 +245,7 @@ function Board() {
           <button type="button" className="btn danger w" onClick={() => setConfirming(true)}><Icon name="trash" size={18} />{t.deletePage}</button>
         ) : (
           <div className="box">
-            <label className="fl" htmlFor="del" style={{ marginTop: 0 }}>{fill(t.deleteConfirm, { name: m.name })}</label>
+            <label className="fl" htmlFor="del" style={{ marginTop: 0 }}>{fill(t.deleteConfirm, { name: display })}</label>
             <input id="del" className="inp" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" dir="auto" />
             <div className="stackv mt12">
               <button type="button" className="btn danger fill w" disabled={!nameMatch} onClick={del}>{t.deleteBtn}</button>

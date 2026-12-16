@@ -4,14 +4,15 @@ import { useState } from "react";
 import { TopBar } from "@/components/TopBar";
 import { Icon } from "@/components/Icons";
 import { useI18n } from "@/lib/i18n";
+import { nameIn } from "@/lib/names";
 
 export default function Recover() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [pages, setPages] = useState<{ slug: string; name: string; key: string }[] | null>(null);
+  const [pages, setPages] = useState<{ slug: string; name: string; nameAr?: string; key: string }[] | null>(null);
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
@@ -36,7 +37,7 @@ export default function Recover() {
         {pages ? (
           <div className="stackv mt16">
             {pages.map((p) => (
-              <Link key={p.slug} className="btn w" href={`/m/${p.slug}/edit?k=${p.key}`}>{p.name}<Icon name="next" size={18} /></Link>
+              <Link key={p.slug} className="btn w" href={`/m/${p.slug}/edit?k=${p.key}`}>{nameIn(p, lang)}<Icon name="next" size={18} /></Link>
             ))}
           </div>
         ) : (

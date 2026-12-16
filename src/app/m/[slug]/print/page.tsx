@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameEn, nameIn } from "@/lib/names";
 import { useParams } from "next/navigation";
 import { TopBar } from "@/components/TopBar";
 import { FamilyCard } from "@/components/FamilyCard";
@@ -29,7 +30,7 @@ function Crops() {
 }
 
 export default function PrintSheet() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const slug = String(useParams().slug ?? "");
   const origin = useOrigin();
   const { data, status } = useJson<{ maker: Maker }>(`/api/makers/${slug}`);
@@ -52,10 +53,10 @@ export default function PrintSheet() {
         <Link className="btn q w mt8" href={`/m/${slug}/edit`}>{t.back}</Link>
       </main>
       <div className="sheets-scroll">
-        <section className="sheet flat" aria-label={fill(t.printFront, { name: m.name })} data-testid="sheet-front">
+        <section className="sheet flat" aria-label={fill(t.printFront, { name: nameIn(m, lang) })} data-testid="sheet-front">
           <div className="grid10">{Array.from({ length: 10 }, (_, i) => card(false, i))}</div>
           <Crops />
-          <span className="shl">{fill(EN_FRONT, { name: m.name })}</span>
+          <span className="shl">{fill(EN_FRONT, { name: nameEn(m) })}</span>
         </section>
         <section className="sheet flat mt24" aria-label={t.printBack} data-testid="sheet-back">
           <div className="grid10">{Array.from({ length: 10 }, (_, i) => card(true, (i % 2 ? i - 1 : i + 1)))}</div>

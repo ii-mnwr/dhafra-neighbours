@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { nameIn } from "@/lib/names";
 import { useEffect, useRef, useState } from "react";
 import { TopBar } from "@/components/TopBar";
 import { MakerForm, emptyForm, type FormValue } from "@/components/MakerForm";
@@ -49,7 +50,7 @@ export default function NewMaker() {
   }
 
   const warn = (v: FormValue) => {
-    const twin = existing.find((m) => m.town === v.town && ((v.name && norm(m.name) === norm(v.name)) || (v.nameAr && m.nameAr && norm(m.nameAr) === norm(v.nameAr))));
+    const twin = existing.find((m) => m.town === v.town && ((v.name && m.name && norm(m.name) === norm(v.name)) || (v.nameAr && m.nameAr && norm(m.nameAr) === norm(v.nameAr))));
     if (!twin) return null;
     return (
       <p className="warn" role="status">
@@ -60,7 +61,7 @@ export default function NewMaker() {
 
   if (done) {
     const link = `${origin}/m/${done.slug}/edit?k=${done.key}`;
-    const name = lang === "ar" && done.maker?.nameAr ? done.maker.nameAr : done.maker?.name ?? "";
+    const name = done.maker ? nameIn(done.maker, lang) : "";
     return (
       <>
         <TopBar />

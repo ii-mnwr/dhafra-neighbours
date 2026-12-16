@@ -34,20 +34,28 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
   const [v, setV] = useState<FormValue>(initial);
   const file = useRef<HTMLInputElement>(null);
   const set = <K extends keyof FormValue>(k: K, val: FormValue[K]) => setV((p) => ({ ...p, [k]: val }));
-  const ready = !busy && v.name.trim().length >= 2 && !!v.kind && !!v.phone.trim() && (!pinRequired || (v.pin ?? "").length >= 4);
+  // One name is enough, Arabic or English. When the button is grey, say what is still missing.
+  const missing = [
+    v.name.trim().length < 2 && v.nameAr.trim().length < 2 ? t.needName : null,
+    !v.kind ? t.needCraft : null,
+    !v.phone.trim() ? t.needPhone : null,
+    pinRequired && (v.pin ?? "").length < 4 ? t.needPin : null,
+  ].filter((x): x is string => !!x);
+  const ready = !busy && missing.length === 0;
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit(v); }} noValidate>
       <div className="prev" style={{ top }} aria-label={t.previewName}>
         <FamilyCard
-          d={{ name: v.name.trim() || t.previewName, nameAr: v.nameAr.trim() || t.previewNameAr, kind: (v.kind || "other") as Kind, town: v.town as Town, months: v.months, line: v.line }}
+          d={{ name: v.name.trim() || (v.nameAr.trim() ? "" : t.previewName), nameAr: v.nameAr.trim() || (v.name.trim() ? "" : t.previewNameAr), kind: (v.kind || "other") as Kind, town: v.town as Town, months: v.months, line: v.line }}
           width={244} t={t} qrUrl={origin} decorative
         />
       </div>
 
       <label className="fl" htmlFor="nmar">{t.nameAr}</label>
-      <input id="nmar" className="inp" value={v.nameAr} onChange={(e) => set("nameAr", e.target.value)} maxLength={60} dir="rtl" lang="ar" autoComplete="organization" />
+      <p className="hint" id="nmhint">{t.oneNameHint}</p>
+      <input id="nmar" className="inp" value={v.nameAr} onChange={(e) => set("nameAr", e.target.value)} maxLength={60} dir="rtl" lang="ar" autoComplete="organization" aria-describedby="nmhint" />
       <label className="fl" htmlFor="nm">{t.name}</label>
-      <input id="nm" className="inp" value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={60} dir="ltr" lang="en" required />
+      <input id="nm" className="inp" value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={60} dir="ltr" lang="en" aria-describedby="nmhint" />
 
       <div className="fl" id="craftL">{t.craft}</div>
       <div className="opts" role="group" aria-labelledby="craftL">
@@ -97,7 +105,8 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
       {error && <p className="err-msg" role="alert">{error}</p>}
       <div className="foot-bar">
         <div className="stackv">
-          <button className="btn w" disabled={!ready}>{submitLabel}</button>
+          <button className="btn w" disabled={!ready} aria-describedby={!busy && missing.length ? "missing" : undefined}>{submitLabel}</button>
+          {!busy && missing.length > 0 && <p className="t14 mu" id="missing" aria-live="polite" data-testid="missing" style={{ margin: 0 }}>{t.stillNeeded} {missing.join(t.listSep)}</p>}
           {onCancel && <button type="button" className="btn q w" onClick={onCancel}>{t.cancel}</button>}
         </div>
       </div>
