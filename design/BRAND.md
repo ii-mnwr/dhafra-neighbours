@@ -130,8 +130,20 @@ To add a craft, follow chapter 3 of the book: photograph the material in dayligh
 | mudbrick | food | #7a3622 | 3.09 | 5.39 |
 | mudbrick | other | #594738 | 3.09 | 5.37 |
 | mudbrick | track #dbc7b0 vs ground | | 1.74 | ink edge vs track 10.57, vs ground 6.07 |
-- **Flip:** 480 ms, `cubic-bezier(.3,.7,.2,1)`. With reduced motion, the back fades in over 200 ms instead.
-- **Keep:** 400 ms; the card shrinks into the tray and the plait gains a strand. With reduced motion, a "Kept" chip fades in.
+- **Motion** (`src/lib/motion.ts`, `src/lib/spring.ts`, `src/components/useTilt.ts`; spec in `docs/research-wallet-cards.md` §6.4). Springs run as CSS `linear()` easings through the Web Animations API, on transform and opacity only.
+
+| Motion | Spring or curve | Reduced motion |
+|---|---|---|
+| Press any card (M1) | scale 0.98, 100 ms in, 150 ms release | none |
+| Card rises to the front (M2) | 0.5 s, bounce 0.15; above the deck while it moves | 200 ms fade |
+| Rest of the deck settles (M3) | 0.45 s, bounce 0, 20 ms stagger | end state |
+| Flip (M4) | rotateY, perspective 1100 px, 0.6 s, bounce 0.12; the ring's months then draw in clockwise (400 ms, 24 ms apart, from 480 ms) | back fades in over 200 ms; ring already drawn |
+| Keep (M5) | the same card flies on an arc into the tray, 0.55 s, bounce 0.1; the mini card and the plait strand arrive at 70% of the run; a new card is the wallet's front card | no flight; the "Kept" chip fades in |
+| Remove / Undo (M8) | drops 24 px and fades, 220 ms `cubic-bezier(.32,.72,0,1)`; the gap closes at 0.35 s, bounce 0; Undo returns the card the same way | opacity only |
+| Tilt and sheen (M9) | open or front card only; ±6°, spring stiffness 150 / damping 20; one warm radial light that moves more than the card; phones only after "Let the card catch the light", HTTPS, calibrated, α 0.15 | off |
+| Season change (M10) | chip and ring colours crossfade, 200 ms ease | same |
+
+  The wallet keeps the concept's peek (104 px plus a chip strip) and our layered shadows. We do not use Apple's 24% peek or near-zero shadow.
 - **Print:** an A4 sheet of 10, at `/m/[slug]/print`, with crop marks and the back columns swapped for long-edge duplex. It must read in greyscale.
 
 ## Icons (chapter 9)

@@ -1,4 +1,6 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import { useTilt } from "./useTilt";
 import { CRAFTS, FROND_PATH } from "@/lib/brand";
 import { rangeText } from "@/lib/season";
 import { AR, EN, fill, type Dict } from "@/lib/i18n";
@@ -43,10 +45,10 @@ function Material({ kind }: { kind: Kind }) {
 }
 
 export function FamilyCard({
-  d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel,
+  d, width = CARD_W, t, mode = "screen", flipped = false, onFlip, qrUrl = "", listed = false, onRemind, orderHref, onOrder, closed = false, decorative = false, className, ariaLabel, tilt = false, deviceTilt = false,
 }: {
   d: CardData; width?: number; t: Dict; mode?: "screen" | "print"; flipped?: boolean; onFlip?: () => void; qrUrl?: string;
-  listed?: boolean; onRemind?: () => void; orderHref?: string; onOrder?: () => void; closed?: boolean; decorative?: boolean; className?: string; ariaLabel?: string;
+  listed?: boolean; onRemind?: () => void; orderHref?: string; onOrder?: () => void; closed?: boolean; decorative?: boolean; className?: string; ariaLabel?: string; tilt?: boolean; deviceTilt?: boolean;
 }) {
   const s = width / CARD_W;
   const craft = CRAFTS[d.kind] ?? CRAFTS.other;
@@ -58,6 +60,16 @@ export function FamilyCard({
   const flip = decorative || !onFlip ? undefined : onFlip;
   const aria = ariaLabel ?? fill(t.cardAria, { name: shown });
   const town = `${EN.towns[d.town]} · `;
+  const liftRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  useTilt(liftRef, hostRef, tilt && !decorative, deviceTilt);
+  // M4: the season ring draws in after a flip the visitor made lands (not on first paint).
+  const [draw, setDraw] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setDraw(flipped);
+  }, [flipped]);
 
   const back =
     mode === "print" ? (
@@ -101,8 +113,9 @@ export function FamilyCard({
     );
 
   return (
-    <div className={`cw ${className ?? ""}`} style={{ width, height: CARD_H * s }} aria-hidden={decorative || undefined} data-slug={d.slug}>
-      <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}`} style={{ transform: `scale(${s})` }}>
+    <div ref={hostRef} className={`cw ${className ?? ""}`} style={{ width, height: CARD_H * s }} aria-hidden={decorative || undefined} data-slug={d.slug}>
+      <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}${draw ? " ring-draw" : ""}`} style={{ transform: `scale(${s})` }}>
+        <div className="lift" ref={liftRef}>
         <div className="in">
           <div className="f" inert={flipped || undefined}>
             {flip && <button type="button" className="hit" aria-label={aria} onClick={flip} />}
@@ -121,6 +134,8 @@ export function FamilyCard({
             <div className="edge" />
           </div>
           <div className="b" inert={!flipped || undefined}>{back}</div>
+        </div>
+        {tilt && <div className="sheen" aria-hidden="true" />}
         </div>
       </div>
     </div>

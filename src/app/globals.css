@@ -223,8 +223,8 @@ textarea.inp { resize: vertical; }
 
 /* ---------- THE CARD: 350 × 221 px (85.6 × 54 mm). Cards are objects: never mirrored, same on both grounds. ---------- */
 .cw { position: relative; flex: none; direction: ltr; }
-.card { position: absolute; left: 0; top: 0; width: 350px; height: 221px; transform-origin: 0 0; perspective: 1200px; text-align: left; direction: ltr; color: var(--ink); }
-.card .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.48s var(--ease); }
+.card { position: absolute; left: 0; top: 0; width: 350px; height: 221px; transform-origin: 0 0; perspective: 1100px; text-align: left; direction: ltr; color: var(--ink); }
+.card .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform var(--spring-flip-ms, 0.6s) var(--spring-flip, var(--ease)); }
 .card.flipped .in { transform: rotateY(180deg); }
 .card .f, .card .b { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--card-shadow); }
 .card .b { transform: rotateY(180deg); }
@@ -280,7 +280,7 @@ textarea.inp { resize: vertical; }
 
 /* ---------- wallet: Apple Wallet stack ---------- */
 .stack { position: relative; }
-.stack > .slot { position: absolute; left: 0; right: 0; transition: top 0.4s var(--ease); }
+.stack > .slot { position: absolute; left: 0; right: 0; }
 .stack > .slot > .cw { margin-inline: auto; }
 /* the chip sits in its own strip above the card, over the QR column of the card behind (cards never mirror, so neither does this) */
 .stack .peek-chip { position: absolute; top: -26px; z-index: 3; right: 16px; pointer-events: none; }
@@ -303,8 +303,6 @@ textarea.inp { resize: vertical; }
 .mini.k-sadu .ma { bottom: 16px; }
 .mini.k-oud .mat.frame { inset: 4px 4px 8px; border-radius: 4px; }
 .mini.new { transform: translateY(-24px); opacity: 0; }
-.flyer { transition: transform 0.4s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.4s var(--ease); }
-.flyer.gone { transform: translate(-40px, 420px) scale(0.24); opacity: 0; }
 .fade { transition: opacity 0.2s var(--ease); }
 
 /* ---------- board ---------- */
@@ -405,7 +403,6 @@ textarea.inp { resize: vertical; }
   .card .f { transition: opacity 0.2s var(--ease) !important; }
   .card.flipped .f { opacity: 0; }
   .fade, .toast { transition-duration: 0.2s !important; }
-  .flyer.gone { transform: none; opacity: 1; }
   .stack > .slot { transition: none !important; }
 }
 
@@ -464,3 +461,22 @@ main.shop { min-height: calc(100svh - 65px); display: flex; flex-direction: colu
 main.shop > .tray { margin-top: auto; }
 main.shop > .tray-gap { margin-top: auto; }
 main.shop > :nth-last-child(2) { margin-bottom: 32px; }
+
+/* ---------- motion pass (docs/research-wallet-cards.md §6.4) ---------- */
+/* M1 press 0.98 for 100 ms, release 150 ms. M9 tilt: --rx/--ry set by useTilt on the open card only. */
+.card .lift { position: absolute; inset: 0; transform-style: preserve-3d; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--press, 1)); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+.card:has(.hit:active) .lift { --press: 0.98; transition-duration: 100ms; }
+/* the sheen: one soft warm light that moves more than the card; no rainbow, no glow */
+.card .sheen { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; opacity: var(--so, 0); mix-blend-mode: soft-light; background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, 0.35), transparent 45%); transform: translateZ(1px); }
+.k-oud .sheen, .k-sadu .sheen, .k-date .sheen { background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 228, 168, 0.4), transparent 45%); }
+/* M4: the ring's months draw in, clockwise from January, after the flip lands */
+.card.ring-draw.flipped .b .ring-seg { transform-box: fill-box; transform-origin: center; animation: ring-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(480ms + var(--i) * 24ms); }
+@keyframes ring-in { from { opacity: 0; transform: scale(0.6); } }
+/* M10: a season change is colour and opacity only, 200 ms */
+.chip { transition: background-color 200ms ease, color 200ms ease; }
+.ring-seg { transition: fill 200ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .card .lift { transform: none !important; transition: none !important; }
+  .card .sheen { display: none; }
+  .card.ring-draw.flipped .b .ring-seg { animation: none; }
+}

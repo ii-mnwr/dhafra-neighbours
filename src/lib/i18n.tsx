@@ -49,6 +49,8 @@ const en = {
   onTheList: "On the list",
   scanHint: "Scan the front to keep this card",
   turnHint: "Tap the card to turn it over",
+  tiltOn: "Let the card catch the light",
+  tiltOff: "Hold the card still",
   // landing
   navHow: "How it works",
   navFamilies: "For families",
@@ -264,6 +266,8 @@ const ar: Dict = {
   onTheList: "في القائمة",
   scanHint: "امسح الرمز لتحتفظ بالبطاقة",
   turnHint: "اضغط على البطاقة لتقلبها",
+  tiltOn: "دع البطاقة تلتقط الضوء",
+  tiltOff: "ثبّت البطاقة",
   navHow: "كيف يعمل",
   navFamilies: "للأسر",
   makeCard: "اصنع بطاقتي",

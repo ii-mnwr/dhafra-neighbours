@@ -27,7 +27,7 @@ export function SeasonRing({ months, color, size, t, labels = false, center = "s
     const d = `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z`;
     // Filled months carry an ink edge; empty months a faint one, so the track reads on every ground.
     segs.push(months[i]
-      ? <path key={i} d={d} className="ring-fill" style={fillStyle} stroke="#26170e" strokeWidth={1} strokeOpacity={0.9} />
+      ? <path key={i} d={d} className="ring-fill ring-seg" style={{ ...fillStyle, ["--i" as string]: i } as React.CSSProperties} stroke="#26170e" strokeWidth={1} strokeOpacity={0.9} />
       : <path key={i} d={d} style={{ fill: off }} stroke="#26170e" strokeWidth={0.75} strokeOpacity={tone === "paper" ? 0.15 : 0.3} />);
     if (labels) {
       const [lx, ly] = P(((-90 + i * 30 + 15) * Math.PI) / 180, R + 12);

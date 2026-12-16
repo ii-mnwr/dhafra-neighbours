@@ -3,6 +3,7 @@ import { Archivo, Fraunces, IBM_Plex_Sans_Arabic, Instrument_Sans, Markazi_Text,
 import { Providers } from "@/lib/i18n";
 import { bootScript } from "@/lib/ground";
 import { TEXTURES } from "@/lib/brand";
+import { SPRING, springEasing } from "@/lib/spring";
 import "./globals.css";
 
 // Type decision A from the brand book (chapter 4).
@@ -24,7 +25,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const textureCss = `:root{${Object.entries(TEXTURES).map(([k, v]) => `${k}:${v}`).join(";")}}`;
+const flip = springEasing(SPRING.flip);
+const textureCss = `:root{${Object.entries(TEXTURES).map(([k, v]) => `${k}:${v}`).join(";")};--spring-flip:${flip.easing};--spring-flip-ms:${flip.ms}ms}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fonts = [fraunces, markazi, instrument, plexAr, archivo, notoAr].map((f) => f.variable).join(" ");

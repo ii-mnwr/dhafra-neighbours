@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TopBar, Toast } from "@/components/TopBar";
 import { FamilyCard, MiniCard, PlaitCount } from "@/components/FamilyCard";
 import { SeasonRing } from "@/components/SeasonRing";
 import { Chip, Icon } from "@/components/Icons";
 import { CRAFTS } from "@/lib/brand";
 import { rangeWords, season } from "@/lib/season";
+import { SPRING, arcKeyframes, reducedMotion, springAnimate } from "@/lib/motion";
+import { askDeviceTilt, canDeviceTilt } from "@/components/useTilt";
 import { fill, useI18n } from "@/lib/i18n";
 import { event, orderMessage, getKept, getWait, keepToken, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
@@ -23,6 +25,9 @@ export default function Shop() {
   const [list, setList] = useState<KeptItem[]>([]);
   const [fresh, setFresh] = useState(false);
   const [flying, setFlying] = useState(false);
+  const flyRef = useRef<HTMLDivElement>(null);
+  const [deviceTilt, setDeviceTilt] = useState(false);
+  const tiltAvailable = useSyncExternalStore(() => () => {}, () => canDeviceTilt() && !reducedMotion(), () => false);
   const [flipped, setFlipped] = useState(false);
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
@@ -81,14 +86,47 @@ export default function Shop() {
     const next = [snapshot(m), ...l.filter((k) => k.slug !== slug)];
     setKept(next);
     event(slug, "keep", tok);
+    localStorage.setItem("bq-front", slug); // a newly kept card is the front card of the wallet
     if (reduced) { setList(next); setKeptState(true); setFresh(true); return; }
-    // Keep · 400 ms: the card shrinks into the tray, then the plait gains a strand.
+    // M5 Keep: the same card element flies on an arc into the tray (spring 0.55 s, bounce 0.1);
+    // the plait gains its strand when it lands.
     setFlipped(false);
     setFlying(true);
-    setTimeout(() => {
-      setList(next); setKeptState(true); setFresh(true);
-      setFlying(false);
-    }, 420);
+    navigator.vibrate?.(8);
+    requestAnimationFrame(() => {
+      const el = flyRef.current;
+      const tray = document.querySelector(".tray .minis") ?? document.querySelector(".tray");
+      const land = () => {
+        setList(next); setKeptState(true); setFresh(true); setFlying(false);
+        flyRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      };
+      if (!el || !tray) return land();
+      const a = el.getBoundingClientRect();
+      const first = tray.firstElementChild?.getBoundingClientRect();
+      const tr = tray.getBoundingClientRect();
+      const rtl = document.documentElement.dir === "rtl";
+      const tx = first ? first.left : rtl ? tr.right - 80 : tr.left;
+      const ty = first ? first.top : tr.top;
+      const anim = springAnimate(el, arcKeyframes(tx - a.left, ty - a.top, 80 / a.width), SPRING.keep);
+      if (!anim) return land();
+      // Above the tray while it flies. The strand and the mini card arrive when the card reaches the tray
+      // (70% of the spring's run), not when the spring's tail settles.
+      el.style.zIndex = "45";
+      const ms = Number(anim.effect?.getTiming().duration ?? 0);
+      let landed = false;
+      const watch = () => {
+        if (landed) return;
+        if (Number(anim.currentTime ?? 0) >= ms * 0.7) { landed = true; setList(next); setKeptState(true); setFresh(true); return; }
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+      anim.onfinish = () => {
+        el.style.zIndex = "";
+        setFlying(false);
+        if (!landed) { setList(next); setKeptState(true); setFresh(true); }
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      };
+    });
   }
 
   async function join(e: React.FormEvent) {
@@ -132,7 +170,7 @@ export default function Shop() {
   }
 
   const card = (
-    <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)}
+    <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} tilt={!flying} deviceTilt={deviceTilt}
       orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} />
   );
 
@@ -168,12 +206,15 @@ export default function Shop() {
       <main className="wrap shop" style={{ paddingTop: 4 }}>
         <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
         <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
-          <div className={`flyer${flying ? " gone" : ""}`} style={{ position: "relative" }}>
+          <div ref={flyRef} className="flyer" style={{ position: "relative", transformOrigin: "0 0" }}>
             {card}
             {kept && <span className="kstamp fade"><Chip kind="sent">{t.keptChip}</Chip></span>}
           </div>
         </div>
         <p className="t12 mu center mt8">{t.turnHint}</p>
+        {tiltAvailable && (
+          <button type="button" className="btn q w" aria-pressed={deviceTilt} onClick={async () => setDeviceTilt(deviceTilt ? false : await askDeviceTilt())}>{deviceTilt ? t.tiltOff : t.tiltOn}</button>
+        )}
 
         <div className="row2">
           <SeasonRing months={m.months} color={CRAFTS[m.kind].ring} size={56} t={t} center="none" tone="ground" />

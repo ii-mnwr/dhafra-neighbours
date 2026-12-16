@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SPRING, reducedMotion, springAnimate } from "@/lib/motion";
 import { TopBar, Toast } from "@/components/TopBar";
 import { FamilyCard, MiniCard, PlaitCount, type CardData } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
@@ -43,8 +44,13 @@ export default function Kept() {
 
   useEffect(() => {
     const list = getKept();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    /* eslint-disable react-hooks/set-state-in-effect */
     setItems(list);
+    // A card kept a moment ago is the front card, showing its face.
+    const fresh = localStorage.getItem("bq-front");
+    if (fresh && list.some((k) => k.slug === fresh)) { setFront(fresh); setFlipped(false); }
+    localStorage.removeItem("bq-front");
+    /* eslint-enable react-hooks/set-state-in-effect */
     // Refresh each saved card from the server; a 404 means the family has closed their page.
     list.forEach(async (k) => {
       const r = await fetch(`/api/makers/${k.slug}`, { cache: "no-store" }).catch(() => null);
@@ -67,12 +73,30 @@ export default function Kept() {
     return f ? [f, ...base.filter((x) => x !== f)] : base;
   }, [items, sort, front]);
 
+  // FLIP: remember where every card was, then spring each one from there to its new place.
+  const tops = useRef<Record<string, number>>({});
+  const motion = useRef<{ kind: "open" | "gap" | "return" | "none"; slug?: string }>({ kind: "none" });
+  const stackRef = useRef<HTMLDivElement>(null);
+
   function bringForward(slug: string) {
+    motion.current = { kind: "open", slug };
     setFront(slug);
     setFlipped(false);
   }
 
   function remove(k: KeptItem) {
+    // M8: the card drops out of the deck (220 ms), then the gap closes on a spring. Undo brings it back the same way.
+    const slot = stackRef.current?.querySelector<HTMLElement>(`.slot[data-slug="${CSS.escape(k.slug)}"]`);
+    if (slot && !reducedMotion()) {
+      const a = slot.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(24px)", opacity: 0 }], { duration: 220, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "forwards" });
+      a.onfinish = () => { commitRemove(k); a.cancel(); };
+      return;
+    }
+    commitRemove(k);
+  }
+
+  function commitRemove(k: KeptItem) {
+    motion.current = { kind: "gap" };
     const before = getKept();
     const next = before.filter((x) => x.slug !== k.slug);
     setKept(next);
@@ -82,13 +106,46 @@ export default function Kept() {
     schedule(
       fill(t.removed, { name: lang === "ar" && k.nameAr ? k.nameAr : k.name }),
       () => { if (!wasClosed) event(k.slug, "unkeep", keepToken(k.slug)); },
-      () => { setKept(before); setItems(before); setFront(k.slug); },
+      () => { motion.current = { kind: "return", slug: k.slug }; setKept(before); setItems(before); setFront(k.slug); },
     );
   }
 
   const top = ordered[0];
   const rest = ordered.slice(1);
   const h = ordered.length ? 221 * s + (rest.length ? GAP + CHIP_ROW + (rest.length - 1) * (PEEK * s + CHIP_ROW) + 221 * s : 0) : 0;
+
+  useLayoutEffect(() => {
+    const host = stackRef.current;
+    if (!host) return;
+    const m = motion.current;
+    motion.current = { kind: "none" };
+    const slots = [...host.querySelectorAll<HTMLElement>(".slot")];
+    const prev = tops.current;
+    const next: Record<string, number> = {};
+    slots.forEach((el) => { next[el.dataset.slug!] = el.offsetTop; });
+    tops.current = next;
+    if (m.kind === "none") return;
+    let k = 0;
+    for (const el of slots) {
+      const slug = el.dataset.slug!;
+      if (m.kind === "return" && slug === m.slug) {
+        springAnimate(el, [{ transform: "translateY(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], SPRING.close, { fadeOnReduce: true });
+        continue;
+      }
+      const from = prev[slug];
+      if (from == null || from === next[slug]) continue;
+      const dy = from - next[slug];
+      if (m.kind === "open" && slug === m.slug) {
+        // M2: the tapped card rises above the deck to the front.
+        el.style.zIndex = "60";
+        const a = springAnimate(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], SPRING.open, { fadeOnReduce: true });
+        if (a) a.onfinish = () => { el.style.zIndex = ""; }; else el.style.zIndex = "";
+      } else {
+        // M3: the rest settle without bounce, 20 ms apart. After a removal the gap closes (M8).
+        springAnimate(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], m.kind === "gap" ? SPRING.gap : SPRING.close, { delay: m.kind === "open" ? 20 * k++ : 0 });
+      }
+    }
+  }, [ordered, s]);
 
   return (
     <>
@@ -114,7 +171,7 @@ export default function Kept() {
               <button type="button" aria-pressed={sort === "recent"} onClick={() => { setSort("recent"); setFront(null); setFlipped(false); }}>{t.sortRecent}</button>
             </div>
 
-            <div className="stack mt20" style={{ height: h }} data-testid="wallet">
+            <div ref={stackRef} className="stack mt20" style={{ height: h }} data-testid="wallet">
               {ordered.map((k, i) => {
                 const isTop = i === 0;
                 const isClosed = closed.has(k.slug);
@@ -126,6 +183,7 @@ export default function Kept() {
                     <FamilyCard
                       d={d} width={width} t={t} qrUrl={`${origin}/m/${k.slug}`} closed={isClosed}
                       flipped={isTop && flipped}
+                      tilt={isTop}
                       onFlip={isTop ? () => setFlipped((f) => !f) : () => bringForward(k.slug)}
                       ariaLabel={isTop ? undefined : fill(t.forwardAria, { name })}
                       orderHref={!isClosed && k.phone ? waLink(k.phone, orderMessage(k)) : undefined}
