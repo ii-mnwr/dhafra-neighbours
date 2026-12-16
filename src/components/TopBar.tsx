@@ -14,7 +14,7 @@ export function Wordmark({ arOnly = false }: { arOnly?: boolean }) {
   );
 }
 
-export function TopBar({ back, children }: { back?: { href: string; label: string }; children?: React.ReactNode }) {
+export function TopBar({ back, children, hideLang = false }: { back?: { href: string; label: string }; children?: React.ReactNode; hideLang?: boolean }) {
   const { t, toggleLang, sundown, toggleGround } = useI18n();
   return (
     <header className="top">
@@ -30,7 +30,7 @@ export function TopBar({ back, children }: { back?: { href: string; label: strin
           <button type="button" className="ctl" onClick={toggleGround} aria-label={t.groundAria} title={t.groundAria}>
             <Icon name={sundown ? "lamp" : "sun"} size={16} className="gi" />{sundown ? t.sundown : t.day}
           </button>
-          <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
+          {!hideLang && <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>}
         </div>
       </div>
     </header>

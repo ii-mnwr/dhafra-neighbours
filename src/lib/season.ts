@@ -57,3 +57,11 @@ export function bySoonest<T extends { months?: boolean[]; t: number }>(items: T[
 export function byRecent<T extends { t: number }>(items: T[]): T[] {
   return items.slice().sort((a, b) => b.t - a.t);
 }
+
+// Months in words, for sentences: "October to December", "من أكتوبر إلى ديسمبر".
+export function rangeWords(months: boolean[], names: string[], to: string, and: string, all: string, none: string) {
+  const on = months.filter(Boolean).length;
+  if (on === 12) return all;
+  if (on === 0) return none;
+  return runs(months).map(([a, b]) => (a === b ? names[a] : to.replace("{a}", names[a]).replace("{b}", names[b]))).join(and);
+}

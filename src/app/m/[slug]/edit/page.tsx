@@ -8,7 +8,7 @@ import { BoardLinkActions } from "@/components/BoardLink";
 import { FamilyCard } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
 import { fill, useI18n, type Dict } from "@/lib/i18n";
-import { localPhone, phoneInText, readyMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
+import { localPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
 import type { Counts, Maker, Waiter } from "@/lib/store";
 
 type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; waiters?: Waiter[] };
@@ -43,6 +43,8 @@ function Board() {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [compose, setCompose] = useState(false);
   const [extra, setExtra] = useState("");
+  const [kindMsg, setKindMsg] = useState<"ready" | "soon">("ready");
+  const [soonAt, setSoonAt] = useState(0); // season-soon sends do not mark anyone, so count them here
   const [flipped, setFlipped] = useState(false);
   const { toast, schedule } = useUndo();
 
@@ -92,7 +94,7 @@ function Board() {
   const hdr = { "content-type": "application/json", "x-edit-key": key };
   const link = `${origin}/m/${slug}/edit?k=${key}`;
   const display = lang === "ar" && m.nameAr ? m.nameAr : m.name;
-  const ready = readyMessage(m, extra);
+  const ready = kindMsg === "ready" ? readyMessage(m, extra) : soonMessage(m, extra);
   const nameMatch = typed.trim().toLowerCase() === m.name.trim().toLowerCase() || (!!m.nameAr && typed.trim() === m.nameAr.trim());
 
   async function save(v: FormValue) {
@@ -131,20 +133,20 @@ function Board() {
   const next = pending[0];
 
   return (
-    <main className="wrap page">
-      <div className="row between t14 mu"><span>{t.board}</span><span>{t.towns[m.town]}</span></div>
-      <h1 className="d32 mt4">{display}</h1>
-      <div className="row mt16" style={{ justifyContent: "center" }}>
+    <main className="wrap" style={{ paddingTop: 4, paddingBottom: 64 }}>
+      <h1 className="sr">{display}</h1>
+      <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{t.board}</p>
+      <div className="row" style={{ justifyContent: "center" }}>
         <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
       </div>
 
-      <section className="paper on-paper mt20" aria-live="polite">
+      <section className="paper on-paper mt16" aria-live="polite">
         <div className="kp">
           <div><b>{c.scans}</b><span>{t.scans}</span></div>
           <div><b>{c.keeps}</b><span>{t.keptN}</span></div>
           <div><b>{c.wa}</b><span>{t.waTaps}</span></div>
         </div>
-        <h2 className="t16 b6 mt16">{t.waitTitle} · <span className="num">{pending.length}</span> {t.waitingN}</h2>
+        <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{fill(t.waitHead, { n: pending.length })}</h2>
         {waiters.length === 0 ? (
           <p className="t14 mu mt8">{t.waitEmpty}</p>
         ) : (
@@ -166,7 +168,7 @@ function Board() {
         )}
 
         {waiters.length > 0 && (pending.length > 0 ? (
-          <button type="button" className="pbtn fill w mt16" aria-expanded={compose} onClick={() => setCompose((x) => !x)}>
+          <button type="button" className="pbtn fill w mt12" aria-expanded={compose} onClick={() => setCompose((x) => !x)}>
             {fill(t.ready, { n: pending.length })}
           </button>
         ) : (
@@ -177,12 +179,16 @@ function Board() {
         {compose && pending.length > 0 && (
           <div className="mt16" data-testid="compose">
             <h3 className="t16 b6">{t.composeTitle}</h3>
-            <p className="t14 mu">{t.composeHint}</p>
+            <div className="seg paper-seg mt8" role="group" aria-label={t.msgType}>
+              <button type="button" aria-pressed={kindMsg === "ready"} onClick={() => setKindMsg("ready")}>{t.msgReady}</button>
+              <button type="button" aria-pressed={kindMsg === "soon"} onClick={() => { setKindMsg("soon"); setSoonAt(0); }}>{t.msgSoon}</button>
+            </div>
+            <p className="t14 mu mt8">{kindMsg === "ready" ? t.composeHint : t.soonNote}</p>
             <label className="fl" htmlFor="extra">{t.extraLine}</label>
             <input id="extra" className="inp" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={t.extraPh} maxLength={140} dir="auto" />
             <div className="raw mt12" lang="ar" dir="rtl">{ready.split("\n\n")[0]}</div>
             <div className="raw mt8" lang="en" dir="ltr">{ready.split("\n\n").slice(1).join("\n\n")}</div>
-            {next && (
+            {kindMsg === "ready" && next && (
               <>
                 <a className="pbtn fill w mt12" href={waLink(next.phone, ready)} target="_blank" rel="noopener" onClick={() => mark(next.id, true)} data-testid="send-next">
                   <Icon name="chat" size={18} />{fill(t.sendNext, { p: phoneInText(next.phone) })}
@@ -190,16 +196,20 @@ function Board() {
                 <p className="t12 mu center mt4">{fill(t.sendProgress, { i: waiters.length - pending.length + 1, n: waiters.length })} · {t.sendAll}</p>
               </>
             )}
+            {kindMsg === "soon" && pending[soonAt] && (
+              <>
+                <a className="pbtn fill w mt12" href={waLink(pending[soonAt].phone, ready)} target="_blank" rel="noopener" onClick={() => setSoonAt((i) => i + 1)} data-testid="send-soon">
+                  <Icon name="chat" size={18} />{fill(t.sendSoon, { p: phoneInText(pending[soonAt].phone) })}
+                </a>
+                <p className="t12 mu center mt4">{fill(t.sendProgress, { i: soonAt + 1, n: pending.length })}</p>
+              </>
+            )}
             <button type="button" className="pbtn w mt8" onClick={() => setCompose(false)}>{t.closeCompose}</button>
           </div>
         )}
       </section>
 
-      <section className="box mt20">
-        <h2 className="d24">{t.printTitle}</h2>
-        <p className="t14 tx2 mt4">{t.printBody}</p>
-        <Link className="btn w mt12" href={`/m/${slug}/print`}><Icon name="print" size={20} />{t.printOpen}</Link>
-      </section>
+      <Link className="btn q w mt8 acc" href={`/m/${slug}/print`}><Icon name="print" size={18} />{t.printLink}</Link>
 
       <section className="mt20">
         <div className="stackv">

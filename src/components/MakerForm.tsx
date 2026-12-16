@@ -40,7 +40,7 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
       <div className="prev" style={{ top }} aria-label={t.previewName}>
         <FamilyCard
           d={{ name: v.name.trim() || t.previewName, nameAr: v.nameAr.trim() || t.previewNameAr, kind: (v.kind || "other") as Kind, town: v.town as Town, months: v.months, line: v.line }}
-          width={300} t={t} qrUrl={origin} decorative
+          width={244} t={t} qrUrl={origin} decorative
         />
       </div>
 

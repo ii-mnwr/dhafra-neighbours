@@ -104,6 +104,32 @@ To add a craft, follow chapter 3 of the book: photograph the material in dayligh
 - **Back (screen):** the season ring, then the name, town, season and craft, then *Order on WhatsApp* and *Remind me* / *On the list*.
 - **Back (print):** the ring with its months, both names, the WhatsApp number, a scan hint, and "baqi · باقي" small at the end.
 - **Season ring:** 12 segments clockwise from January at the top, never mirrored. Filled segments are the family's months in their material colour, and a dot marks this month.
+  - Filled months keep **3:1 against both the track and the ground** on every surface. `ringFill()` in `src/lib/brand.ts` deepens the material with ink only as far as that needs, and every filled segment has a 1 px ink edge.
+  - Tracks: card back #e6dccb (a fold of card), Sabkha #d1ccc5 (salt in shade), mud brick #dbc7b0 (fresh lime plaster). Each has a faint ink edge so it reads on the ground.
+
+| Surface | Craft | Filled | vs ground | vs track |
+|---|---|---|---|---|
+| paper | honey | #a96b19 | 4.09 | 3.22 |
+| paper | dates | #5a2c16 | 10.88 | 8.56 |
+| paper | sadu | #9e2a22 | 7.00 | 5.51 |
+| paper | perfume | #8a6a2a | 4.71 | 3.70 |
+| paper | food | #9e432a | 5.97 | 4.70 |
+| paper | other | #5c4a3a | 7.87 | 6.20 |
+| paper | track #e6dccb vs ground | | 1.27 | ink edge vs track 12.77, vs ground 16.22 |
+| sabkha | honey | #9b6118 | 4.06 | 3.20 |
+| sabkha | dates | #5a2c16 | 9.24 | 7.28 |
+| sabkha | sadu | #9e2a22 | 5.94 | 4.68 |
+| sabkha | perfume | #8a6a2a | 4.00 | 3.15 |
+| sabkha | food | #9e432a | 5.07 | 4.00 |
+| sabkha | other | #5c4a3a | 6.69 | 5.27 |
+| sabkha | track #d1ccc5 vs ground | | 1.27 | ink edge vs track 10.86, vs ground 13.78 |
+| mudbrick | honey | #684113 | 3.13 | 5.44 |
+| mudbrick | dates | #5a2c16 | 4.07 | 7.09 |
+| mudbrick | sadu | #8c271f | 3.03 | 5.28 |
+| mudbrick | perfume | #5d451d | 3.15 | 5.49 |
+| mudbrick | food | #7a3622 | 3.09 | 5.39 |
+| mudbrick | other | #594738 | 3.09 | 5.37 |
+| mudbrick | track #dbc7b0 vs ground | | 1.74 | ink edge vs track 10.57, vs ground 6.07 |
 - **Flip:** 480 ms, `cubic-bezier(.3,.7,.2,1)`. With reduced motion, the back fades in over 200 ms instead.
 - **Keep:** 400 ms; the card shrinks into the tray and the plait gains a strand. With reduced motion, a "Kept" chip fades in.
 - **Print:** an A4 sheet of 10, at `/m/[slug]/print`, with crop marks and the back columns swapped for long-edge duplex. It must read in greyscale.
@@ -114,5 +140,5 @@ To add a craft, follow chapter 3 of the book: photograph the material in dayligh
 ## Voice and messages (chapter 10)
 - Use plain words: keep, card, list, ready, season, family. Never use: deals, exclusive, don't miss out, we miss you, or exclamation marks.
 - WhatsApp formatting is `*bold*` and `_italic_` only. Every message opens with the family's name and ends by naming its trigger.
-- Visitors get **one** message type in the app: *It's ready* (`readyTpl` in `src/lib/i18n.tsx`). The board-link message goes to the family only.
+- Visitors get the two message types the book allows: *It's ready* (`readyTpl`, which marks the person as sent) and *Season soon* (`soonTpl`, sent about a week before, which marks nobody). The board-link message goes to the family only.
 - Arabic sign-off is still open: see [docs/arabic-review.md](../docs/arabic-review.md).

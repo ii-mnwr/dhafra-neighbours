@@ -58,3 +58,29 @@ export const FROND_PATH = (() => {
   }
   return d;
 })();
+
+// ---- Season ring colours: filled months must keep 3:1 against both the track and the ground. ----
+const lumOf = (h: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+export const contrast = (a: string, b: string) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+export const mixHex = (a: string, b: string, t: number) =>
+  "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+
+// The ring sits on three surfaces. Track = the empty months.
+export const RING_SURFACES = {
+  paper: { ground: "#fbf7ef", track: "#e6dccb" },   // the card back: card stock, a fold of card
+  sabkha: { ground: "#e8e5de", track: "#d1ccc5" },  // salt crust; salt in shade
+  mudbrick: { ground: "#b8926a", track: "#dbc7b0" }, // lamplit brick; fresh lime plaster
+} as const;
+export type RingSurface = keyof typeof RING_SURFACES;
+
+// The family's ring colour, deepened with ink (never recoloured) only as far as the 3:1 rule needs.
+export function ringFill(color: string, surface: RingSurface) {
+  const { ground, track } = RING_SURFACES[surface];
+  let t = 0;
+  let c = color;
+  while (t < 1 && (contrast(c, ground) < 3 || contrast(c, track) < 3)) { t += 0.05; c = mixHex(color, "#26170e", t); }
+  return c;
+}

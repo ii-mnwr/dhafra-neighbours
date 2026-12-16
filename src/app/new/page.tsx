@@ -82,10 +82,13 @@ export default function NewMaker() {
 
   return (
     <>
-      <TopBar back={{ href: "/", label: t.back }} />
-      <main className="wrap page">
-        <h1 className="d32 mt8">{t.newTitle}</h1>
-        <p className="t16 tx2 mt4">{t.newLede}</p>
+      <TopBar back={{ href: "/", label: t.back }} hideLang />
+      <main className="wrap" style={{ paddingTop: 4 }}>
+        {/* As in the concept: the title, with the language switch beside it. */}
+        <div className="row between mt8">
+          <h1 className="d32">{t.newTitle}</h1>
+          <button type="button" className="btn o s44" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
+        </div>
         <MakerForm initial={emptyForm} busy={busy} submitLabel={busy ? t.making : t.make} error={error} onSubmit={submit} pinRequired warn={warn} />
       </main>
     </>

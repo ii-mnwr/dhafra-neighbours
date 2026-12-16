@@ -150,3 +150,12 @@ export function readyMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: 
   return `${fill(AR.readyTpl, { name: m.nameAr || m.name, ready: AR.readyKind[m.kind], extra: xa })}\n\n${fill(EN.readyTpl, { name: m.name, ready: EN.readyKind[m.kind], extra: xe })}`;
 }
 
+
+// "Season soon" (visitor message type 2): the brand book's second template. Same rules as readyMessage.
+export function soonMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: string) {
+  const line = extra.trim();
+  const isAr = /[\u0600-\u06FF]/.test(line);
+  const xa = line && isAr ? `${line}\n` : "";
+  const xe = line && !isAr ? `${line}\n` : "";
+  return `${fill(AR.soonTpl, { name: m.nameAr || m.name, soon: AR.soonKind[m.kind], extra: xa })}\n\n${fill(EN.soonTpl, { name: m.name, soon: EN.soonKind[m.kind], extra: xe })}`;
+}

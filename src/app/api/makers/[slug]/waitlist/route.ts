@@ -12,8 +12,12 @@ export async function POST(req: Request, ctx: Ctx) {
   if (!phone) return Response.json({ error: "phone" }, { status: 400 });
   const token = crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const existing = (await listWaiters(slug)).find((w) => w.phone === phone);
-  if (existing) await saveWaiter(slug, { ...existing, token, notified: undefined });
-  else await saveWaiter(slug, { id: newId(), t: Date.now(), phone, token });
+  // Joining again (another phone, or after leaving) adds a token; earlier browsers can still leave.
+  if (existing) {
+    const tokens = [...(existing.tokens ?? (existing.token ? [existing.token] : [])), token].slice(-10);
+    await saveWaiter(slug, { ...existing, token: undefined, tokens, notified: undefined });
+  }
+  else await saveWaiter(slug, { id: newId(), t: Date.now(), phone, tokens: [token] });
   return Response.json({ ok: true, phone, token }, { status: 201 });
 }
 
@@ -23,7 +27,8 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const b = await req.json().catch(() => null);
   const phone = normPhone(b?.phone);
   const w = (await listWaiters(slug)).find((x) => x.phone === phone);
-  if (!w || !b?.token || w.token !== b.token) return Response.json({ error: "missing" }, { status: 404 });
+  const valid = w && typeof b?.token === "string" && (w.tokens ?? (w.token ? [w.token] : [])).includes(b.token);
+  if (!w || !valid) return Response.json({ error: "missing" }, { status: 404 });
   await deleteWaiter(slug, w.id);
   return Response.json({ ok: true });
 }

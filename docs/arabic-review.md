@@ -21,6 +21,16 @@ Questions for the reader:
 - `readyKind`: should these say الجديد/الجديدة, or name the season (موسم الرطب، قطفة العسل)?
 - `waMsg` (the visitor's order message to the family): السلام عليكم {name}، وجدتكم عبر باقي. Is there a comma after the greeting, and is وجدتكم عبر right?
 
+### Added in round 2 (also priority 1)
+The board composer now has a second visitor message, *Season soon* (brand book type 2). It does not mark anyone as sent.
+
+| Key | Arabic |
+|---|---|
+| `soonTpl` | "السلام عليكم،\n*{name}*: {soon}.\n{extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند جاهزيته._" |
+| `soonKind` | { dates: "نتوقع أن يجهز أول الرطب بعد أسبوع تقريبًا", honey: "نتوقع أن يجهز العسل الجديد بعد أسبوع تقريبًا", perfume: "نتوقع أن يجهز العود والبخور الجديد بعد أسبوع تقريبًا", sadu: "نتوقع أن تجهز قطع السدو الجديدة بعد أسبوع تقريبًا", food: "نعود لاستقبال الطلبات بعد أسبوع تقريبًا", other: "يبدأ الموسم الجديد بعد أسبوع تقريبًا" } |
+
+Question: in `soonTpl`, is "نصيبكم من أول دفعة" natural for every craft (dates, honey, oud, sadu, food)?
+
 ## Priority 2: Onboarding labels
 
 | Key | Arabic |
@@ -230,3 +240,23 @@ Question: الأقرب موسمًا ("soonest season") and آخر ما حفظت 
 | Example families, `src/lib/examples.ts` (judge page only, labelled as examples) | عسل سدر أم سعيد · عود أم حمد · لقيمات مريم · سدو حصة · مزرعة بو خالد للتمور |
 | Default preview name, onboarding | اسم أسرتك |
 | Headline, judge page (from v3) | خذ البطاقة، واحتفظ بالأسرة. |
+
+## Other strings added or changed in round 2
+
+| Key | Arabic |
+|---|---|
+| `msgReady` | "جاهز" |
+| `msgSoon` | "الموسم قريب" |
+| `msgType` | "نوع الرسالة" |
+| `sendSoon` | "أرسل إلى {p}" |
+| `soonNote` | "إرسال هذه الرسالة لا يسجّل أحدًا كمُرسَل إليه. أرسل «جاهز» عندما يجهز." |
+| `kindRange` | "{k}، {r}." |
+| `rangeTo` | "من {a} إلى {b}" |
+| `rangeAnd` | " و" |
+| `done` | "تم" |
+| `remindOpen` | "نبّهني عندما يجهز" |
+| `printLink` | "اطبع بطاقات البسطة (A4، 10 بطاقات)" |
+| `waitHead` | "ينتظرون موسمك · {n}" |
+| `mockTitle` | "لوحة أسرة · رابط خاص" |
+| `onListTitle` | "أنت في قائمة الانتظار لدى {name}." |
+| `extraLine` | "أضف سطرًا واحدًا، بالعربية أو الإنجليزية (اختياري)" |

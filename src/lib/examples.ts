@@ -1,6 +1,6 @@
-// Example families for the judge page ONLY. They are illustrations and are always labelled
-// "Example families, not real data" where they appear. Season months are illustrative:
-// rutab Jun–Aug, sidr honey Oct–Dec. Real families enter their own months.
+// Illustrative families for the judge page ONLY (the stall scene, the phone and the board picture).
+// Baqi claims no real dataset; real families replace them in "Coming back" as soon as any exist, and
+// the one number on the page is always read live. Season months: rutab Jun–Aug, sidr honey Oct–Dec.
 import type { CardData } from "@/components/FamilyCard";
 
 const M = (...m: number[]) => Array.from({ length: 12 }, (_, i) => m.includes(i));
@@ -14,5 +14,5 @@ export const EXAMPLES: (CardData & { id: string })[] = [
 ];
 export const ex = (id: string) => EXAMPLES.find((e) => e.id === id)!;
 
-// The example waiting list on the example board: masked numbers, no names (the real board shows no names).
+// The waiting list in the board picture: masked numbers, no names (the real board shows no names).
 export const EXAMPLE_WAITERS = ["050 ••• 7712", "056 ••• 0934", "054 ••• 6620", "050 ••• 4471"];

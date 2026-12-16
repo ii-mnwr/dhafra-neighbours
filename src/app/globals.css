@@ -50,7 +50,7 @@
   --btn-line: var(--ink);
   --focus: var(--ink);
   --err-tx: #a3291f;
-  --ring-off: #d3cec4;     /* an empty month: salt in shade */
+  --ring-track: #d1ccc5;   /* an empty month: salt in shade */
   --ring-tx: #26170e;
   --ring-mu: #5e4d3e;
   --card-shadow: 0 0 0 1px rgba(38, 23, 14, 0.25), 0 1px 2px rgba(38, 23, 14, 0.28), 0 12px 28px rgba(38, 23, 14, 0.3);
@@ -78,7 +78,7 @@
   --btn-line: var(--ink);
   --focus: var(--ink);
   --err-tx: #5a1410;       /* madder, deep */
-  --ring-off: #9c7a56;     /* a brick in shadow: an empty month */
+  --ring-track: #dbc7b0;   /* an empty month: fresh lime plaster on the brick */
   --ring-tx: #26170e;
   --ring-mu: #3d2a1c;
   --sig-season: #0f4a40;   /* signals, deepened so chips keep 3:1 against the wall */
@@ -282,8 +282,8 @@ textarea.inp { resize: vertical; }
 .stack { position: relative; }
 .stack > .slot { position: absolute; left: 0; right: 0; transition: top 0.4s var(--ease); }
 .stack > .slot > .cw { margin-inline: auto; }
-.stack .peek-chip { position: absolute; top: -16px; z-index: 3; right: 16px; pointer-events: none; }
-[dir="rtl"] .stack .peek-chip { right: auto; left: 16px; }
+/* the chip sits in its own strip above the card, over the QR column of the card behind (cards never mirror, so neither does this) */
+.stack .peek-chip { position: absolute; top: -26px; z-index: 3; right: 16px; pointer-events: none; }
 .seg { display: flex; background: var(--g3); border: 1px solid var(--edge); border-radius: 999px; padding: 4px; }
 .seg button { flex: 1; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--tx-mu); transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
 .seg button:lang(ar) { font-size: 16px; }
@@ -432,3 +432,35 @@ textarea.inp { resize: vertical; }
 .inp::placeholder { color: var(--tx-mu); opacity: 0.8; }
 .paper .inp::placeholder { color: var(--ink-mu); }
 .kept-page .tray { position: static; }
+
+/* season ring: filled months take the colour measured for this ground (src/lib/brand.ts ringFill) */
+:root[data-theme="sabkha"] .ring-fill { --ring-fill: var(--rf-sabkha); }
+:root[data-theme="mudbrick"] .ring-fill { --ring-fill: var(--rf-mudbrick); }
+
+/* ---------- v3 phone fidelity ---------- */
+.row2 { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); margin-top: 0; }
+.row2 > svg { flex: none; }
+.kstamp { position: absolute; right: 12px; top: -12px; z-index: 3; }
+.btn.plain { background: transparent; border-color: transparent; color: var(--tx-mu); }
+.tray .th { min-height: 20px; position: relative; }
+.tray a.th { min-height: 44px; margin-block: -12px; }
+.minis { margin-top: 12px; }
+/* onboarding fields, as phone 4 of the concept */
+form .fl { font-size: 12px; line-height: 20px; margin-top: 12px; margin-bottom: 4px; font-weight: 600; }
+form .fl:lang(ar) { font-size: 14px; line-height: 24px; }
+.inp { min-height: 44px; padding: 8px 12px; }
+.mgrid .opt { font-size: 13px; }
+.prev { padding: 8px 0 12px; }
+.btn.q.acc { color: var(--accent-tx); }
+/* a segmented control on paper (the board composer) */
+.paper-seg { background: #ffffff; border-color: #7d6b5a; }
+.paper-seg button { color: var(--ink-mu); }
+.paper-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* mini cards carry their material on the element itself too */
+.mini.k-date { background: #4a2414; } .mini.k-honey { background: #d58f27; } .mini.k-sadu { background: #eee4d2; }
+.mini.k-oud { background: #16110e; } .mini.k-food { background: #9e432a; } .mini.k-plain { background: #5c4a3a; }
+/* the shop page fills the phone so the tray rests on the bottom edge, as in the concept */
+main.shop { min-height: calc(100svh - 65px); display: flex; flex-direction: column; }
+main.shop > .tray { margin-top: auto; }
+main.shop > .tray-gap { margin-top: auto; }
+main.shop > :nth-last-child(2) { margin-bottom: 32px; }

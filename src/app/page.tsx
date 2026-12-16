@@ -78,7 +78,7 @@ export default function Home() {
           <Scene t={t} order={order} setOrder={setOrder} />
 
           <section className="paper on-paper j-board" aria-label={t.mockTitle}>
-            <div className="row between" style={{ flexWrap: "wrap", gap: 8 }}><span className="extag">{t.mockTitle}</span><span className="t12 mu">{t.mockSub}</span></div>
+            <div className="row between t12 mu" style={{ flexWrap: "wrap", gap: 8 }}><span>{t.mockTitle}</span><span>{t.towns.ghayathi}</span></div>
             <h3 className="d24 mt8">{nameOf(ex("hessa"))}</h3>
             <p className="t12 mu">{t.mockLedger}</p>
             <div className="t14 b6 mt12">{t.mockWaiting}</div>
@@ -104,8 +104,7 @@ export default function Home() {
           </div>
           <div>
             <h2 className="d24">{t.comingBack}</h2>
-            <p className="t12 mu">{real ? t.comingBackReal : t.comingBackSub}</p>
-            {!real && <span className="extag mt8">{t.exampleTag}</span>}
+            <p className="t12 mu">{t.comingBackSub}</p>
             <div className="mt8">
               {(real ?? EXAMPLES.filter((e) => ["ummsaeed", "hessa", "bukhalid"].includes(e.id))).map((d) => {
                 const body = (
@@ -146,9 +145,8 @@ function Scene({ t, order, setOrder }: { t: Dict; order: string[]; setOrder: (o:
   for (let i = 0; i < 14; i++) tray.push(<ellipse key={i} cx="260" cy="138" rx={240 - i * 16.5} ry={78 - i * 5.4} fill={i % 5 === 2 ? "#7a2b1f" : i % 2 ? "#cdb075" : "#dcc289"} stroke="#9a7b3f" strokeWidth=".8" />);
   const s = 0.58, peek = 80, gap = 12;
   return (
-    <div className="scene-fit" aria-label={t.exampleTag}>
+    <div className="scene-fit">
       <div className="scene">
-        <span className="extag" style={{ position: "absolute", left: 16, top: 16 }}>{t.exampleTag}</span>
         <svg style={{ position: "absolute", left: 0, top: 300 }} width="520" height="248" viewBox="0 0 520 248" aria-hidden="true">
           <ellipse cx="260" cy="150" rx="250" ry="88" fill="rgba(38,23,14,.35)" />
           {tray}

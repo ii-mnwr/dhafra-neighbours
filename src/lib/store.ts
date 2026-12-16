@@ -18,7 +18,8 @@ export type Maker = {
   photo?: string; // data URL
   months: boolean[]; // 12, Jan..Dec
 };
-export type Waiter = { id: string; t: number; phone: string; token?: string; notified?: number };
+// tokens: one per browser that joined with this number; any of them can leave the list.
+export type Waiter = { id: string; t: number; phone: string; token?: string; tokens?: string[]; notified?: number };
 export type Counts = { scans: number; keeps: number; wa: number };
 
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;

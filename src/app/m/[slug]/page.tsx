@@ -7,7 +7,7 @@ import { FamilyCard, MiniCard, PlaitCount } from "@/components/FamilyCard";
 import { SeasonRing } from "@/components/SeasonRing";
 import { Chip, Icon } from "@/components/Icons";
 import { CRAFTS } from "@/lib/brand";
-import { rangeText, season } from "@/lib/season";
+import { rangeWords, season } from "@/lib/season";
 import { fill, useI18n } from "@/lib/i18n";
 import { event, orderMessage, getKept, getWait, keepToken, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
@@ -28,6 +28,8 @@ export default function Shop() {
   const [consent, setConsent] = useState(false);
   const [joinState, setJoinState] = useState<"idle" | "busy" | "bad" | "fail">("idle");
   const [wait, setWaitState] = useState<WaitEntry | null>(null);
+  const [view, setView] = useState<"card" | "list">("card");
+  const [asking, setAsking] = useState(false);
   const phoneRef = useRef<HTMLInputElement>(null);
   const remindRef = useRef<HTMLElement>(null);
   const { toast, schedule } = useUndo();
@@ -38,6 +40,7 @@ export default function Shop() {
     setList(l);
     setKeptState(l.some((k) => k.slug === slug));
     setWaitState(getWait(slug));
+    if (location.hash === "#remind") { if (getWait(slug)) { setView("list"); setFlipped(true); } else setAsking(true); }
     /* eslint-enable react-hooks/set-state-in-effect */
     // The family's own browser (it holds the board key) does not count as a scan; the server checks the key.
     if (!localStorage.getItem(`bq-scan-${slug}`)) {
@@ -61,9 +64,10 @@ export default function Shop() {
   const m = data.maker;
   const shown = lang === "ar" && m.nameAr ? m.nameAr : m.name;
   const s = season(m.months);
-  const range = rangeText(m.months, t.monthsLong, t.rangeSep, t.allYear, t.askMe);
+  const words = rangeWords(m.months, t.monthsLong, t.rangeTo, t.rangeAnd, t.allYear, t.askMe);
   const head = s.kind === "now" ? t.inSeasonNow : s.kind === "all" ? t.allYearNow : s.kind === "next" ? fill(t.backIn, { m: t.monthsLong[s.month!] }) : t.noMonths;
   const order = waLink(m.phone, orderMessage(m));
+  const nextM = s.kind === "next" ? t.months[s.month!] : null;
 
   function toggleKeep() {
     const l = getKept();
@@ -95,7 +99,8 @@ export default function Shop() {
     const j = await r?.json().catch(() => null);
     if (r?.ok) {
       const w = { phone: j.phone, token: j.token };
-      setWait(slug, w); setWaitState(w); setJoinState("idle"); setPhone("");
+      setWait(slug, w); setWaitState(w); setJoinState("idle"); setPhone(""); setAsking(false);
+      setView("list"); setFlipped(true); scrollTo({ top: 0 });
     } else setJoinState(r?.status === 400 ? "bad" : "fail");
   }
 
@@ -104,6 +109,8 @@ export default function Shop() {
     const w = wait;
     setWaitState(null);
     setConsent(false);
+    setView("card");
+    setFlipped(false);
     schedule(
       t.leftList,
       () => {
@@ -114,67 +121,86 @@ export default function Shop() {
     );
   }
 
+  // "Remind me" on the card's back: on the list already -> the list view; otherwise open the number form.
   function remind() {
-    remindRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    if (!wait) setTimeout(() => phoneRef.current?.focus({ preventScroll: true }), reduced ? 0 : 400);
+    if (wait) { setView("list"); scrollTo({ top: 0 }); return; }
+    setAsking(true);
+    setTimeout(() => {
+      remindRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      phoneRef.current?.focus({ preventScroll: true });
+    }, 50);
   }
 
-  const nextM = s.kind === "next" ? t.months[s.month!] : null;
+  const card = (
+    <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)}
+      orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} />
+  );
 
+  // Phone 2 of the concept: after "Remind me". Says what will happen, once, and who sees the number.
+  if (view === "list" && wait)
+    return (
+      <>
+        <TopBar back={{ href: "/kept", label: t.myCards }} />
+        <main className="wrap shop" style={{ paddingTop: 4, paddingBottom: 32 }}>
+          <div className="mt4" style={{ display: "flex", justifyContent: "center" }}>{card}</div>
+          <div role="status">
+            <h1 className="d32 mt20">{fill(t.onListTitle, { name: shown })}</h1>
+            <div className="mt8"><Chip kind="wait">{nextM ? fill(t.onListChip, { m: nextM }) : t.onListNow}</Chip></div>
+            <p className="t16 tx2 mt12">{fill(t.onListBody, { name: shown })}</p>
+            <div className="box mt16">
+              <div className="t14 b6">{t.whoSees}</div>
+              <p className="t14 mu mt4">{fill(t.whoSeesBody, { name: shown })} <bdi className="ph">{localPhone(wait.phone)}</bdi></p>
+            </div>
+            <div className="stackv mt20">
+              <button type="button" className="btn w" onClick={() => { setView("card"); setFlipped(false); }}>{t.done}</button>
+              <button type="button" className="btn w plain" onClick={leave}>{t.leaveList}</button>
+            </div>
+          </div>
+        </main>
+        <Toast toast={toast} undoLabel={t.undo} />
+      </>
+    );
+
+  // Phone 1 of the concept: the page is the card.
   return (
     <>
       <TopBar />
-      <main className="wrap shop" style={{ paddingTop: 16 }}>
-        <div className="row between" style={{ minHeight: 24 }}>
-          <p className="t14 mu">{fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
-          {kept && <span className="fade"><Chip kind="sent">{t.keptChip}</Chip></span>}
-        </div>
-        <div style={{ position: "relative", marginTop: 12, display: "flex", justifyContent: "center" }}>
-          <div className={`flyer${flying ? " gone" : ""}`}>
-            <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)}
-              orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} />
+      <main className="wrap shop" style={{ paddingTop: 4 }}>
+        <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
+        <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+          <div className={`flyer${flying ? " gone" : ""}`} style={{ position: "relative" }}>
+            {card}
+            {kept && <span className="kstamp fade"><Chip kind="sent">{t.keptChip}</Chip></span>}
           </div>
         </div>
         <p className="t12 mu center mt8">{t.turnHint}</p>
 
-        <div className="row mt16" style={{ alignItems: "center", paddingBlock: 12, borderBottom: "1px solid var(--line)" }}>
+        <div className="row2">
           <SeasonRing months={m.months} color={CRAFTS[m.kind].ring} size={56} t={t} center="none" tone="ground" />
           <div>
-            <div className="t16 b6">{head}</div>
-            <div className="t14 tx2">{t.kinds[m.kind]} · {range}</div>
+            <div className="t16" style={{ fontWeight: 650 }}>{wait && nextM ? fill(t.onListChip, { m: t.monthsLong[s.month!] }) : head}</div>
+            <div className="t14 mu">{fill(t.kindRange, { k: t.kinds[m.kind], r: words })}</div>
           </div>
         </div>
 
         <div className="stackv mt16">
           <button type="button" className="btn w keep" aria-pressed={kept} onClick={toggleKeep}>
-            <Icon name={kept ? "sent" : "keep"} size={20} />{kept ? t.kept : t.keep}
+            <Icon name={kept ? "sent" : "keep"} size={18} />{kept ? t.kept : t.keep}
           </button>
           <a className="btn o w" href={order} target="_blank" rel="noopener" onClick={() => event(slug, "wa")}>
-            <Icon name="chat" size={20} />{t.order}
+            <Icon name="chat" size={18} />{t.order}
           </a>
         </div>
         <p className="t12 mu center mt12">{kept ? t.unkeepHint : t.keepHint}</p>
-
-        {m.photo && (
-          <figure className="mt24">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.photo} alt={`${t.photoAlt}: ${shown}`} style={{ width: "100%", borderRadius: 12, aspectRatio: "4 / 3", objectFit: "cover" }} />
-          </figure>
+        {!wait && !asking && (s.kind === "next" || s.kind === "none") && (
+          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{t.remindOpen}</button>
+        )}
+        {wait && (
+          <button type="button" className="btn q w mt4" onClick={() => { setView("list"); setFlipped(true); scrollTo({ top: 0 }); }}><Icon name="waiting" size={18} />{t.onTheList}</button>
         )}
 
-        <section ref={remindRef} id="remind" className="mt32" style={{ scrollMarginTop: 80 }}>
-          {wait ? (
-            <div role="status">
-              <h2 className="d32">{fill(t.onListTitle, { name: shown })}</h2>
-              <div className="mt8"><Chip kind="wait">{nextM ? fill(t.onListChip, { m: nextM }) : t.onListNow}</Chip></div>
-              <p className="t16 tx2 mt12">{fill(t.onListBody, { name: shown })}</p>
-              <div className="box mt16">
-                <div className="t14 b6">{t.whoSees}</div>
-                <p className="t14 tx2 mt4">{fill(t.whoSeesBody, { name: shown })} <bdi className="ph">{localPhone(wait.phone)}</bdi></p>
-              </div>
-              <button type="button" className="btn q w mt12" onClick={leave}>{t.leaveList}</button>
-            </div>
-          ) : (
+        {asking && !wait && (
+          <section ref={remindRef} id="remind" className="mt24" style={{ scrollMarginTop: 80 }}>
             <form onSubmit={join} className="box" noValidate>
               <h2 className="d24">{t.remindTitle}</h2>
               <p className="t14 tx2 mt4">{fill(t.remindHint, { name: shown })}</p>
@@ -186,12 +212,20 @@ export default function Shop() {
               </label>
               {joinState === "bad" && <p className="err-msg" role="alert">{t.badPhone}</p>}
               {joinState === "fail" && <p className="err-msg" role="alert">{t.failed}</p>}
-              <button className="btn w mt12" disabled={!phone.trim() || !consent || joinState === "busy"}><Icon name="remind" size={20} />{t.join}</button>
+              <button className="btn w mt12" disabled={!phone.trim() || !consent || joinState === "busy"}><Icon name="remind" size={18} />{t.join}</button>
+              <button type="button" className="btn q w mt4" onClick={() => setAsking(false)}>{t.cancel}</button>
             </form>
-          )}
-        </section>
+          </section>
+        )}
 
-        {(list.length > 0 || flying) && <Tray list={list} fresh={fresh ? slug : null} />}
+        {m.photo && (
+          <figure className="mt24">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={m.photo} alt={`${t.photoAlt}: ${shown}`} style={{ width: "100%", borderRadius: 12, aspectRatio: "4 / 3", objectFit: "cover" }} />
+          </figure>
+        )}
+
+        {(list.length > 0 || flying) ? <Tray list={list} fresh={fresh ? slug : null} /> : <div style={{ height: 32 }} />}
       </main>
       <Toast toast={toast} undoLabel={t.undo} />
     </>

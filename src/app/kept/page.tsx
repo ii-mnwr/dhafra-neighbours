@@ -10,7 +10,8 @@ import { fill, useI18n, type Dict } from "@/lib/i18n";
 import { event, getKept, getWait, keepToken, orderMessage, setKept, snapshot, useCardWidth, useOrigin, useUndo, waLink, type KeptItem } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
-const PEEK = 104; // px at card scale 1: the names and the season line stay fully legible
+const PEEK = 104; // px at card scale 1, as in the concept: the names and the season line stay fully legible
+const CHIP_ROW = 28; // plus a strip for the status chip, so it never covers a name or the season line
 const GAP = 20;
 
 function asCard(k: KeptItem): CardData {
@@ -37,7 +38,7 @@ export default function Kept() {
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<"season" | "recent">("season");
   const [front, setFront] = useState<string | null>(null);
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(true); // as in the concept: the soonest card opens on its back
   const { toast, schedule } = useUndo();
 
   useEffect(() => {
@@ -87,17 +88,17 @@ export default function Kept() {
 
   const top = ordered[0];
   const rest = ordered.slice(1);
-  const h = ordered.length ? 221 * s + (rest.length ? GAP + (rest.length - 1) * PEEK * s + 221 * s : 0) : 0;
+  const h = ordered.length ? 221 * s + (rest.length ? GAP + CHIP_ROW + (rest.length - 1) * (PEEK * s + CHIP_ROW) + 221 * s : 0) : 0;
 
   return (
     <>
       <TopBar back={{ href: "/", label: t.back }} />
-      <main className="wrap kept-page" style={{ paddingTop: 16 }}>
-        <div className="row between">
+      <main className="wrap kept-page" style={{ paddingTop: 4 }}>
+        <div className="row between mt4">
           <h1 className="d32">{t.myCards}</h1>
           <PlaitCount n={items?.length ?? 0} h={16} label={fill(t.keptCount, { n: items?.length ?? 0 })} />
         </div>
-        <p className="t14 mu">{t.walletSub}</p>
+        <p className="t12 mu">{t.walletSub}</p>
 
         {items && items.length === 0 && (
           <div className="box mt24">
@@ -108,17 +109,16 @@ export default function Kept() {
 
         {ordered.length > 0 && (
           <>
-            <div className="seg mt16" role="group" aria-label={t.sortLabel}>
-              <button type="button" aria-pressed={sort === "season"} onClick={() => { setSort("season"); setFront(null); setFlipped(false); }}>{t.sortSeason}</button>
+            <div className="seg mt12" role="group" aria-label={t.sortLabel}>
+              <button type="button" aria-pressed={sort === "season"} onClick={() => { setSort("season"); setFront(null); setFlipped(true); }}>{t.sortSeason}</button>
               <button type="button" aria-pressed={sort === "recent"} onClick={() => { setSort("recent"); setFront(null); setFlipped(false); }}>{t.sortRecent}</button>
             </div>
-            <p className="t12 mu mt8">{t.walletHint}</p>
 
-            <div className="stack mt24" style={{ height: h }} data-testid="wallet">
+            <div className="stack mt20" style={{ height: h }} data-testid="wallet">
               {ordered.map((k, i) => {
                 const isTop = i === 0;
                 const isClosed = closed.has(k.slug);
-                const top = isTop ? 0 : 221 * s + GAP + (i - 1) * PEEK * s;
+                const top = isTop ? 0 : 221 * s + GAP + CHIP_ROW + (i - 1) * (PEEK * s + CHIP_ROW);
                 const d = asCard(k);
                 const name = lang === "ar" && k.nameAr ? k.nameAr : k.name;
                 return (
@@ -133,7 +133,7 @@ export default function Kept() {
                       onRemind={isClosed ? undefined : () => router.push(`/m/${k.slug}#remind`)}
                       listed={!!getWait(k.slug)}
                     />
-                    {(!isTop || isClosed) && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
+                    {!isTop && <span className="peek-chip">{statusChip(k, isClosed, t)}</span>}
                   </div>
                 );
               })}
