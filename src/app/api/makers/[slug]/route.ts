@@ -1,4 +1,4 @@
-import { checkKey, deleteMaker, getCounts, getMaker, listWaiters, saveMaker, setPin } from "@/lib/store";
+import { checkKey, deleteMaker, getCounts, getMaker, getOrders, listWaiters, saveMaker, setPin } from "@/lib/store";
 import { parseMaker, parsePin } from "@/lib/validate";
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -12,7 +12,7 @@ export async function GET(req: Request, ctx: Ctx) {
   const owner = await checkKey(slug, req.headers.get("x-edit-key"));
   const base = { maker: m, keeps: counts.keeps };
   if (!owner) return Response.json(base, { headers: noStore });
-  return Response.json({ ...base, owner: true, counts, waiters: (await listWaiters(slug)).map((w) => ({ id: w.id, t: w.t, phone: w.phone, notified: w.notified })) }, { headers: noStore });
+  return Response.json({ ...base, owner: true, counts, orders: await getOrders(slug), waiters: (await listWaiters(slug)).map((w) => ({ id: w.id, t: w.t, phone: w.phone, notified: w.notified })) }, { headers: noStore });
 }
 
 export async function PUT(req: Request, ctx: Ctx) {

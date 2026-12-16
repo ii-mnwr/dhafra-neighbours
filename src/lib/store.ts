@@ -20,7 +20,9 @@ export type Maker = {
 };
 // tokens: one per browser that joined with this number; any of them can leave the list.
 export type Waiter = { id: string; t: number; phone: string; token?: string; tokens?: string[]; notified?: number };
-export type Counts = { scans: number; keeps: number; wa: number };
+export type Counts = { scans: number; keeps: number; wa: number; shares: number };
+// Orders the family says came in through Baqi, one count per season round ("2026-10" = the run that began in Oct 2026).
+export type Orders = Record<string, number>;
 
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -34,6 +36,7 @@ type Mem = {
   counts: Map<string, Counts>;
   waiters: Map<string, Waiter[]>;
   keepTokens: Map<string, Set<string>>;
+  orders?: Map<string, Orders>;
   fails: Map<string, { n: number; until: number }>;
   rate?: Map<string, { n: number; until: number }>;
 };
@@ -68,13 +71,14 @@ export async function saveMaker(m: Maker) {
 export async function deleteMaker(slug: string) {
   if (!redis) {
     for (const k of ["makers", "keys", "pins", "counts", "waiters", "keepTokens", "fails"] as const) mem[k].delete(slug);
+    mem.orders?.delete(slug);
     return;
   }
   await Promise.all([
     redis.hdel("bq:makers", slug),
     redis.hdel("bq:keys", slug),
     redis.hdel("bq:pins", slug),
-    redis.del(`bq:c:${slug}`, `bq:w:${slug}`, `bq:kt:${slug}`, `bq:f:${slug}`),
+    redis.del(`bq:c:${slug}`, `bq:w:${slug}`, `bq:kt:${slug}`, `bq:f:${slug}`, `bq:o:${slug}`),
   ]);
 }
 
@@ -160,19 +164,34 @@ export async function limited(req: Request, bucket: keyof typeof RATE) {
 }
 
 export async function getCounts(slug: string): Promise<Counts> {
-  if (!redis) return mem.counts.get(slug) ?? { scans: 0, keeps: 0, wa: 0 };
+  if (!redis) return { scans: 0, keeps: 0, wa: 0, shares: 0, ...mem.counts.get(slug) };
   const c = await redis.hgetall<Record<string, number>>(`bq:c:${slug}`);
-  return { scans: Number(c?.scans ?? 0), keeps: Number(c?.keeps ?? 0), wa: Number(c?.wa ?? 0) };
+  return { scans: Number(c?.scans ?? 0), keeps: Number(c?.keeps ?? 0), wa: Number(c?.wa ?? 0), shares: Number(c?.shares ?? 0) };
 }
 export async function bump(slug: string, field: keyof Counts, by = 1) {
   if (!redis) {
-    const c = mem.counts.get(slug) ?? { scans: 0, keeps: 0, wa: 0 };
+    const c = { scans: 0, keeps: 0, wa: 0, shares: 0, ...mem.counts.get(slug) };
     c[field] = Math.max(0, c[field] + by);
     mem.counts.set(slug, c);
     return;
   }
   await redis.hincrby(`bq:c:${slug}`, field, by);
 }
+
+export async function getOrders(slug: string): Promise<Orders> {
+  if (!redis) return { ...mem.orders?.get(slug) };
+  const o = await redis.hgetall<Record<string, number>>(`bq:o:${slug}`);
+  return Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, Number(v) || 0]));
+}
+export async function setOrders(slug: string, round: string, n: number) {
+  if (!redis) {
+    const o = (mem.orders ??= new Map());
+    o.set(slug, { ...o.get(slug), [round]: n });
+    return;
+  }
+  await redis.hset(`bq:o:${slug}`, { [round]: n });
+}
+export const sumOrders = (o: Orders) => Object.values(o).reduce((a, n) => a + n, 0);
 
 // One keep per browser token. Returns true if the set changed.
 export async function addKeepToken(slug: string, tok: string) {

@@ -2,6 +2,23 @@ import { checkKey, deleteWaiter, getMaker, limited, listWaiters, newId, normPhon
 
 type Ctx = { params: Promise<{ slug: string }> };
 
+// A visitor's own place on the list, found by the token their browser got when joining (sent as a header, so
+// it stays out of URLs and logs). Returns only that: the place among people not yet messaged, or that the
+// family has messaged them. Nothing about anyone else, not even how long the list is.
+export async function GET(req: Request, ctx: Ctx) {
+  const { slug } = await ctx.params;
+  const tok = req.headers.get("x-wait-token") ?? "";
+  const noStore = { "cache-control": "no-store" };
+  if (!/^[a-f0-9]{8,40}$/.test(tok)) return Response.json({ error: "token" }, { status: 400, headers: noStore });
+  const all = await listWaiters(slug);
+  const tokensOf = (w: (typeof all)[number]) => w.tokens ?? (w.token ? [w.token] : []);
+  const me = all.find((w) => tokensOf(w).includes(tok));
+  if (!me) return Response.json({ error: "missing" }, { status: 404, headers: noStore });
+  if (me.notified) return Response.json({ sent: true }, { headers: noStore });
+  const queue = all.filter((w) => !w.notified).sort((a, b) => a.t - b.t || a.id.localeCompare(b.id));
+  return Response.json({ pos: queue.findIndex((w) => w.id === me.id) + 1 }, { headers: noStore });
+}
+
 // Visitor joins. Returns a token the visitor keeps to leave the list later.
 export async function POST(req: Request, ctx: Ctx) {
   const { slug } = await ctx.params;

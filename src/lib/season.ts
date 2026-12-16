@@ -66,3 +66,27 @@ export function rangeWords(months: boolean[], names: string[], to: string, and: 
   if (on === 0) return none;
   return runs(months).map(([a, b]) => (a === b ? names[a] : to.replace("{a}", names[a]).replace("{b}", names[b]))).join(and);
 }
+
+// The season round a count belongs to, as "YYYY-MM": the month the run began. In season: the run we are in.
+// A month before a run starts (the "season soon" message goes out then): that coming run. Otherwise the
+// run that ended most recently, so a family can still add the last orders after the season closes.
+// All year, or no months set: the calendar year ("YYYY-01").
+export type Round = { key: string; month: number; year: number };
+export function seasonRound(months: boolean[], now = new Date()): Round {
+  const at = (year: number, month: number): Round => ({ key: `${year}-${String(month + 1).padStart(2, "0")}`, month, year });
+  const on = months.filter(Boolean).length;
+  const y = now.getFullYear(), m = now.getMonth();
+  if (on === 0 || on === 12) return at(y, 0);
+  // Walk back from (year, month) to the first month of its run.
+  const startOf = (year: number, month: number) => {
+    for (let i = 0; i < 11 && months[(month + 11) % 12]; i++) { month = (month + 11) % 12; if (month === 11) year--; }
+    return at(year, month);
+  };
+  if (months[m]) return startOf(y, m);
+  if (months[(m + 1) % 12]) return m === 11 ? at(y + 1, 0) : at(y, m + 1);
+  for (let d = 1; d < 12; d++) {
+    const mo = (m - d + 12) % 12;
+    if (months[mo]) return startOf(mo > m ? y - 1 : y, mo);
+  }
+  return at(y, 0);
+}
