@@ -26,11 +26,12 @@ export default function NewMaker() {
   useEffect(() => {
     fetch("/api/makers", { cache: "no-store" }).then((r) => r.json()).then((j) => setExisting(j.makers ?? [])).catch(() => {});
   }, []);
-  // Arabic first: a family who has not picked a language gets the Arabic form, with English one tap away.
+  // Arabic first: a family who has not picked a language gets the Arabic form, with English one tap away,
+  // unless the phone itself is set to English.
   useEffect(() => {
     if (asked.current) return;
     asked.current = true;
-    if (!localStorage.getItem("bq-lang") && lang === "en") toggleLang();
+    if (!localStorage.getItem("bq-lang") && lang === "en" && !/^en\b/i.test(navigator.language)) toggleLang();
   }, [lang, toggleLang]);
 
   async function submit(v: FormValue) {

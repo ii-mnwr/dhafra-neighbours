@@ -253,8 +253,9 @@ export default function Shop() {
           </a>
         </div>
         <p className="t12 mu center mt12">{kept ? t.unkeepHint : t.keepHint}</p>
-        {!wait && !asking && s.kind !== "all" && (
-          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{s.kind === "now" ? t.remindNext : t.remindOpen}</button>
+        {/* All-year makers keep a list too: "the next batch" (fresh bakhoor, a new run of honey). */}
+        {!wait && !asking && (
+          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{s.kind === "now" ? t.remindNext : s.kind === "all" ? t.remindBatch : t.remindOpen}</button>
         )}
         {wait && (
           <button type="button" className="btn q w mt4" onClick={() => { setView("list"); setFlipped(true); scrollTo({ top: 0 }); }}><Icon name="waiting" size={18} />{t.onTheList}</button>
@@ -264,8 +265,8 @@ export default function Shop() {
         {asking && !wait && (
           <section ref={remindRef} id="remind" className="mt24" style={{ scrollMarginTop: 80 }}>
             <form onSubmit={join} className="box" noValidate>
-              <h2 className="d24">{s.kind === "now" ? t.remindNext : t.remindTitle}</h2>
-              <p className="t14 tx2 mt4">{fill(s.kind === "now" ? t.remindHintNext : t.remindHint, { name: shown })}</p>
+              <h2 className="d24">{s.kind === "now" ? t.remindNext : s.kind === "all" ? t.remindBatch : t.remindTitle}</h2>
+              <p className="t14 tx2 mt4">{fill(s.kind === "now" ? t.remindHintNext : s.kind === "all" ? t.remindHintBatch : t.remindHint, { name: shown })}</p>
               <label className="fl" htmlFor="wp">{t.yourPhone}</label>
               <input ref={phoneRef} id="wp" className="inp" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t.phonePh} inputMode="tel" autoComplete="tel" dir="ltr" />
               <label className="check mt8">

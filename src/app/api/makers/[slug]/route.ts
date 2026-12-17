@@ -1,4 +1,5 @@
-import { checkKey, deleteMaker, getCounts, getMaker, getOrders, listWaiters, saveMaker, setPin } from "@/lib/store";
+import { seasonRound } from "@/lib/season";
+import { checkKey, deleteMaker, getCounts, getMaker, getOrders, listWaiters, setOrders, saveMaker, setPin } from "@/lib/store";
 import { parseMaker, parsePin } from "@/lib/validate";
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -30,6 +31,13 @@ export async function PUT(req: Request, ctx: Ctx) {
   }
   const next = { ...m, ...parsed };
   await saveMaker(next);
+  // Changing the months can move this season's round to a new key: carry its orders count across, so
+  // fixing a month never wipes what the family recorded.
+  const was = seasonRound(m.months).key, now = seasonRound(next.months).key;
+  if (was !== now) {
+    const o = await getOrders(slug);
+    if (o[was] && !o[now]) { await setOrders(slug, now, o[was]); await setOrders(slug, was, 0); }
+  }
   return Response.json({ maker: next });
 }
 
