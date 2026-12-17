@@ -7,7 +7,7 @@ import { AR, EN, fill, type Dict } from "@/lib/i18n";
 import { nameAr as arOf, nameEn as enOf } from "@/lib/names";
 import type { Kind, Town } from "@/lib/store";
 import { SeasonRing } from "./SeasonRing";
-import { SPRING, springAnimate } from "@/lib/motion";
+import { SPRING, reducedMotion, springAnimate } from "@/lib/motion";
 import { stampLines } from "@/lib/client";
 import { Qr } from "./Qr";
 
@@ -221,5 +221,55 @@ export function PlaitCount({ n, h = 16, label }: { n: number; h?: number; label:
       <rect width={n * col} height={12} fill="#b8975a" />
       {strands}
     </svg>
+  );
+}
+
+// M12 Keep, part 1: a khoos plait runs round the card's edge. Two strands in the family's own leaf colours,
+// drawn on (760 ms, the second 90 ms behind), then they settle into the 9/6 plait. Reduced motion: a 200 ms fade.
+export const PLAIT_MS = 850;
+export function KeepPlait({ kind, width = CARD_W }: { kind: Kind; width?: number }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const s = width / CARD_W;
+  const w = width, h = CARD_H * s, pad = 6, sw = 5, r = 12 * s + 2.5;
+  const [a, b] = (CRAFTS[kind] ?? CRAFTS.other).plait;
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    if (reducedMotion()) { svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }); return; }
+    svg.querySelectorAll("rect").forEach((el, i) => {
+      const L = el.getTotalLength();
+      el.animate([{ strokeDasharray: `0 ${L}` }, { strokeDasharray: `${L} 0`, offset: 0.85 }, { strokeDasharray: "9 6" }], { duration: 760, delay: i * 90, easing: "cubic-bezier(0.77, 0, 0.175, 1)", fill: "both" });
+    });
+  }, []);
+  return (
+    <svg ref={ref} className="keep-plait" width={w + pad * 2} height={h + pad * 2} viewBox={`0 0 ${w + pad * 2} ${h + pad * 2}`} aria-hidden="true"
+      style={{ position: "absolute", left: -pad, top: -pad, zIndex: 2, pointerEvents: "none", overflow: "visible" }}>
+      {[a, b].map((c, i) => (
+        <rect key={i} x={pad - sw / 2} y={pad - sw / 2} width={w + sw} height={h + sw} rx={r} fill="none" stroke={c} strokeWidth={sw} strokeDasharray="9 6" strokeDashoffset={i ? 7.5 : 0} />
+      ))}
+    </svg>
+  );
+}
+
+// M13 Paper to phone: the printed card's face, cream card stock with the names in ink and the same QR.
+// It sits over the screen card while the card lifts off the paper, then fades into the card's own colours.
+export function PaperFace({ d, width = CARD_W, qrUrl }: { d: CardData; width?: number; qrUrl: string }) {
+  const s = width / CARD_W;
+  return (
+    <div className="paper-face" aria-hidden="true" style={{ width, height: CARD_H * s }}>
+      <div className="card pf-in" style={{ transform: `scale(${s})` }}>
+        <div className="names" style={{ ["--nm" as string]: `${nameSize(d)}px` }}>
+          {d.name?.trim() && <div className="en" lang="en">{enOf(d)}</div>}
+          {(d.nameAr?.trim() || !d.name?.trim()) && <div className="arn" lang="ar">{arOf(d)}</div>}
+        </div>
+        <div className="seas">
+          <span lang="en">{EN.kinds[d.kind]} · {rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe)}</span>
+          <span className="sa" lang="ar">{AR.kinds[d.kind]} · {rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe)}</span>
+        </div>
+        <div className="town" lang="en">{EN.towns[d.town]} · <span lang="ar">{AR.towns[d.town]}</span></div>
+        <div className="qrt"><Qr text={qrUrl} size={64} label="" /></div>
+        <div className="edge" />
+      </div>
+    </div>
   );
 }

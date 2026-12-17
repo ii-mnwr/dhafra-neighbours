@@ -39,7 +39,7 @@ export default function PrintSheet() {
   const m = data.maker;
   const w = CW * MM;
   const card = (back: boolean, i: number) => (
-    <div key={i}><FamilyCard d={m} width={w} t={t} qrUrl={`${origin}/m/${slug}`} mode={back ? "print" : "screen"} flipped={back} decorative /></div>
+    <div key={i}><FamilyCard d={m} width={w} t={t} qrUrl={`${origin}/m/${slug}?src=qr`} mode={back ? "print" : "screen"} flipped={back} decorative /></div>
   );
   return (
     <>

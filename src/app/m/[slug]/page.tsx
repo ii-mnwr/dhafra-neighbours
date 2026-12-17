@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { nameIn } from "@/lib/names";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TopBar, Toast } from "@/components/TopBar";
-import { FamilyCard, MiniCard, PlaitCount } from "@/components/FamilyCard";
+import { FamilyCard, KeepPlait, MiniCard, PaperFace, PlaitCount, PLAIT_MS } from "@/components/FamilyCard";
 import { SeasonRing } from "@/components/SeasonRing";
 import { Chip, Icon } from "@/components/Icons";
 import { CRAFTS } from "@/lib/brand";
@@ -30,6 +30,13 @@ export default function Shop() {
   const [stampFresh, setStampFresh] = useState(false);
   const [flying, setFlying] = useState(false);
   const flyRef = useRef<HTMLDivElement>(null);
+  // M12: the khoos plait round the card while a keep plays (a new key per keep, so it draws each time).
+  const [plait, setPlait] = useState(0);
+  const keeping = useRef(false);
+  // M13: the card was opened from its printed QR for the first time on this phone: it rises off the paper.
+  const [paper, setPaper] = useState(false);
+  const paperRef = useRef<HTMLDivElement>(null);
+  const paperFaceRef = useRef<HTMLDivElement>(null);
   const [deviceTilt, setDeviceTilt] = useState(false);
   const tiltAvailable = useSyncExternalStore(() => () => {}, () => canDeviceTilt() && !reducedMotion(), () => false);
   const [flipped, setFlipped] = useState(false);
@@ -51,6 +58,14 @@ export default function Shop() {
     setKeptState(l.some((k) => k.slug === slug));
     setKeptAt(l.find((k) => k.slug === slug)?.t ?? null);
     setWaitState(getWait(slug));
+    // Opened from the printed sheet's QR (?src=qr): the paper-to-phone moment, once per card per phone.
+    // The marker leaves the address at once, so a reload, a bookmark or a shared link never carries it.
+    const q = new URLSearchParams(location.search);
+    if (q.get("src") === "qr") {
+      q.delete("src");
+      history.replaceState(history.state, "", location.pathname + (q.size ? `?${q}` : "") + location.hash);
+      if (!localStorage.getItem(`bq-paper-${slug}`)) { localStorage.setItem(`bq-paper-${slug}`, "1"); setPaper(true); }
+    }
     if (location.hash === "#remind") { if (getWait(slug)) { setView("list"); setFlipped(true); } else setAsking(true); }
     /* eslint-enable react-hooks/set-state-in-effect */
     // The family's own browser (it holds the board key) does not count as a scan; the server checks the key.
@@ -67,6 +82,29 @@ export default function Shop() {
     const i = l.findIndex((k) => k.slug === slug);
     if (i >= 0) { l[i] = snapshot(data.maker, l[i].t); setKept(l); }
   }, [data, slug]);
+
+  // M13 Paper to phone: the card starts as the printed card lying tilted on the stall, then within 650 ms
+  // lifts and flattens into the screen card (drawer curve) while the paper fades into the card's colours;
+  // then Keep fades up. Reduced motion: the paper cross-fades into the card in place, 200 ms.
+  const ready = !!data;
+  useLayoutEffect(() => {
+    if (!paper || !ready) return;
+    const host = paperRef.current, face = paperFaceRef.current;
+    if (!host || !face) { setPaper(false); return; }
+    const out = "cubic-bezier(0.23, 1, 0.32, 1)";
+    const rise = [...document.querySelectorAll<HTMLElement>(".pp-rise")];
+    let done: Animation;
+    if (reducedMotion()) {
+      done = face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: out, fill: "forwards" });
+      rise.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: out, fill: "backwards" }));
+    } else {
+      const drawer = "cubic-bezier(0.32, 0.72, 0, 1)";
+      host.animate([{ transform: "perspective(900px) translateY(36px) rotateX(35deg) rotateZ(-6deg) scale(0.9)" }, { transform: "none" }], { duration: 650, delay: 160, easing: drawer, fill: "backwards" });
+      done = face.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: 650, delay: 160, easing: "linear", fill: "forwards" });
+      rise.forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 700 + i * 40, easing: out, fill: "backwards" }));
+    }
+    done.onfinish = () => setPaper(false);
+  }, [paper, ready]);
 
   if (status === 404 || status === 0)
     return (<><TopBar /><main className="wrap page"><p className="t20 mt24">{status === 0 ? t.offlineCard : t.notFound}</p><Link className="btn o w mt24" href="/kept">{t.myCards}</Link></main></>);
@@ -92,24 +130,34 @@ export default function Shop() {
       event(slug, "unkeep", tok);
       return;
     }
+    if (keeping.current) return;
     const now = Date.now();
     const next = [snapshot(m, now), ...l.filter((k) => k.slug !== slug)];
     setKept(next);
     event(slug, "keep", tok);
     localStorage.setItem("bq-front", slug); // a newly kept card is the front card of the wallet
-    // M11: the stamp strikes when the card is back on the page (at once under reduced motion: a fade).
     const strike = () => { setKeptAt(now); setStampFresh(true); };
-    if (reduced) { setList(next); setKeptState(true); setFresh(true); strike(); return; }
-    // M5 Keep: the same card element flies on an arc into the tray (spring 0.55 s, bounce 0.1);
-    // the plait gains its strand when it lands.
+    // M12 Keep: the plait runs round the card's edge, the Kept stamp strikes (M11), then the same card
+    // flies on an arc into the tray (M5). About 1.7 s; once per keep.
     setFlipped(false);
-    setFlying(true);
+    setPlait((p) => p + 1);
+    keeping.current = true;
     navigator.vibrate?.(8);
-    requestAnimationFrame(() => {
+    if (reduced) {
+      // Reduced motion: the plait fades in, the stamp fades in, no flight; the plait fades away after a beat.
+      setList(next); setKeptState(true); setFresh(true); strike();
+      setTimeout(() => { setPlait(0); keeping.current = false; }, 1200);
+      return;
+    }
+    setFlying(true);
+    setTimeout(() => { strike(); navigator.vibrate?.(12); }, PLAIT_MS);
+    setTimeout(fly, PLAIT_MS + 300);
+    function fly() {
       const el = flyRef.current;
       const tray = document.querySelector(".tray .minis") ?? document.querySelector(".tray");
+      const end = () => { setPlait(0); setFlying(false); keeping.current = false; };
       const land = () => {
-        setList(next); setKeptState(true); setFresh(true); setFlying(false); strike();
+        setList(next); setKeptState(true); setFresh(true); end();
         flyRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
       };
       if (!el || !tray) return land();
@@ -134,12 +182,11 @@ export default function Shop() {
       requestAnimationFrame(watch);
       anim.onfinish = () => {
         el.style.zIndex = "";
-        setFlying(false);
+        end();
         if (!landed) { setList(next); setKeptState(true); setFresh(true); }
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
-        setTimeout(strike, 120);
       };
-    });
+    }
   }
 
   async function join(e: React.FormEvent) {
@@ -191,8 +238,8 @@ export default function Shop() {
   }
 
   const card = (
-    <FamilyCard d={m} width={width} t={t} qrUrl={cardUrl} flipped={flipped} onFlip={() => setFlipped((f) => !f)} tilt={!flying} deviceTilt={deviceTilt}
-      orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} keptAt={kept && keptAt ? keptAt : undefined} stampFresh={stampFresh} />
+    <FamilyCard d={m} width={width} t={t} qrUrl={cardUrl} flipped={flipped} onFlip={() => setFlipped((f) => !f)} tilt={!flying && !paper} deviceTilt={deviceTilt}
+      orderHref={order} onOrder={() => event(slug, "wa")} onRemind={remind} listed={!!wait} keptAt={keptAt ?? undefined} stampFresh={stampFresh} />
   );
 
   // Phone 2 of the concept: after "Remind me". Says what will happen, once, and who sees the number.
@@ -228,15 +275,19 @@ export default function Shop() {
         <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
         <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
           <div ref={flyRef} className="flyer" style={{ position: "relative", transformOrigin: "0 0" }}>
-            {card}
+            <div ref={paperRef} style={{ position: "relative", transformOrigin: "50% 60%" }}>
+              {card}
+              {paper && <div ref={paperFaceRef}><PaperFace d={m} width={width} qrUrl={cardUrl} /></div>}
+            </div>
+            {plait > 0 && <KeepPlait key={plait} kind={m.kind} width={width} />}
           </div>
         </div>
-        <p className="t12 mu center mt8">{t.turnHint}</p>
+        <p className="t12 mu center mt8 pp-rise">{t.turnHint}</p>
         {tiltAvailable && (
           <button type="button" className="btn q w" aria-pressed={deviceTilt} onClick={async () => setDeviceTilt(deviceTilt ? false : await askDeviceTilt())}>{deviceTilt ? t.tiltOff : t.tiltOn}</button>
         )}
 
-        <div className="row2">
+        <div className="row2 pp-rise">
           <SeasonRing months={m.months} color={CRAFTS[m.kind].ring} size={56} t={t} center="none" tone="ground" />
           <div>
             <div className="t16" style={{ fontWeight: 650 }} data-testid="live">{kept || wait ? live.text : head}</div>
@@ -244,7 +295,7 @@ export default function Shop() {
           </div>
         </div>
 
-        <div className="stackv mt16">
+        <div className="stackv mt16 pp-rise">
           <button type="button" className="btn w keep" aria-pressed={kept} onClick={toggleKeep}>
             <Icon name={kept ? "sent" : "keep"} size={18} />{kept ? t.kept : t.keep}
           </button>
@@ -252,15 +303,15 @@ export default function Shop() {
             <Icon name="chat" size={18} />{t.order}
           </a>
         </div>
-        <p className="t12 mu center mt12">{kept ? t.unkeepHint : t.keepHint}</p>
+        <p className="t12 mu center mt12 pp-rise">{kept ? t.unkeepHint : t.keepHint}</p>
         {/* All-year makers keep a list too: "the next batch" (fresh bakhoor, a new run of honey). */}
         {!wait && !asking && (
-          <button type="button" className="btn q w mt4" onClick={remind}><Icon name="remind" size={18} />{s.kind === "now" ? t.remindNext : s.kind === "all" ? t.remindBatch : t.remindOpen}</button>
+          <button type="button" className="btn q w mt4 pp-rise" onClick={remind}><Icon name="remind" size={18} />{s.kind === "now" ? t.remindNext : s.kind === "all" ? t.remindBatch : t.remindOpen}</button>
         )}
         {wait && (
           <button type="button" className="btn q w mt4" onClick={() => { setView("list"); setFlipped(true); scrollTo({ top: 0 }); }}><Icon name="waiting" size={18} />{t.onTheList}</button>
         )}
-        <a className="btn q w" href={gift} target="_blank" rel="noopener" onClick={() => event(slug, "share")} data-testid="gift"><Icon name="send" size={18} />{t.gift}</a>
+        <a className="btn q w pp-rise" href={gift} target="_blank" rel="noopener" onClick={() => event(slug, "share")} data-testid="gift"><Icon name="send" size={18} />{t.gift}</a>
 
         {asking && !wait && (
           <section ref={remindRef} id="remind" className="mt24" style={{ scrollMarginTop: 80 }}>

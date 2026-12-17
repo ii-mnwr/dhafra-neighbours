@@ -7,15 +7,16 @@ export type Craft = {
   ring: string; // season ring colour: the material, a step darker
   mini: string; // name colour on the mini card
   material: string;
+  plait: [string, string]; // the two strands of the keep plait (M12): the light leaf, then the dark or dyed one
 };
 
 export const CRAFTS: Record<Kind, Craft> = {
-  honey: { cls: "k-honey", ring: "#b8741a", mini: "#26170e", material: "Sidr honey, held to daylight" },
-  dates: { cls: "k-date", ring: "#5a2c16", mini: "#f3e2c4", material: "Khalas date flesh" },
-  sadu: { cls: "k-sadu", ring: "#9e2a22", mini: "#231812", material: "Sadu wool: madder red, goat-hair black, undyed white" },
-  perfume: { cls: "k-oud", ring: "#8a6a2a", mini: "#dcbb72", material: "Oud smoke and the gold of the oil" },
-  food: { cls: "k-food", ring: "#9e432a", mini: "#fff3e6", material: "Luqaimat glazed with date syrup" },
-  other: { cls: "k-plain", ring: "#5c4a3a", mini: "#f6ecdc", material: "Palm trunk: the plain card for a new craft" },
+  honey: { cls: "k-honey", ring: "#b8741a", mini: "#26170e", material: "Sidr honey, held to daylight", plait: ["#ead39c", "#7a4708"] },
+  dates: { cls: "k-date", ring: "#5a2c16", mini: "#f3e2c4", material: "Khalas date flesh", plait: ["#e0c58a", "#8a6a2c"] },
+  sadu: { cls: "k-sadu", ring: "#9e2a22", mini: "#231812", material: "Sadu wool: madder red, goat-hair black, undyed white", plait: ["#e0c58a", "#9e2a22"] },
+  perfume: { cls: "k-oud", ring: "#8a6a2a", mini: "#dcbb72", material: "Oud smoke and the gold of the oil", plait: ["#dcbb72", "#5e4520"] },
+  food: { cls: "k-food", ring: "#9e432a", mini: "#fff3e6", material: "Luqaimat glazed with date syrup", plait: ["#ead39c", "#7a2b1f"] },
+  other: { cls: "k-plain", ring: "#5c4a3a", mini: "#f6ecdc", material: "Palm trunk: the plain card for a new craft", plait: ["#e7d09d", "#8a6a2c"] },
 };
 
 const X = 'xmlns="http://www.w3.org/2000/svg"';
