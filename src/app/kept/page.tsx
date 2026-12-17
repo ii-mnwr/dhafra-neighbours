@@ -40,6 +40,8 @@ export default function Kept() {
   const [front, setFront] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(true); // as in the concept: the soonest card opens on its back
   const { toast, schedule } = useUndo();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelH, setPanelH] = useState(140);
   const places = useListPlaces((items ?? []).filter((k) => getWait(k.slug)).map((k) => k.slug));
 
   useEffect(() => {
@@ -111,14 +113,25 @@ export default function Kept() {
   }
 
   const top = ordered[0];
-  // Slot tops: the front card, a gap, then each tab (its header + 8 px) and a strip for the next card's chip.
+  // The front card's own actions sit right under it, inside the stack, so they can never be read as
+  // belonging to the card at the bottom. Their height is measured; the other cards start below them.
+  const PANEL_AT = 221 * s + 12;
+  // Slot tops: the front card, its actions, a gap, then each tab (its header + 8 px) and a strip for the next card's chip.
   const slotTops = ordered.reduce<number[]>((acc, k, i) => {
     if (i === 0) acc.push(0);
-    else if (i === 1) acc.push(221 * s + GAP + CHIP_ROW);
+    else if (i === 1) acc.push(PANEL_AT + panelH + GAP + CHIP_ROW);
     else acc.push(acc[i - 1] + (tabOf(ordered[i - 1]) + 12) * s + CHIP_ROW);
     return acc;
   }, []);
-  const h = ordered.length ? (ordered.length > 1 ? slotTops[slotTops.length - 1] : 0) + 221 * s : 0;
+  const h = ordered.length ? (ordered.length > 1 ? slotTops[slotTops.length - 1] + 221 * s : PANEL_AT + panelH) : 0;
+
+  // Runs after every render on purpose (text, language and width all change the height); it only sets
+  // state when the height really changed, so it settles after one pass.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = panelRef.current;
+    if (el && el.offsetHeight !== panelH) setPanelH(el.offsetHeight);
+  });
 
   useLayoutEffect(() => {
     const host = stackRef.current;
@@ -209,10 +222,8 @@ export default function Kept() {
                   </div>
                 );
               })}
-            </div>
-
             {top && (
-              <div className="mt16">
+              <div ref={panelRef} className="front-actions" style={{ top: PANEL_AT }} data-testid="front-actions">
                 {closed.has(top.slug) ? (
                   <div className="box" role="status">
                     <Chip kind="err">{t.closedChip}</Chip>
@@ -230,6 +241,8 @@ export default function Kept() {
                 <button type="button" className="btn o w mt12" onClick={() => remove(top)}>{t.removeCard}</button>
               </div>
             )}
+
+            </div>
 
             <div className="tray" style={{ marginInline: -20 }}>
               <div className="th"><span>{t.myCards}</span><PlaitCount n={ordered.length} h={12} label={plural(t, t.keptCount, ordered.length)} /></div>

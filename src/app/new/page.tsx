@@ -60,7 +60,7 @@ export default function NewMaker() {
   };
 
   if (done) {
-    const link = `${origin}/m/${done.slug}/edit?k=${done.key}`;
+    const link = `${origin}/m/${done.slug}/edit?k=${done.key}&l=${lang}`;
     const name = done.maker ? nameIn(done.maker, lang) : "";
     return (
       <>

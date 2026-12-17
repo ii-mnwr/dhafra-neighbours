@@ -210,9 +210,12 @@ export async function removeKeepToken(slug: string, tok: string) {
 }
 
 export async function listWaiters(slug: string): Promise<Waiter[]> {
-  if (!redis) return mem.waiters.get(slug) ?? [];
+  // Oldest first: the same order as a visitor's place on the list, so the family messages the
+  // person who joined first, first.
+  const byJoin = (a: Waiter, b: Waiter) => a.t - b.t || a.id.localeCompare(b.id);
+  if (!redis) return [...(mem.waiters.get(slug) ?? [])].sort(byJoin);
   const all = await redis.hgetall<Record<string, Waiter>>(`bq:w:${slug}`);
-  return all ? Object.values(all).sort((a, b) => b.t - a.t) : [];
+  return all ? Object.values(all).sort(byJoin) : [];
 }
 export async function saveWaiter(slug: string, w: Waiter) {
   if (!redis) {

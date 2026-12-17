@@ -120,7 +120,7 @@ img { display: block; max-width: 100%; }
 bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- type: the nuqta scale. Arabic is ×1.125 at text sizes, ×1.2 at display sizes. ---------- */
-.t12 { font-size: 12px; line-height: 16px; } .t12:lang(ar) { font-size: 14px; line-height: 24px; }
+.t12 { font-size: 14px; line-height: 20px; } .t12:lang(ar) { font-size: 16px; line-height: 26px; } /* was 12/14: too small for older eyes */
 .t14 { font-size: 14px; line-height: 20px; } .t14:lang(ar) { font-size: 16px; line-height: 28px; }
 .t16 { font-size: 16px; line-height: 24px; } .t16:lang(ar) { font-size: 18px; line-height: 32px; }
 .t20 { font-size: 20px; line-height: 28px; } .t20:lang(ar) { font-size: 22px; line-height: 36px; }
@@ -516,3 +516,5 @@ main.shop > :nth-last-child(2) { margin-bottom: 32px; }
 .stepper button[disabled] { opacity: 0.4; cursor: not-allowed; }
 .stepper output { min-width: 40px; text-align: center; font-family: var(--f-display); font-weight: 600; font-size: 24px; line-height: 32px; font-variant-numeric: lining-nums tabular-nums; }
 .orders-q { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 12px; }
+/* The front card's actions, right under it inside the stack. */
+.stack > .front-actions { position: absolute; left: 0; right: 0; z-index: 2; }

@@ -29,7 +29,7 @@ async function fetchAs(slug: string, key: string | null) {
 }
 
 function Board() {
-  const { t, lang } = useI18n();
+  const { t, lang, toggleLang } = useI18n();
   const origin = useOrigin();
   const width = useCardWidth();
   const slug = String(useParams().slug ?? "");
@@ -67,6 +67,12 @@ function Board() {
           localStorage.setItem(`bq-key-${slug}`, k);
           setKey(k);
           setData(r.data);
+          // A new phone (the board link opened from WhatsApp) opens in the family's language: the one
+          // the link was copied in, or Arabic when the family gave only an Arabic name.
+          if (!localStorage.getItem("bq-lang")) {
+            const want = new URLSearchParams(location.search).get("l") ?? (r.data.maker && !r.data.maker.name.trim() ? "ar" : null);
+            if ((want === "ar" || want === "en") && want !== lang) toggleLang();
+          }
           return setState("ok");
         }
       }
@@ -77,6 +83,7 @@ function Board() {
       if (!off) setState("badkey");
     })();
     return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the language is read once, at load
   }, [slug, urlKey]);
 
   const reload = useCallback(async () => {
@@ -97,7 +104,7 @@ function Board() {
   const waiters = (data.waiters ?? []).filter((w) => !hidden.has(w.id));
   const pending = waiters.filter((w) => !w.notified);
   const hdr = { "content-type": "application/json", "x-edit-key": key };
-  const link = `${origin}/m/${slug}/edit?k=${key}`;
+  const link = `${origin}/m/${slug}/edit?k=${key}&l=${lang}`;
   const display = nameIn(m, lang);
   const ready = kindMsg === "ready" ? readyMessage(m, extra) : soonMessage(m, extra);
   // An empty English name must never match an empty box.
@@ -215,7 +222,7 @@ function Board() {
         ) : (
           <p className="t14 mt16 row"><Chip kind="sent">{t.sent}</Chip><span>{t.readyNone}</span></p>
         ))}
-        <p className="t12 mu center mt8">{t.mockNote}</p>
+        {pending.length > 0 && <p className="t12 mu center mt8">{t.mockNote}</p>}
 
         {waiters.length > 0 && (
           <div className="mt12">

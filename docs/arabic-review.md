@@ -301,3 +301,4 @@ Counts now use Arabic number agreement through `Intl.PluralRules` (zero / one / 
 | `saveContacts` | احفظ القائمة في جهات الاتصال | the board |
 | `contactsHint` | افتح الملف لتُضاف الأرقام إلى هاتفك، ثم أرسل رسالة جماعية واحدة من واتساب للأعمال. | under the button |
 | `contactName` | باقي · {name} · {n} | contact name inside the .vcf when the board is in Arabic |
+| `keepHint` (changed 17 Dec) | الورق يضيع. هذه البطاقة تخبرك متى يعود الموسم. بلا تطبيق ولا حساب. | under Keep this card |
