@@ -37,6 +37,8 @@ export function groundBySun(ms: number): Ground {
 }
 
 export function autoGround(ms = Date.now()): Ground {
+  // A phone set to dark mode gets sundown (mud brick) by day too, until the visitor picks.
+  if (typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches) return "mudbrick";
   return DEFAULT_GROUND === "sun" ? groundBySun(ms) : DEFAULT_GROUND;
 }
 
@@ -44,7 +46,7 @@ export function autoGround(ms = Date.now()): Ground {
 export const bootScript = `(function(){try{
 var liwaSun=${liwaSun.toString()};
 var d=document.documentElement,s=localStorage,c=s.getItem(${JSON.stringify(GROUND_KEY)}),l=s.getItem("bq-lang"),def=${JSON.stringify(DEFAULT_GROUND)};
-var g=c==="sabkha"||c==="mudbrick"?c:def!=="sun"?def:(function(){var x=liwaSun(Date.now());return x.now>=x.rise&&x.now<x.set?"sabkha":"mudbrick"})();
+var g=c==="sabkha"||c==="mudbrick"?c:matchMedia("(prefers-color-scheme: dark)").matches?"mudbrick":def!=="sun"?def:(function(){var x=liwaSun(Date.now());return x.now>=x.rise&&x.now<x.set?"sabkha":"mudbrick"})();
 d.dataset.theme=g;
 var L=l==="ar"||l==="en"?l:((navigator.language||"").indexOf("ar")===0?"ar":"en");
 d.lang=L;d.dir=L==="ar"?"rtl":"ltr";
