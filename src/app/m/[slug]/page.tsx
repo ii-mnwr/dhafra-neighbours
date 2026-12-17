@@ -12,7 +12,7 @@ import { rangeWords, season } from "@/lib/season";
 import { SPRING, arcKeyframes, reducedMotion, springAnimate } from "@/lib/motion";
 import { askDeviceTilt, canDeviceTilt } from "@/components/useTilt";
 import { fill, plural, useI18n } from "@/lib/i18n";
-import { event, orderMessage, getKept, getWait, giftLink, giftMessage, keepToken, liveLine, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useListPlaces, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
+import { download, listVcf, event, orderMessage, getKept, getWait, giftLink, giftMessage, keepToken, liveLine, localPhone, setKept, setWait, snapshot, storedKey, useCardWidth, useJson, useListPlaces, useOrigin, useReducedMotion, useUndo, waLink, type KeptItem, type WaitEntry } from "@/lib/client";
 import type { Maker } from "@/lib/store";
 
 export default function Shop() {
@@ -257,6 +257,14 @@ export default function Shop() {
               <div className="t14 b6">{t.whoSees}</div>
               <p className="t14 mu mt4">{fill(t.whoSeesBody, { name: shown })} <bdi className="ph">{localPhone(wait.phone)}</bdi></p>
             </div>
+            {/* A WhatsApp Business broadcast reaches only people who saved the family's number: one tap saves it. */}
+            {m.phone && (
+              <div className="box mt12">
+                <div className="t14 b6">{t.saveFamilyH}</div>
+                <p className="t14 mu mt4">{fill(t.saveFamilyBody, { name: shown })}</p>
+                <button type="button" className="btn w plain mt8" onClick={() => download(`${slug}.vcf`, listVcf([{ phone: m.phone }], () => `${shown} · Baqi`), "text/vcard;charset=utf-8")}>{fill(t.saveFamily, { name: shown })}</button>
+              </div>
+            )}
             <div className="stackv mt20">
               <button type="button" className="btn w" onClick={() => { setView("card"); setFlipped(false); }}>{t.done}</button>
               <button type="button" className="btn w plain" onClick={leave}>{t.leaveList}</button>

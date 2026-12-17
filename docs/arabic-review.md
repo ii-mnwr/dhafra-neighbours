@@ -302,3 +302,9 @@ Counts now use Arabic number agreement through `Intl.PluralRules` (zero / one / 
 | `contactsHint` | افتح الملف لتُضاف الأرقام إلى هاتفك، ثم أرسل رسالة جماعية واحدة من واتساب للأعمال. | under the button |
 | `contactName` | باقي · {name} · {n} | contact name inside the .vcf when the board is in Arabic |
 | `keepHint` (changed 17 Dec) | البطاقات الورقية تضيع. هذه البطاقة تخبرك متى يعود الموسم. بلا تطبيق ولا حساب. | under Keep this card |
+| `saveFamilyH` (18 Dec) | احفظ رقمهم | on-list screen |
+| `saveFamilyBody` (18 Dec) | لتصلك رسالة {name} حتى لو كانت رسالة جماعية. يُحفظ الرقم في جهات اتصال هاتفك فقط. | on-list screen |
+| `saveFamily` (18 Dec) | احفظ {name} في جهات الاتصال | button |
+| `groundAuto` (changed) | حسب الشمس | theme button |
+| `h1` (changed) | خذ البطاقة، وابقَ على صلة بالأسرة. | landing headline |
+| `contactsHint` (changed) | افتح الملف لتُضاف الأرقام إلى هاتفك. الرسالة الجماعية في واتساب للأعمال لا تصل إلا لمن حفظ رقمك (والبطاقة تطلب ذلك منهم)، وراسل الباقين واحداً واحداً من الأعلى. | board |
