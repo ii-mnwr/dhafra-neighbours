@@ -72,7 +72,8 @@ export function FamilyCard({
   const hasEn = !!d.name?.trim();
   const hasAr = !!d.nameAr?.trim();
   const shown = ar ? nameAr : nameEn;
-  const lineAr = !!d.line && /[\u0600-\u06FF]/.test(d.line);
+  // The line's direction follows its first letter, so "Sidr honey / عسل سدر" keeps its slash in the middle.
+  const lineAr = !!d.line && /^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]/.test(d.line);
   const rangeEn = rangeText(d.months, EN.months, EN.rangeSep, EN.allYear, EN.askMe);
   const rangeAr = rangeText(d.months, AR.monthsLong, AR.rangeSep, AR.allYear, AR.askMe);
   const flip = decorative || !onFlip ? undefined : onFlip;

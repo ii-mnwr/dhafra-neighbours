@@ -264,8 +264,8 @@ export default function Shop() {
         {asking && !wait && (
           <section ref={remindRef} id="remind" className="mt24" style={{ scrollMarginTop: 80 }}>
             <form onSubmit={join} className="box" noValidate>
-              <h2 className="d24">{t.remindTitle}</h2>
-              <p className="t14 tx2 mt4">{fill(t.remindHint, { name: shown })}</p>
+              <h2 className="d24">{s.kind === "now" ? t.remindNext : t.remindTitle}</h2>
+              <p className="t14 tx2 mt4">{fill(s.kind === "now" ? t.remindHintNext : t.remindHint, { name: shown })}</p>
               <label className="fl" htmlFor="wp">{t.yourPhone}</label>
               <input ref={phoneRef} id="wp" className="inp" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t.phonePh} inputMode="tel" autoComplete="tel" dir="ltr" />
               <label className="check mt8">
