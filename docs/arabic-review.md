@@ -1,5 +1,88 @@
 # Arabic strings that still need a fluent reader
 
+## Round 6: AI copy-edit, 17 Dec 2026 (branch `arabic-r2`)
+
+**This is an AI review (Claude), not a human fluent reader.** It was done as a strict MSA/Gulf copy-edit pass over every Arabic string, but no Emirati reader has signed anything off yet. The tables further down still show the text **before** this round where a key changed; the table here is the current text.
+
+53 edits: 51 dictionary strings and 2 lines on the About page. Placeholders, plural forms, the name «باقي» and all English are unchanged. Months stay the Gregorian names the UAE uses (يناير … ديسمبر), already consistent.
+
+Terms now used one way everywhere: بطاقة (card) · احتفظ / محفوظة (keep / kept) · القائمة، قائمة الانتظار (list) · الموسم (season) · لوحة (board) · أسرة (family) · طلب / اطلب (order) · اضغط / ضغطة (tap) · نوع المنتج (what you make; was «الحرفة») · قائمة البث (WhatsApp broadcast). The visitor is addressed in the masculine singular; a family speaks as «we» (اسألنا); WhatsApp messages address the recipient in the respectful plural.
+
+| Key | Before | After | Why |
+|---|---|---|---|
+| `kinds.food` | food: "أكل بيت", other: "حرفة أخرى" | food: "أكل بيتي", other: "منتج آخر" | «أكل بيتي» is the usual UAE label and matches «الأكل البيتي» in the ready message; «حرفة» does not fit honey and dates, so the catch-all becomes «منتج آخر». |
+| `towns.mezairaa` | mezairaa: "مزيرعة" | mezairaa: "المزيرعة" | Official and press usage (WAM, Al Dhafra Region) writes the town with the article: المزيرعة; reads right in «في المزيرعة». |
+| `askMe` | askMe: "اسألوني" | askMe: "اسألنا" | A family speaks as «we»; «اسألوني» (plural visitors, singular family) mixed the persons. Visitor is addressed in the singular everywhere else. |
+| `noMonths` | noMonths: "اسألوا عن الموسم" | noMonths: "اسأل عن الموسم" | The app addresses the visitor in the singular (امسح، احتفظ، اطلب); the plural here was the odd one out. |
+| `ringNone` | ringNone: "اسألوا" | ringNone: "اسألنا" | Same as askMe: on the family's card, the family speaks. |
+| `forwardAria` | اضغط لتقديمها" | اضغط لعرضها في المقدمة" | «لتقديمها» reads as «to submit/present it»; the action brings the card to the front. |
+| `remindMe` | remindMe: "نبّهني بالموسم" | remindMe: "نبّهني عند الموسم" | «نبّهني بالموسم» uses the wrong preposition (it means «alert me to the season» as a warning); «عند الموسم» = when it comes. |
+| `step2` | step2: "اقلبها: الموسم، | step2: "اقلبها لترى: الموسم، | A bare «اقلبها:» followed by a list is English punctuation logic; «لترى» makes the colon read naturally. |
+| `mockWaiting` | mockWaiting: "ينتظرون الأغطية الجديدة" | mockWaiting: "ينتظرون قطع السدو الجديدة" | «الأغطية» alone reads as blankets/lids; the mock family is a sadu weaver, and «قطع السدو» is the term the ready message already uses. |
+| `mockNote` | mockNote: "يفتح واتساب الخاص بك، رسالة لكل شخص." | mockNote: "يفتح واتساب على هاتفك، رسالة لكل شخص." | «واتساب الخاص بك» is a word-for-word calque of «your WhatsApp». |
+| `mockLedger` | mockLedger: "تُعدّ في هذه اللوحة مرات المسح والحفظ ونقرات واتساب، للأسرة وحدها." | mockLedger: "تعرض اللوحة للأسرة وحدها عدد مرات المسح والحفظ والضغط على واتساب." | Passive «تُعدّ في هذه اللوحة… للأسرة وحدها» followed English order; active verb first is natural Arabic. «الضغط» matches the app's «اضغط». |
+| `oneNumberSub` | oneNumberSub: "يُحسب مباشرة من التطبيق. يُحسب كل هاتف مرة واحدة لكل أسرة." | oneNumberSub: "عدٌّ مباشر من التطبيق، ويُحسب كل هاتف مرة واحدة لكل أسرة." | «يُحسب… يُحسب» repeated the same verb in two short sentences. |
+| `oneNumberEmptySub` | ويظهر هنا عندما يكون حقيقيًا." | ولا يظهر هنا إلا رقم حقيقي." | «عندما يكون حقيقيًا» is a calque of «when it is real»; the new clause says the same thing the Arabic way. |
+| `waMsg` | waMsg: "السلام عليكم {name}، وجدتكم عبر باقي. أرغب في طلب:" | waMsg: "السلام عليكم، رأيت بطاقة {name} على باقي، وأودّ أن أطلب:" | Names are often shop names («عسل سدر أم سعيد»), and «السلام عليكم عسل سدر أم سعيد» reads oddly; «وجدتكم عبر» is stiff. «رأيت بطاقة … على باقي، وأودّ أن أطلب» is how a customer would write it. |
+| `waMsgNoName` | waMsgNoName: "السلام عليكم، وجدتكم عبر باقي. أرغب في طلب:" | waMsgNoName: "السلام عليكم، رأيت بطاقتكم على باقي، وأودّ أن أطلب:" | Same as waMsg. |
+| `yourPhone` | yourPhone: "رقم واتساب الخاص بك" | yourPhone: "رقمك في واتساب" | Calque «الخاص بك» removed. |
+| `failed` | تحقق من الإشارة وحاول مجددًا. | تحقق من الاتصال وحاول مجددًا. | «الإشارة» (signal) is literal; UAE apps say «تحقق من الاتصال». |
+| `whoSeesBody` | whoSeesBody: "{name} وحدهم، في لوحتهم الخاصة. باقي لا يراسلك." | whoSeesBody: "لا يراه إلا {name}، في لوحة الأسرة الخاصة. وباقي لا يراسلك." | «{name} وحدهم» put a plural pronoun on what is often a shop name; «لا يراه إلا» is the natural exclusive. |
+| `leaveList` | leaveList: "اخرج من القائمة" | leaveList: "أزلني من القائمة" | «اخرج» reads as «get out»; «أزلني من القائمة» is the polite request users expect. |
+| `leftList` | leftList: "خرجت من القائمة" | leftList: "لم تعد في القائمة" | Pairs with the new button; avoids «خرجت». |
+| `sortRecent` | sortRecent: "آخر ما حفظت" | sortRecent: "الأحدث حفظًا" | Mirrors «الأقرب موسمًا» so the two halves of the switch read as a pair. |
+| `walletHint` | walletHint: "اضغط على بطاقة لتقدّمها. اضغط على البطاقة الأمامية لتقلبها." | walletHint: "اضغط على أي بطاقة لعرضها في المقدمة، وعلى الأمامية لقلبها." | «لتقدّمها» = to submit; one sentence instead of two repeated «اضغط». |
+| `removed` | removed: "أُزيلت {name}" | removed: "أُزيلت بطاقة {name}" | The verb agreed with a name of unknown gender; it now agrees with «بطاقة». |
+| `needCraft` | needCraft: "الحرفة" | needCraft: "نوع المنتج" | Honey and dates are produce, not crafts; «نوع المنتج» fits every kind. |
+| `craft` | craft: "الحرفة" | craft: "نوع المنتج" | Same as needCraft. |
+| `monthsHint` | monthsHint: "اختر الأشهر. اختر الأشهر الاثني عشر إن كان متوفرًا طوال العام، واتركها فارغة إن لم تكن متأكدًا." | monthsHint: "اختر أشهر الموسم، أو كلها إن كان منتجك متوفرًا طوال العام، واتركها فارغة إن لم تكن متأكدًا." | «إن كان متوفرًا» had no subject, and «اختر الأشهر» was said twice. |
+| `town` | town: "البلدة" | town: "المنطقة" | Liwa, Ruwais and Madinat Zayed are cities and Delma an island; «البلدة» sounds like a village. UAE forms say «المنطقة». |
+| `line` | line: "سطر واحد عمّا تصنع (اختياري)" | line: "سطر واحد عمّا تقدّمه (اختياري)" | «تصنع» does not fit honey or dates. |
+| `linePh` | linePh: "خلاص وخنيزي من مزرعتنا في ليوا" | linePh: "رطب خلاص وخنيزي من مزرعتنا في ليوا" | Names the product, as a Liwa farm would (the English says rutab too). |
+| `photoHint` | photoHint: "الأيدي والمنتج. لا وجوه دون إذن. لا تظهر على البطاقة." | photoHint: "صوّر الأيدي والمنتج، ولا وجوه دون إذن. الصورة لا تظهر على البطاقة." | Three verbless fragments read as a list of rules; «لا تظهر» had no clear subject. |
+| `errors.kind` | kind: "اختر حرفتك." | kind: "اختر نوع المنتج." | Follows the craft → نوع المنتج change. |
+| `sendBoard` | sendBoard: "أرسل الرابط إلى واتساب الخاص بي" | sendBoard: "أرسل الرابط إلى واتسابي" | Calque removed; shorter on 360 px. |
+| `boardMsg` | *بطاقتكم على باقي جاهزة يا {name}.* | *بطاقة {name} على باقي جاهزة.* | «يا عسل سدر أم سعيد» (vocative on a shop name) reads oddly. |
+| `boardMsg2` | _صنعتم بطاقة على باقي اليوم، وهذه الرسالة الوحيدة التي نرسلها لكم._ | _صنعتم بطاقة على باقي اليوم، وهذه هي الرسالة الوحيدة التي نرسلها لكم._ | «هذه هي الرسالة» needs the pronoun of separation to read as a sentence, not a phrase. |
+| `waitHeadSent` | "{n} في قائمتك · {w} في الانتظار، و{s} أُرسلت لهم" | "{n} في قائمتك · {w} في الانتظار · {s} وصلتهم الرسالة" | «و1 أُرسلت لهم» left the passive verb without a clear subject; «وصلتهم الرسالة» is plain. |
+| `waTaps` | waTaps: P({ zero: "نقرة واتساب", one: "نقرة واتساب", two: "نقرتا واتساب", few: "نقرات واتساب", many: "نقرة واتساب", other: "نقرة واتساب" }) | waTaps: P({ zero: "ضغطة على واتساب", one: "ضغطة على واتساب", two: "ضغطتان على واتساب", few: "ضغطات على واتساب", many: "ضغطة على واتساب", other: "ضغطة على واتساب" }) | The app says «اضغط» everywhere; «نقرة» was a second term for the same tap. |
+| `composeHint` | composeHint: "رسالة واحدة لكل شخص من واتساب الخاص بك، وتذكر سبب وصولها." | composeHint: "رسالة واحدة لكل شخص من واتسابك، تذكر سبب وصولها إليه." | Calque removed; «وصولها إليه» completes the verb. |
+| `sendAll` | sendAll: "يفتح واتساب ويسجّلها مرسلة. ارجع إلى هنا للتالي." | sendAll: "يفتح واتساب ويسجّل الرسالة مُرسلة. ارجع هنا لإرسال التالية." | The pronoun in «يسجّلها» had no antecedent; «للتالي» was truncated. |
+| `printSteps1` | اطبع الوجهين، والقلب على الحافة الطويلة. | اطبع على الوجهين، مع القلب على الحافة الطويلة. | «اطبع الوجهين» lacks the preposition; «والقلب» read as a second object. |
+| `printSteps3` | "جرّب أولًا على ناسخة بالأبيض والأسود. إن قُرئت الأسماء، اطبع بالألوان." | "جرّب أولًا طباعة بالأبيض والأسود، فإن ظهرت الأسماء واضحة فاطبع بالألوان." | Conditional needs «فـ» on the answer; «قُرئت» was literal for «are legible». |
+| `readyKind.perfume` | perfume: "العود والبخور الجديد جاهز" | perfume: "دفعة العود والبخور الجديدة جاهزة" | Two nouns with singular «الجديد جاهز» broke agreement; «دفعة» carries one feminine agreement for both. |
+| `readyTpl` | _وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند الجاهزية، ولن نرسل غيرها._",\n  soonKind | _وصلتكم هذه الرسالة لأنكم طلبتم تنبيهكم، ولن نرسل غيرها._",\n  soonKind | «عند الجاهزية» is bureaucratic; «طلبتم تنبيهكم» says the same and matches the «نبّهني» button they pressed. |
+| `soonKind.perfume` | perfume: "نتوقع أن يجهز العود والبخور الجديد بعد أسبوع تقريبًا" | perfume: "نتوقع أن تجهز دفعة العود والبخور الجديدة بعد أسبوع تقريبًا" | Same agreement fix as readyKind. |
+| `soonTpl` | {extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند الجاهزية._",\n  readyTplNoName | {extra}إن أردتم أن نحجز لكم من أول دفعة، ردّوا بكلمة *نعم*.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل لكم رسالة واحدة أخرى حين يجهز._",\n  readyTplNoName | «نصيبكم … ونحجزه» fits dates but not sadu or food; «أن نحجز لكم من أول دفعة» works for every kind. «عند الجاهزية» → «حين يجهز». |
+| `readyTplNoName` | لأنكم طلبتم أن نخبركم عند الجاهزية، ولن نرسل غيرها._",\n  soonTplNoName | لأنكم طلبتم تنبيهكم، ولن نرسل غيرها._",\n  soonTplNoName | Same as readyTpl. |
+| `soonTplNoName` | {extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند الجاهزية._",\n  msgReady | {extra}إن أردتم أن نحجز لكم من أول دفعة، ردّوا بكلمة *نعم*.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل لكم رسالة واحدة أخرى حين يجهز._",\n  msgReady | Same as soonTpl. |
+| `soonNote` | soonNote: "إرسال هذه الرسالة لا يسجّل أحدًا كمُرسَل إليه. أرسل «جاهز» عندما يجهز." | soonNote: "هذه الرسالة لا تغيّر حالة أحد في القائمة. أرسل «جاهز» حين يجهز المنتج." | «كمُرسَل إليه» is a translated construction; «عندما يجهز» had no subject. |
+| `contactsHint` | الرسالة الجماعية في واتساب للأعمال لا تصل إلا لمن حفظ رقمك (والبطاقة تطلب ذلك منهم)، وراسل الباقين واحداً واحداً من الأعلى. | رسائل البث في واتساب للأعمال لا تصل إلا لمن حفظ رقمك (والبطاقة تطلب منهم ذلك)، فراسل الباقين واحدًا واحدًا من الأعلى. | WhatsApp's own Arabic UI calls it «البث»; «واحداً» used a different tanween placement from the rest of the app; «فـ» makes the instruction follow from the condition. |
+| `saveFamilyBody` | حتى لو كانت رسالة جماعية. | حتى لو أُرسلت عبر قائمة بث. | Same term as contactsHint (WhatsApp «قائمة البث»). |
+| `about.leave` | اضغط «اخرج من القائمة» | اضغط «أزلني من القائمة» | Must quote the renamed button. |
+| `about.keeps` | ويظهر الرقم على البطاقة ليطلب الزوار. | ويظهر الرقم على البطاقة ليطلب منها الزوار. | «ليطلب» needs its object; «منها» = from the family. |
+| `printLink` | printLink: "اطبع بطاقات البسطة (A4، 10 بطاقات)" | printLink: "اطبع بطاقات البسطة: 10 بطاقات على ورقة A4" | RTL bug: «(A4، 10 بطاقات)» rendered as «A4، 10) بطاقات)» at 360 px, because the bracket opens on a Latin run. No brackets now. |
+| `printSheetTitle` | printSheetTitle: "ورقة الطباعة · A4 · 10 بطاقات" | printSheetTitle: "ورقة الطباعة · 10 بطاقات · A4" | «A4 · 10» formed one left-to-right run, so the order flipped for an Arabic reader; an Arabic word now sits between the two numbers. |
+
+### Checked and left as they are
+- Town names: ليوا، مدينة زايد، غياثي، الرويس، المرفأ، السلع، دلما match official Abu Dhabi / Al Dhafra Region spellings. مزيرعة became المزيرعة (see table).
+- Plural forms (`scans`, `keptN`, `keptCount`, `ordersN`, `oneNumberLbl`, `ago`): the zero / one / two / few / many / other forms agree with the number (3–10 plural, 11–99 accusative singular «طلبًا، يومًا», 100+ singular). «350 درهمًا» is correct.
+- Arabic punctuation (، ؟ «») is used throughout; no Latin comma or question mark in Arabic text.
+- WhatsApp bold/italic markers (`*…*`, `_…_`) sit against Arabic letters with no inner space, so they render.
+
+### Still for a human Emirati reader
+1. `waMsg`: «السلام عليكم، رأيت بطاقة {name} على باقي، وأودّ أن أطلب:». Does this read like a real customer? A warmer Gulf option is «…وأبغى أطلب:» (dialect), if the brand allows it.
+2. `towns.mezairaa`: المزيرعة (with the article) vs مزيرعة on local road signs.
+3. `readyKind.dates` says «التمور الجديدة» but `soonKind.dates` says «أول الرطب». Should both say الرطب (summer season), or both التمور?
+4. `craft` → «نوع المنتج» and `kinds.other` → «منتج آخر»: is «منتج» too commercial for sadu and oud? Alternative: «ماذا تقدّم».
+5. `town` → «المنطقة»: or «المدينة»?
+6. `h1` «خذ البطاقة، وابقَ على صلة بالأسرة.» (unchanged): it is correct but formal. A fluent copywriter may find a shorter, warmer line.
+7. `ready` «جاهز: راسل {n}»: a bare number after the verb. «راسل الـ{n}» or «راسل {n} في الانتظار»?
+8. Respectful plural in the family's own messages (`boardMsg`) vs feminine singular in the brand book (question from round 1, still open).
+9. `design/brand-book.html` still has the old «اسألوني» and «نبّهني بالموسم» in its demo card; it is a design document, not the app, and was not changed.
+
+---
+
 No Arabic string in Baqi has been signed off by a fluent reader yet (brand book, chapter 14). This file lists every Arabic string in the app, priority first. The source of truth is `src/lib/i18n.tsx` (the `ar` dictionary); a few strings sit in components, listed at the end.
 
 How to review: read each line aloud as a Liwa family would say it to a customer. Mark it **OK**, or write the better line beside it. Arabic uses Western digits for data on purpose (brand rule), so `050 123 4567` and `350 درهمًا` are intended.
