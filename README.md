@@ -18,6 +18,9 @@ More than 700,000 people visited the Liwa International Festival last season, an
 4. Out of season, the visitor taps **Remind me** and leaves a number with consent.
 5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready**, and send one bilingual WhatsApp message to each person, which marks them as sent.
 
+## Pilot plan
+The 30 family kiosks at the Liwa demo days, then the date festival stalls, with targets for cards made and kept: [docs/pilot.md](docs/pilot.md).
+
 ## What is real and what is not
 Every number in the app comes from the database. Nothing is seeded in production. The landing page illustrates the idea with five made-up families (the stall scene, the phone and the board picture, from `src/lib/examples.ts`); they are illustrations with no label on the page, never stored or counted, and no number on the page comes from them. *Coming back* swaps them for real families as soon as any exist, and the one number (cards kept) is read live from `/api/stats`, with an honest empty state when it is zero.
 
