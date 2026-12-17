@@ -56,17 +56,17 @@ export default function PrintSheet() {
         <section className="sheet flat" aria-label={fill(t.printFront, { name: nameIn(m, lang) })} data-testid="sheet-front">
           <div className="grid10">{Array.from({ length: 10 }, (_, i) => card(false, i))}</div>
           <Crops />
-          <span className="shl">{fill(EN_FRONT, { name: nameEn(m) })}</span>
+          {/* An Arabic-only name sits in its own <bdi>, so it never pulls the size or "mm" across it. */}
+          <span className="shl" dir="ltr" lang="en">Front · <bdi>{nameEn(m)}</bdi> × 10 · <span style={{ whiteSpace: "nowrap" }}>85.6 × 54 mm</span></span>
         </section>
         <section className="sheet flat mt24" aria-label={t.printBack} data-testid="sheet-back">
           <div className="grid10">{Array.from({ length: 10 }, (_, i) => card(true, (i % 2 ? i - 1 : i + 1)))}</div>
           <Crops />
-          <span className="shl">{EN_BACK}</span>
+          <span className="shl" dir="ltr" lang="en">{EN_BACK}</span>
         </section>
       </div>
     </>
   );
 }
 
-const EN_FRONT = "Front · {name} × 10 · 85.6 × 54 mm";
 const EN_BACK = "Back · columns swapped for long-edge duplex";

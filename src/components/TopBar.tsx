@@ -27,7 +27,8 @@ export function TopBar({ back, children, hideLang = false }: { back?: { href: st
         )}
         {children}
         <div className="top-acts">
-          <Link href="/kept" className="ctl">{t.myCards}</Link>
+          {/* A back link that already goes to My cards replaces the chip, so it is not there twice. */}
+          {back?.href !== "/kept" && <Link href="/kept" className="ctl">{t.myCards}</Link>}
           <GroundButton />
           {!hideLang && <button type="button" className="ctl" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>}
         </div>

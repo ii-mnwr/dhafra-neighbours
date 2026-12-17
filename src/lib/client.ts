@@ -145,8 +145,14 @@ export function useUndo(ms = 6000) {
 
 // The visitor's order message: Arabic first, then English, so either half reads on its own.
 export function orderMessage(m: { name: string; nameAr?: string }) {
-  return `${fill(AR.waMsg, { name: nameAr(m) })}\n\n${fill(EN.waMsg, { name: nameEn(m) })}`;
+  return `${hasAr(m) ? fill(AR.waMsg, { name: nameAr(m) }) : AR.waMsgNoName}\n\n${hasEn(m) ? fill(EN.waMsg, { name: nameEn(m) }) : EN.waMsgNoName}`;
 }
+
+// Each half of a two-language message uses the family's name only when it was given in that language. A family
+// with only an Arabic name gets an English half without a name (and the reverse), never a name the reader can't read.
+const hasEn = (m: { name?: string }) => !!m.name?.trim();
+const hasAr = (m: { nameAr?: string }) => !!m.nameAr?.trim();
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // A card as wide as the phone allows, up to its true 350 px.
 export function useCardWidth(max = 350, gutter = 40) {
@@ -164,7 +170,9 @@ export function readyMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: 
   const isAr = /[\u0600-\u06FF]/.test(line);
   const xa = line && isAr ? `${line}\n` : "";
   const xe = line && !isAr ? `${line}\n` : "";
-  return `${fill(AR.readyTpl, { name: nameAr(m), ready: AR.readyKind[m.kind], extra: xa })}\n\n${fill(EN.readyTpl, { name: nameEn(m), ready: EN.readyKind[m.kind], extra: xe })}`;
+  const a = hasAr(m) ? fill(AR.readyTpl, { name: nameAr(m), ready: AR.readyKind[m.kind], extra: xa }) : fill(AR.readyTplNoName, { ready: AR.readyKind[m.kind], extra: xa });
+  const e = hasEn(m) ? fill(EN.readyTpl, { name: nameEn(m), ready: EN.readyKind[m.kind], extra: xe }) : fill(EN.readyTplNoName, { ready: cap(EN.readyKind[m.kind]), extra: xe });
+  return `${a}\n\n${e}`;
 }
 
 
@@ -174,7 +182,9 @@ export function soonMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: s
   const isAr = /[\u0600-\u06FF]/.test(line);
   const xa = line && isAr ? `${line}\n` : "";
   const xe = line && !isAr ? `${line}\n` : "";
-  return `${fill(AR.soonTpl, { name: nameAr(m), soon: AR.soonKind[m.kind], extra: xa })}\n\n${fill(EN.soonTpl, { name: nameEn(m), soon: EN.soonKind[m.kind], extra: xe })}`;
+  const a = hasAr(m) ? fill(AR.soonTpl, { name: nameAr(m), soon: AR.soonKind[m.kind], extra: xa }) : fill(AR.soonTplNoName, { soon: AR.soonKind[m.kind], extra: xa });
+  const e = hasEn(m) ? fill(EN.soonTpl, { name: nameEn(m), soon: EN.soonKind[m.kind], extra: xe }) : fill(EN.soonTplNoName, { soon: cap(EN.soonKind[m.kind]), extra: xe });
+  return `${a}\n\n${e}`;
 }
 
 
@@ -239,8 +249,8 @@ export function stampLines(town: Town, t: number) {
 // "Send to a friend": WhatsApp with no number opens the contact picker. Arabic half, English half, then the link.
 export function giftMessage(m: { name: string; nameAr?: string; kind?: Kind; town?: Town }, link: string) {
   const kind = m.kind ?? "other", town = m.town ?? "other";
-  const a = fill(AR.giftMsg, { name: nameAr(m), kind: AR.kinds[kind], town: AR.towns[town] });
-  const e = fill(EN.giftMsg, { name: nameEn(m), kind: EN.kinds[kind], town: EN.towns[town] });
+  const a = fill(hasAr(m) ? AR.giftMsg : AR.giftMsgNoName, { name: nameAr(m), kind: AR.kinds[kind], town: AR.towns[town] });
+  const e = fill(hasEn(m) ? EN.giftMsg : EN.giftMsgNoName, { name: nameEn(m), kind: EN.kinds[kind], town: EN.towns[town] });
   return `${a}\n\n${e}\n\n${link}`;
 }
 export function giftLink(text: string) {

@@ -12,14 +12,14 @@ More than 700,000 people visited the Liwa International Festival last season, an
 - **Visitors:** a simple way to find the family again and to know when the rutab or the sidr honey is ready.
 
 ## How it works
-1. A family makes its card in two minutes at `/new` (Arabic first, English one tap away): name in both scripts, craft, months, town, WhatsApp, and a recovery PIN. The card builds as they type.
+1. A family makes its card in two minutes at `/new` (Arabic first, English one tap away): name in Arabic or English (one is enough), craft, months, town, WhatsApp, and a recovery PIN. The card builds as they type.
 2. They print an A4 sheet of 10 cards (front and back, crop marks) from their board at `/m/<slug>/print` and hand them out at the stall.
 3. A visitor scans the card and lands on the same card on screen (`/m/<slug>`). One tap **Keep this card** puts it in their wallet (`/kept`), with no account; the card is saved on the phone and works offline. **Order on WhatsApp** opens a pre-written message to the family.
-4. Out of season, the visitor taps **Remind me** and leaves a number with consent.
-5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready**, and send one bilingual WhatsApp message to each person, which marks them as sent.
+4. Out of season, the visitor taps **Remind me when it's ready** (in season: *Remind me next season*; all-year makers: *Tell me about the next batch*) and leaves a number with consent. One number holds one place per family; joining again from another phone keeps the same place.
+5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready: message N** and send one bilingual WhatsApp message to each person, in the order they joined, which marks them as sent (a *Season soon* note can go out a week before). After a send the list header reads "4 on your list · 3 waiting, 1 sent", and an orders counter appears.
 
 ## Pilot plan
-The 30 family kiosks at the Liwa demo days, then the date festival stalls, with targets for cards made and kept: [docs/pilot.md](docs/pilot.md).
+Families at the Tatweer Track 2 demo days in Mezaira'a (26–27 December), then the Liwa date festival stalls next summer, with targets for cards made and kept: [docs/pilot.md](docs/pilot.md).
 
 ## What is real and what is not
 Every number in the app comes from the database. Nothing is seeded in production. The landing page illustrates the idea with five made-up families (the stall scene, the phone and the board picture, from `src/lib/examples.ts`); they are illustrations with no label on the page, never stored or counted, and no number on the page comes from them. *Coming back* swaps them for real families as soon as any exist, and the one number (cards kept) is read live from `/api/stats`, with an honest empty state when it is zero.

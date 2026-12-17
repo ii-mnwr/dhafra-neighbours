@@ -9,7 +9,7 @@ export type FormValue = { name: string; nameAr: string; kind: string; town: stri
 export const emptyForm: FormValue = { name: "", nameAr: "", kind: "", town: "liwa", phone: "", line: "", months: Array(12).fill(false) };
 
 const KINDS = ["honey", "dates", "sadu", "perfume", "food", "other"] as const;
-const TOWNS = ["liwa", "madinat-zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"] as const;
+const TOWNS = ["liwa", "mezairaa", "madinat-zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"] as const;
 
 async function resize(file: File): Promise<string> {
   const img = await createImageBitmap(file);

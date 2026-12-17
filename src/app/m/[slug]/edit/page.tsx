@@ -190,7 +190,7 @@ function Board() {
         {showOrders && (
           <div className="kp-o" data-testid="orders-ledger"><b>{orders}</b><span>{plural(t, t.ordersN, orders)}</span></div>
         )}
-        <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{fill(t.waitHead, { n: pending.length })}</h2>
+        <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{pending.length === waiters.length ? fill(t.waitHead, { n: pending.length }) : fill(t.waitHeadSent, { n: waiters.length, w: pending.length, s: waiters.length - pending.length })}</h2>
         {waiters.length === 0 ? (
           <p className="t14 mu mt8">{t.waitEmpty}</p>
         ) : (

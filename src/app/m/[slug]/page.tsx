@@ -280,7 +280,7 @@ export default function Shop() {
     <>
       <TopBar />
       <main className="wrap shop" style={{ paddingTop: 4 }}>
-        <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
+        <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{m.town === "other" ? t.region : fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
         <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
           <div ref={flyRef} className="flyer" style={{ position: "relative", transformOrigin: "0 0" }}>
             <div ref={paperRef} style={{ position: "relative", transformOrigin: "50% 60%" }}>
@@ -349,14 +349,15 @@ export default function Shop() {
         )}
 
         <p className="t14 mu center mt24"><Link href="/about" style={{ color: "inherit" }}>{t.aboutLink}</Link></p>
-        {(list.length > 0 || flying) ? <Tray list={list} fresh={fresh ? slug : null} /> : <div style={{ height: 32 }} />}
+        {(list.length > 0 || flying) ? <Tray list={list} fresh={fresh ? slug : null} landing={flying} /> : <div style={{ height: 32 }} />}
       </main>
       <Toast toast={toast} undoLabel={t.undo} />
     </>
   );
 }
 
-function Tray({ list, fresh }: { list: KeptItem[]; fresh: string | null }) {
+// landing: the first card is on its way in, so the tray opens with an empty slot for it, never "No cards yet".
+function Tray({ list, fresh, landing = false }: { list: KeptItem[]; fresh: string | null; landing?: boolean }) {
   const { t } = useI18n();
   const [shown, setShown] = useState<string | null>(null);
   // The new mini card drops in from above (fade only with reduced motion, via the CSS).
@@ -378,6 +379,8 @@ function Tray({ list, fresh }: { list: KeptItem[]; fresh: string | null }) {
               d={{ slug: k.slug, name: k.name, nameAr: k.nameAr, kind: k.kind ?? "other", town: k.town ?? "other", months: k.months ?? Array(12).fill(false) }} />
           ))}
         </div>
+      ) : landing ? (
+        <div className="minis" aria-hidden="true"><span className="mini slot" /></div>
       ) : (
         <p className="t12 mu">{t.walletEmpty}</p>
       )}

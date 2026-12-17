@@ -31,6 +31,20 @@ The board composer now has a second visitor message, *Season soon* (brand book t
 
 Question: in `soonTpl`, is "نصيبكم من أول دفعة" natural for every craft (dates, honey, oud, sadu, food)?
 
+### Added in round 5 (also priority 1)
+When a family gave only an English name, the Arabic half of each message is sent without a name (the English name in Latin letters would sit in the Arabic text). The same holds the other way for the English half. The board header also counts sent people after a send. And a new town.
+
+| Key | Arabic |
+|---|---|
+| `waMsgNoName` | "السلام عليكم، وجدتكم عبر باقي. أرغب في طلب:" |
+| `readyTplNoName` | "السلام عليكم،\n*{ready}.*\n{extra}للطلب ردّوا على هذه الرسالة.\n_وصلتكم هذه الرسالة لأنكم طلبتم أن نخبركم عند الجاهزية، ولن نرسل غيرها._" |
+| `soonTplNoName` | "السلام عليكم،\n{soon}.\n{extra}إن رغبتم في نصيبكم من أول دفعة، ردّوا بكلمة *نعم* ونحجزه لكم.\n_أنتم في قائمتنا لهذا الموسم، وسنرسل رسالة واحدة أخرى عند الجاهزية._" |
+| `giftMsgNoName` | "*{kind} من أسرة في {town}*.\nاحفظ بطاقتهم لتعرف متى يعود الموسم.\n_وصلتك هذه البطاقة من صديق._" (e.g. «عسل من أسرة في مدينة زايد») |
+| `waitHeadSent` | "{n} في قائمتك · {w} في الانتظار، و{s} أُرسلت لهم" (e.g. «4 في قائمتك · 3 في الانتظار، و1 أُرسلت لهم») |
+| `towns.mezairaa` | "مزيرعة" |
+
+Questions: is «و1 أُرسلت لهم» natural, or better «راسلت 1»? Is the spelling مزيرعة the one Liwa people use on signs?
+
 ## Priority 2: Onboarding labels
 
 | Key | Arabic |
@@ -91,7 +105,7 @@ Question: الأقرب موسمًا ("soonest season") and آخر ما حفظت 
 | `back` | "رجوع" |
 | `myCards` | "بطاقاتي" |
 | `kinds` | { honey: "عسل", dates: "تمور", sadu: "سدو", perfume: "عود وبخور", food: "أكل بيت", other: "حرفة أخرى" } |
-| `towns` | { liwa: "ليوا", "madinat-zayed": "مدينة زايد", ghayathi: "غياثي", ruwais: "الرويس", mirfa: "المرفأ", sila: "السلع", delma: "دلما", other: "الظفرة" } |
+| `towns` | { liwa: "ليوا", mezairaa: "مزيرعة", "madinat-zayed": "مدينة زايد", ghayathi: "غياثي", ruwais: "الرويس", mirfa: "المرفأ", sila: "السلع", delma: "دلما", other: "الظفرة" } |
 | `region` | "الظفرة" |
 | `months` | ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"] |
 | `monthsLong` | ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"] |

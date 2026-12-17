@@ -2,7 +2,7 @@ import { Redis } from "@upstash/redis";
 import { createHash } from "node:crypto";
 
 export const KINDS = ["dates", "honey", "perfume", "sadu", "food", "other"] as const;
-export const TOWNS = ["liwa", "madinat-zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"] as const;
+export const TOWNS = ["liwa", "mezairaa", "madinat-zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"] as const;
 export type Kind = (typeof KINDS)[number];
 export type Town = (typeof TOWNS)[number];
 

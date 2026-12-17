@@ -164,7 +164,7 @@ bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-v
 @media (max-width: 440px) { .top-in { gap: 4px; padding-inline: 16px; } .top-acts { gap: 4px; } .ctl .gi { display: none; } .wm .l { font-size: 20px; } .wm .a { font-size: 24px; } .wm-in { gap: 4px !important; } }
 .ctl:hover { background: var(--g2); }
 .ctl[aria-pressed="true"] { background: var(--btn); color: var(--btn-tx); border-color: var(--btn); }
-.backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--tx-mu); text-decoration: none; font-size: 16px; }
+.backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--tx-mu); text-decoration: none; font-size: 16px; white-space: nowrap; flex: none; }
 [dir="rtl"] .mirror { transform: scaleX(-1); }
 
 /* ---------- buttons ---------- */
@@ -273,7 +273,8 @@ textarea.inp { resize: vertical; }
 .card .bp .acts { grid-column: 1 / -1; display: flex; gap: 8px; }
 .card .bp .acts > * { flex: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; min-height: max(48px, calc(46px / var(--s, 1))); padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; text-align: center; line-height: 16px; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
 .card .bp .acts .wa { background: var(--ink); color: var(--straw); }
-.card .bp .acts [aria-pressed="true"] { background: #55606b; border-color: #55606b; color: #ffffff; }
+.card .bp .acts .on { pointer-events: none; }
+.card .bp .acts [aria-pressed="true"], .card .bp .acts .on { background: #55606b; border-color: #55606b; color: #ffffff; }
 .card .bp[dir="rtl"] { font-family: var(--f-text-ar); }
 .card .bp[dir="rtl"] .bn { font-family: var(--f-card-ar); font-weight: 700; line-height: 1.3; }
 .card .bp[dir="rtl"] .lbl { font-size: 13px; }
@@ -310,6 +311,8 @@ textarea.inp { resize: vertical; }
 .mini.k-sadu .me { max-height: 13px; } .mini.k-sadu .ma { bottom: 16px; }
 .mini.k-oud .mat.frame { inset: 4px 4px 8px; border-radius: 4px; }
 .mini.new { transform: translateY(-24px); opacity: 0; }
+/* the empty place the first kept card flies into */
+.mini.slot { background: transparent; border: 1.5px dashed var(--edge); }
 .fade { transition: opacity 0.2s var(--ease); }
 
 /* ---------- board ---------- */

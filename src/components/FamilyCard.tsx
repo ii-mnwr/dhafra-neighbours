@@ -125,7 +125,7 @@ export function FamilyCard({
         <div style={{ pointerEvents: "none" }}><SeasonRing months={d.months} color={craft.ring} size={96} t={t} /></div>
         <div className="info">
           <div className="bn">{shown}</div>
-          <div className="lbl">{t.towns[d.town]} · {t.region}</div>
+          <div className="lbl">{d.town === "other" ? t.region : `${t.towns[d.town]} · ${t.region}`}</div>
           <div className="lbl" style={{ marginTop: 4 }}>{t.seasonLbl}</div>
           <div className="val">{ar ? rangeAr : rangeEn}</div>
           <div className="lbl">{t.kinds[d.kind]}</div>
@@ -135,9 +135,12 @@ export function FamilyCard({
             {orderHref ? (
               <a className="wa" href={orderHref} target="_blank" rel="noopener" onClick={onOrder} tabIndex={flipped ? 0 : -1}>{t.orderShort}</a>
             ) : <span aria-hidden="true" style={{ visibility: "hidden" }} />}
-            {onRemind && (
-              <button type="button" aria-pressed={listed} onClick={onRemind} tabIndex={flipped ? 0 : -1}>{listed ? t.onTheList : t.remindMe}</button>
-            )}
+            {/* On the list: plain copy on the card, not a second button (the real one sits under the card). */}
+            {onRemind && (listed ? (
+              <span className="on">{t.onTheList}</span>
+            ) : (
+              <button type="button" onClick={onRemind} tabIndex={flipped ? 0 : -1}>{t.remindMe}</button>
+            ))}
           </div>
         ) : null}
       </div>
