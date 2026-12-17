@@ -272,6 +272,7 @@ export default function Shop() {
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>{t.consent}</span>
               </label>
+              <p className="t14 mu mt8">{fill(t.whoSeesBody, { name: shown })}</p>
               {joinState === "bad" && <p className="err-msg" role="alert">{t.badPhone}</p>}
               {joinState === "fail" && <p className="err-msg" role="alert">{t.failed}</p>}
               <button className="btn w mt12" disabled={!phone.trim() || !consent || joinState === "busy"}><Icon name="remind" size={18} />{t.join}</button>
@@ -287,6 +288,7 @@ export default function Shop() {
           </figure>
         )}
 
+        <p className="t14 mu center mt24"><Link href="/about" style={{ color: "inherit" }}>{t.aboutLink}</Link></p>
         {(list.length > 0 || flying) ? <Tray list={list} fresh={fresh ? slug : null} /> : <div style={{ height: 32 }} />}
       </main>
       <Toast toast={toast} undoLabel={t.undo} />

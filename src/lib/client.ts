@@ -117,6 +117,15 @@ export function useUndo(ms = 6000) {
     timer.current = null;
   }, []);
   useEffect(() => () => flush(), [flush]);
+  // Closing the page or switching apps during the undo window commits at once (a removal must never be lost
+  // because the page went away before the toast ran out). Commits use keepalive fetches.
+  useEffect(() => {
+    const now = () => { if (pending.current) { flush(); setToast(null); } };
+    const vis = () => { if (document.visibilityState === "hidden") now(); };
+    window.addEventListener("pagehide", now);
+    document.addEventListener("visibilitychange", vis);
+    return () => { window.removeEventListener("pagehide", now); document.removeEventListener("visibilitychange", vis); };
+  }, [flush]);
   const schedule = useCallback((label: string, commit: () => void, revert: () => void) => {
     flush();
     pending.current = commit;

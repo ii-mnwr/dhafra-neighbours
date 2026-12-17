@@ -81,6 +81,7 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
 
       <label className="fl" htmlFor="ph">{t.phone}</label>
       <input id="ph" className="inp" value={v.phone} onChange={(e) => set("phone", e.target.value)} placeholder={t.phonePh} inputMode="tel" autoComplete="tel" dir="ltr" required />
+      <p className="hint">{t.phonePublic}</p>
 
       <label className="fl" htmlFor="ln">{t.line}</label>
       <textarea id="ln" className="inp" rows={2} maxLength={140} value={v.line} onChange={(e) => set("line", e.target.value)} placeholder={t.linePh} dir="auto" />

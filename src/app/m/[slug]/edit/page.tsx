@@ -44,6 +44,11 @@ function Board() {
   const [typed, setTyped] = useState("");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [compose, setCompose] = useState(false);
+  // Opening the composer brings it into view: it used to open below the fold with no sign it had opened.
+  const composeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (compose) requestAnimationFrame(() => composeRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+  }, [compose]);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [extra, setExtra] = useState("");
   const [kindMsg, setKindMsg] = useState<"ready" | "soon">("ready");
@@ -247,7 +252,7 @@ function Board() {
         )}
 
         {compose && pending.length > 0 && (
-          <div className="mt16" data-testid="compose">
+          <div className="mt16" data-testid="compose" ref={composeRef} style={{ scrollMarginTop: 72 }}>
             <h3 className="t16 b6">{t.composeTitle}</h3>
             <div className="seg paper-seg mt8" role="group" aria-label={t.msgType}>
               <button type="button" aria-pressed={kindMsg === "ready"} onClick={() => setKindMsg("ready")}>{t.msgReady}</button>
@@ -256,8 +261,9 @@ function Board() {
             <p className="t14 mu mt8">{kindMsg === "ready" ? t.composeHint : t.soonNote}</p>
             <label className="fl" htmlFor="extra">{t.extraLine}</label>
             <input id="extra" className="inp" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={t.extraPh} maxLength={140} dir="auto" />
-            <div className="raw mt12" lang="ar" dir="rtl">{ready.split("\n\n")[0]}</div>
-            <div className="raw mt8" lang="en" dir="ltr">{ready.split("\n\n").slice(1).join("\n\n")}</div>
+            {/* Shown as WhatsApp will show it: *bold* and _italic_ rendered, not as stray marks. */}
+            <div className="raw mt12" lang="ar" dir="rtl">{waPreview(ready.split("\n\n")[0])}</div>
+            <div className="raw mt8" lang="en" dir="ltr">{waPreview(ready.split("\n\n").slice(1).join("\n\n"))}</div>
             {kindMsg === "ready" && next && (
               <>
                 <a className="pbtn fill w mt12" href={waLink(next.phone, ready)} target="_blank" rel="noopener" onClick={() => mark(next.id, true)} data-testid="send-next">
@@ -324,4 +330,15 @@ export default function Page() {
       <Suspense><Board /></Suspense>
     </>
   );
+}
+
+// WhatsApp's own formatting, for the preview: *bold* and _italic_, one line at a time.
+function waPreview(text: string) {
+  return text.split("\n").map((line, i) => (
+    <span key={i} style={{ display: "block", minHeight: "1em" }}>
+      {line.split(/(\*[^*\n]+\*|_[^_\n]+_)/g).map((part, j) =>
+        /^\*[^*]+\*$/.test(part) ? <b key={j}>{part.slice(1, -1)}</b> : /^_[^_]+_$/.test(part) ? <i key={j}>{part.slice(1, -1)}</i> : part,
+      )}
+    </span>
+  ));
 }
