@@ -442,7 +442,7 @@ function runs(m){if(m==="all"||!m.length)return [];const set=new Set(m),out=[];l
   for(let k=0;k<12;k++){const i=(start+k)%12;if(set.has(i)){if(out.length&&out[out.length-1][1]===(i+11)%12)out[out.length-1][1]=i;else out.push([i,i])}}return out}
 const rangeOf=(f,names,sep)=>f.m==="all"?null:runs(f.m).map(([a,b])=>a===b?names[a]:names[a]+"–"+names[b]).join(sep);
 const rangeEn=f=>f.m==="all"?"All year":(f.m.length?rangeOf(f,MON,", "):"Ask me");
-const rangeAr=f=>f.m==="all"?"طوال العام":(f.m.length?rangeOf(f,MAR,"، "):"اسألوني");
+const rangeAr=f=>f.m==="all"?"طوال العام":(f.m.length?rangeOf(f,MAR,"، "):"اسألنا");
 /* Coming back: in season now first, then all-year, then by months until the season starts */
 const comingBack=()=>F.slice().sort((a,b)=>{const r=f=>f.m!=="all"&&inM(f,NOW)?0:f.m==="all"?1:2;return r(a)-r(b)||untilNext(a)-untilNext(b)||b.kept-a.kept}).map(f=>f.id);
 
@@ -515,7 +515,7 @@ function cardHTML(f,{s=1,lang="en",mode="screen",flipped=false,photo=false}={}){
       <div class="pfoot"><span>Scan the front to keep this card · <span lang="ar" style="font-size:12px">امسح الرمز لتحتفظ بالبطاقة</span></span><span class="mk">baqi · <span lang="ar">باقي</span></span></div></div>`;
   } else if(A){
     back=`<div class="bp" dir="rtl"><div>${ring(f,96,{lang:"ar"})}</div><div class="info"><div class="bn">${f.ar}</div><div class="lbl">${f.townAr} · الظفرة</div><div class="lbl" style="margin-top:4px">الموسم</div><div class="val">${rangeAr(f)}</div><div class="lbl">${f.priceAr}</div></div>
-      <div class="acts"><button class="wa">اطلب عبر واتساب</button><button data-rm data-on="في القائمة" data-off="نبّهني بالموسم" aria-pressed="${listed}">${listed?"في القائمة":"نبّهني بالموسم"}</button></div></div>`;
+      <div class="acts"><button class="wa">اطلب عبر واتساب</button><button data-rm data-on="في القائمة" data-off="نبّهني عند الموسم" aria-pressed="${listed}">${listed?"في القائمة":"نبّهني عند الموسم"}</button></div></div>`;
   } else {
     back=`<div class="bp"><div>${ring(f,96)}</div><div class="info"><div class="bn">${f.en}</div><div class="lbl">${f.town} · Al Dhafra</div><div class="lbl" style="margin-top:4px">Season</div><div class="val">${rangeEn(f)}</div><div class="lbl">${f.price}</div></div>
       <div class="acts"><button class="wa">Order on WhatsApp</button><button data-rm data-on="On the list" data-off="Remind me" aria-pressed="${listed}">${listed?"On the list":"Remind me"}</button></div></div>`;

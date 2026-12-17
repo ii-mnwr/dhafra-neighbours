@@ -3,7 +3,7 @@
 **Thirty families, one festival, then the season that follows.**
 
 ## The pilot
-- **Where:** the family-business kiosks at the Tatweer demo days in Mezaira'a (26–27 December), then the Liwa date festival stalls next summer.
+- **Where:** the 30 family-business kiosks at the Tatweer kiosk exhibition in Mezaira'a (25–27 December; families from across the UAE), then the Liwa date festival stalls next summer.
 - **Who runs it:** each family on its own phone. Baqi takes no commission and has no middleman: orders go to the family's own WhatsApp.
 - **Who gains:** Al Dhafra family makers (dates, Sidr honey, sadu, oud and bakhoor, food), who keep their customers after the festival; and visitors, who know exactly when the season or the next batch is back.
 

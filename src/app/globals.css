@@ -162,6 +162,8 @@ bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-v
 .ctl:lang(ar) { font-size: 16px; }
 .ctl { white-space: nowrap; }
 @media (max-width: 440px) { .top-in { gap: 4px; padding-inline: 16px; } .top-acts { gap: 4px; } .ctl .gi { display: none; } .wm .l { font-size: 20px; } .wm .a { font-size: 24px; } .wm-in { gap: 4px !important; } }
+@media (max-width: 340px) { .top-in .ctl { padding: 0 8px; font-size: 13px; } .top-in .ctl:lang(ar) { font-size: 14px; } .top-acts { gap: 2px; } }
+@media (max-width: 400px) { .top-in { padding-inline: 12px; } .ctl { padding: 0 10px; } .wm .l, .wm .d { display: none; } .backlink { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .ctl:hover { background: var(--g2); }
 .ctl[aria-pressed="true"] { background: var(--btn); color: var(--btn-tx); border-color: var(--btn); }
 .backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--tx-mu); text-decoration: none; font-size: 16px; white-space: nowrap; flex: none; }
@@ -343,7 +345,7 @@ textarea.inp { resize: vertical; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- landing (judge page) ---------- */
-.j-row { display: grid; gap: 32px; padding-block: 28px 32px; }
+.j-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 28px 32px; }
 .j-h1 { font-family: var(--f-display); font-weight: 600; font-size: 40px; line-height: 44px; letter-spacing: -0.02em; font-variation-settings: "opsz" 72; }
 .j-h1:lang(ar) { font-family: var(--f-display-ar); font-size: 48px; line-height: 60px; letter-spacing: 0; font-variation-settings: normal; }
 .j-other { font-family: var(--f-display-ar); font-weight: 600; font-size: 32px; line-height: 44px; color: var(--accent-tx); margin-top: 8px; }
@@ -430,6 +432,12 @@ textarea.inp { resize: vertical; }
 }
 @media (max-width: 599px) {
   .scene-fit { zoom: 0.67; max-width: none; }
+}
+@media (max-width: 399px) {
+  .scene-fit { zoom: 0.6; }
+}
+@media (max-width: 359px) {
+  .scene-fit { zoom: 0.53; }
 }
 @media (max-width: 1099px) {
   .scene-fit { margin-inline: auto; }
