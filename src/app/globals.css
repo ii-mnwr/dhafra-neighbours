@@ -240,7 +240,11 @@ textarea.inp { resize: vertical; }
 .card .seas { position: absolute; left: 16px; right: 16px; top: 68px; display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; font-family: var(--f-text); font-size: 12px; line-height: 16px; font-weight: 600; border-top: 1px solid var(--hair); pointer-events: none; }
 .card .seas .sa { font-family: var(--f-text-ar); font-size: 13px; direction: rtl; line-height: 16px; text-align: right; }
 .card .craft { position: absolute; left: 16px; top: 100px; width: 228px; font-family: var(--f-text); font-size: 12px; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
-.card .craft:lang(ar) { font-family: var(--f-text-ar); font-size: 13px; line-height: 16px; text-align: right; }
+.card .craft:lang(ar) { font-family: var(--f-text-ar); font-size: 13px; line-height: 21px; text-align: right; }
+/* Arabic hangs the dots of a final ي below the line box, and the line clamp (overflow: hidden) cut them off, so ي read as ى.
+   The craft line gets a taller line; the name (sized to fit two lines) gets room under its clip box, given back by a negative margin. */
+.card .arn { padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.k-sadu .craft:lang(ar), .k-sadu .craft.low:lang(ar) { -webkit-line-clamp: 1; } /* the sadu band sits close under the line: one taller Arabic line */
 .card .town { position: absolute; left: 16px; bottom: 20px; font-family: var(--f-text); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
 .card .town span { font-family: var(--f-text-ar); font-size: 13px; }
 .card .qrt { position: absolute; right: 16px; bottom: 20px; background: var(--qr-white); border-radius: 4px; padding: 4px; pointer-events: none; }
