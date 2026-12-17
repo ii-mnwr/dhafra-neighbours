@@ -4,6 +4,14 @@ Tatweer Hackathon Edition 2, Track 2: Community ("From visitors to opportunity")
 
 **Live:** https://baqi-dhafra.vercel.app
 
+## Try it in two minutes
+1. On a phone, open https://baqi-dhafra.vercel.app/new and make a card for a pretend family (Arabic first; English is one tap away). Keep the private board link it gives you.
+2. Open the card's own page (`/m/<slug>`), as a visitor scanning it at the stall would, and tap **Keep this card**. It goes into **My cards** (`/kept`) with a live line and the Kept stamp.
+3. If the craft is out of season, tap **Remind me when it's ready** and join the list.
+4. Back on the board, tap **It's ready: message N** to see the WhatsApp message each person gets.
+
+The live database is real and starts empty: please delete your test card from its board afterwards, or run it locally (below) to test freely.
+
 ## The problem
 More than 700,000 people visited the Liwa International Festival last season, and tens of thousands visit the Liwa date festivals. They buy dates, honey, oud and sadu from Al Dhafra families, then go home. They keep the seller only through a business card or by hoping to meet them at next year's booth. The families' income arrives in lumps around festivals. Evidence with sources: [docs/evidence-visitors-makers.md](docs/evidence-visitors-makers.md).
 
@@ -14,9 +22,9 @@ More than 700,000 people visited the Liwa International Festival last season, an
 ## How it works
 1. A family makes its card in two minutes at `/new` (Arabic first, English one tap away): name in Arabic or English (one is enough), craft, months, town, WhatsApp, and a recovery PIN. The card builds as they type.
 2. They print an A4 sheet of 10 cards (front and back, crop marks) from their board at `/m/<slug>/print` and hand them out at the stall.
-3. A visitor scans the card and lands on the same card on screen (`/m/<slug>`). One tap **Keep this card** puts it in their wallet (`/kept`), with no account; the card is saved on the phone and works offline. **Order on WhatsApp** opens a pre-written message to the family.
+3. A visitor scans the card and lands on the same card on screen (`/m/<slug>`). One tap **Keep this card** puts it in their wallet (`/kept`), with no account; the card is saved on the phone and works offline. Each kept card carries a stamp ("Kept · Liwa · 14 Dec") and one live line: *In season now · order on WhatsApp*, *Back in February* or *You're on the list · 4th*. **Order on WhatsApp** opens a pre-written message to the family, **Send to a friend** passes the card on, and **Save to my contacts** adds the family's number so their broadcast reaches the visitor.
 4. Out of season, the visitor taps **Remind me when it's ready** (in season: *Remind me next season*; all-year makers: *Tell me about the next batch*) and leaves a number with consent. One number holds one place per family; joining again from another phone keeps the same place.
-5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready: message N** and send one bilingual WhatsApp message to each person, in the order they joined, which marks them as sent (a *Season soon* note can go out a week before). After a send the list header reads "4 on your list · 3 waiting, 1 sent", and an orders counter appears.
+5. The maker's private board (`/m/<slug>/edit?k=…`) shows scans, keeps, WhatsApp taps and the waiting list. When the season opens they tap **It's ready: message N** and send one bilingual WhatsApp message to each person, in the order they joined, which marks them as sent (a *Season soon* note can go out a week before). After a send the list header reads "4 on your list · 3 waiting, 1 sent", and an orders counter appears ("orders through Baqi this season", seen only by the family). The list can also be saved as a contacts file (.vcf) for a WhatsApp Business broadcast.
 
 ## Pilot plan
 Families at the Tatweer Track 2 demo days in Mezaira'a (26–27 December), then the Liwa date festival stalls next summer, with targets for cards made and kept: [docs/pilot.md](docs/pilot.md).
