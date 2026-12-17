@@ -84,9 +84,11 @@ export function seasonRound(months: boolean[], now = new Date()): Round {
   };
   if (months[m]) return startOf(y, m);
   if (months[(m + 1) % 12]) return m === 11 ? at(y + 1, 0) : at(y, m + 1);
-  for (let d = 1; d < 12; d++) {
-    const mo = (m - d + 12) % 12;
-    if (months[mo]) return startOf(mo > m ? y - 1 : y, mo);
+  // Out of season: the round is the NEXT run (a Feb–Mar card in December is the coming February, not the last
+  // one), so orders taken before the season count for that season.
+  for (let d = 2; d < 12; d++) {
+    const mo = (m + d) % 12;
+    if (months[mo]) return at(mo < m ? y + 1 : y, mo);
   }
   return at(y, 0);
 }

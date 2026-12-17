@@ -266,7 +266,7 @@ function Board() {
             <div className="raw mt8" lang="en" dir="ltr">{waPreview(ready.split("\n\n").slice(1).join("\n\n"))}</div>
             {kindMsg === "ready" && next && (
               <>
-                <a className="pbtn fill w mt12" href={waLink(next.phone, ready)} target="_blank" rel="noopener" onClick={() => mark(next.id, true)} data-testid="send-next">
+                <a className="pbtn fill w mt12" href={waLink(next.phone, ready)} target="_blank" rel="noopener" onClick={(e) => { e.preventDefault(); openThen(waLink(next.phone, ready), () => mark(next.id, true)); }} data-testid="send-next">
                   <Icon name="chat" size={18} />{fill(t.sendNext, { p: phoneInText(next.phone) })}
                 </a>
                 <p className="t12 mu center mt4">{fill(t.sendProgress, { i: waiters.length - pending.length + 1, n: waiters.length })} · {t.sendAll}</p>
@@ -274,7 +274,7 @@ function Board() {
             )}
             {kindMsg === "soon" && pending[soonAt] && (
               <>
-                <a className="pbtn fill w mt12" href={waLink(pending[soonAt].phone, ready)} target="_blank" rel="noopener" onClick={() => setSoonAt((i) => i + 1)} data-testid="send-soon">
+                <a className="pbtn fill w mt12" href={waLink(pending[soonAt].phone, ready)} target="_blank" rel="noopener" onClick={(e) => { e.preventDefault(); openThen(waLink(pending[soonAt].phone, ready), () => setSoonAt((i) => i + 1)); }} data-testid="send-soon">
                   <Icon name="chat" size={18} />{fill(t.sendSoon, { p: phoneInText(pending[soonAt].phone) })}
                 </a>
                 <p className="t12 mu center mt4">{fill(t.sendProgress, { i: soonAt + 1, n: pending.length })}</p>
@@ -341,4 +341,11 @@ function waPreview(text: string) {
       )}
     </span>
   ));
+}
+
+// Open WhatsApp for THIS person first, then move the list on. Marking first re-rendered the button with the next
+// person's link before the browser followed it, so the wrong person was messaged.
+function openThen(href: string, after: () => void) {
+  window.open(href, "_blank", "noopener");
+  after();
 }
