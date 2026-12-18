@@ -16,12 +16,16 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   const parsed = parseMaker(b);
   if (typeof parsed === "string") return Response.json({ error: parsed }, { status: 400 });
-  const pin = parsePin(b?.pin);
+  // The PIN is optional for the maker. Left empty, the server makes a 4-digit one and returns it once,
+  // so every card can still be recovered with number + PIN. A PIN that was typed must still be valid.
+  const typed = String(b?.pin ?? "").trim();
+  const made = typed ? null : String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
+  const pin = made ?? parsePin(typed);
   if (!pin) return Response.json({ error: "pin" }, { status: 400 });
   const maker: Maker = { ...parsed, slug: await uniqueSlug(parsed.name || parsed.nameAr || ""), t: Date.now() };
   const key = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
   await saveMaker(maker);
   await setKey(maker.slug, key);
   await setPin(maker.slug, pin);
-  return Response.json({ slug: maker.slug, key, phone: maker.phone }, { status: 201 });
+  return Response.json({ slug: maker.slug, key, phone: maker.phone, ...(made ? { pin: made } : {}) }, { status: 201 });
 }

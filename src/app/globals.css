@@ -206,6 +206,12 @@ bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-v
 .inp { width: 100%; min-height: 48px; border: 1px solid var(--edge); background: var(--g3); border-radius: 8px; padding: 12px; color: var(--tx); font-size: 16px; line-height: 24px; }
 .inp:lang(ar), [dir="rtl"] .inp:not([dir="ltr"]) { font-size: 18px; }
 .inp.pin { max-width: 200px; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+/* "More (optional)": the fields a card can do without fold away under one button. */
+.more-btn { margin-top: 20px; }
+.more-btn svg { transition: transform 0.2s var(--ease); }
+.more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.more-body { animation: fade-in 0.2s var(--ease) both; }
+.pin-made { font-family: var(--f-display); font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 textarea.inp { resize: vertical; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--edge); font-size: 14px; line-height: 20px; color: var(--tx); transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
