@@ -25,6 +25,22 @@
 
 Nothing is seeded: every number comes from real use.
 
+## Baseline (before any card is handed out)
+On the first morning at the kiosks, before a single card is given out, we ask each family one question and write the answer on its sheet: **"Last season, how many past buyers reached you again, by phone, by message or by coming back?"** Families who keep a record (a WhatsApp chat list, a notebook) count from it; the others give their best estimate, marked as such. That number is the family's baseline. After its first season round with Baqi, the family's "orders through Baqi" count is set beside it. No family's baseline is guessed for it, and a family that does not want to answer is left out of the comparison.
+
+## Impact estimate (an estimate, not a result)
+Built only from the pilot targets above and one stated assumption. No family has used Baqi yet; the pilot measures the real figures.
+
+| Step | Figure | Where it comes from |
+|---|---|---|
+| Families with a card | 20 | Pilot target (20 of the 30 kiosks) |
+| Cards kept per family | 15 | Pilot target |
+| Visitors a family can reach again | 20 × 15 = **300** kept cards | Arithmetic |
+| Share of keepers who order when the "ready" message comes | **1 in 5** (20%) | **Assumption**, not measured |
+| Repeat orders in the first season round | 300 × 1/5 = **60**, about **3 per family** | Arithmetic |
+
+Each of those orders is a sale from a past buyer who, without the card, would most likely have lost the family's number; it reaches the family on its own WhatsApp, with no commission. If the share is 1 in 10 instead, the same sum gives 30 orders (1.5 per family); if 1 in 3, 100 orders (5 per family). The pilot replaces the assumption with each family's real count, set against its baseline.
+
 ## What success looks like
 - Families who message their list when the season returns and record orders that came back through Baqi.
 - A clear picture of which crafts gain most from a list (seasonal dates versus all-year oud and sadu).
