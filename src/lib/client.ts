@@ -193,7 +193,7 @@ export function soonMessage(m: Pick<Maker, "name" | "nameAr" | "kind">, extra: s
 // The live line: one status line on a kept card, worked out when it is looked at, as an Apple Wallet pass
 // updates itself. The season part is computed here from the saved months, so it works offline; the place on
 // the list comes from the server when there is signal (see useListPlaces), and is left out when there is not.
-export type Place = { pos?: number; sent?: boolean };
+export type Place = { pos?: number; sent?: boolean; gone?: string }; // gone: the token the server no longer knows
 export type Live = { kind: "season" | "wait" | "sent" | "err"; text: string };
 export function ordinalEn(n: number) {
   const r = new Intl.PluralRules("en", { type: "ordinal" }).select(n);
@@ -212,8 +212,10 @@ export function liveLine(k: { months?: boolean[] }, t: Dict, o: { listed?: boole
   return { kind: "wait", text: t.noMonths };
 }
 
-// The visitor's own place on each list they joined. Fetched lazily after the first paint; a failure (no
-// signal, or the family removed them) simply leaves the season line. Never cached by the service worker.
+// The visitor's own place on each list they joined. Fetched lazily after the first paint, and again when the
+// page comes back into view. No signal simply leaves the season line. If the server says this phone is no longer
+// on the list (the number left from another phone, or the family removed it), the saved place is dropped
+// (gone), so the wallet never shows a place that no longer exists. Never cached by the service worker.
 export function useListPlaces(slugs: string[]) {
   const [places, setPlaces] = useState<Record<string, Place>>({});
   const key = slugs.join(",");
@@ -224,13 +226,23 @@ export function useListPlaces(slugs: string[]) {
         const w = getWait(slug);
         if (!w?.token) continue;
         fetch(`/api/makers/${slug}/waitlist`, { cache: "no-store", headers: { "x-wait-token": w.token } })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: Place | null) => { if (!off && j && (j.pos || j.sent)) setPlaces((p) => ({ ...p, [slug]: { pos: j.pos, sent: j.sent } })); })
+          .then(async (r) => {
+            if (off) return;
+            if (r.status === 404) {
+              if (getWait(slug)?.token === w.token) setWait(slug, null);
+              setPlaces((p) => ({ ...p, [slug]: { gone: w.token } }));
+              return;
+            }
+            const j: Place | null = r.ok ? await r.json() : null;
+            if (!off && j && (j.pos || j.sent)) setPlaces((p) => ({ ...p, [slug]: { pos: j.pos, sent: j.sent } }));
+          })
           .catch(() => {});
       }
     };
     const id = setTimeout(run, 300);
-    return () => { off = true; clearTimeout(id); };
+    const onShow = () => { if (document.visibilityState === "visible") run(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => { off = true; clearTimeout(id); document.removeEventListener("visibilitychange", onShow); };
   }, [key]);
   return places;
 }

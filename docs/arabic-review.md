@@ -63,6 +63,8 @@ Terms now used one way everywhere: بطاقة (card) · احتفظ / محفوظ�
 | `about.keeps` | ويظهر الرقم على البطاقة ليطلب الزوار. | ويظهر الرقم على البطاقة ليطلب منها الزوار. | «ليطلب» needs its object; «منها» = from the family. |
 | `printLink` | printLink: "اطبع بطاقات البسطة (A4، 10 بطاقات)" | printLink: "اطبع بطاقات البسطة: 10 بطاقات على ورقة A4" | RTL bug: «(A4، 10 بطاقات)» rendered as «A4، 10) بطاقات)» at 360 px, because the bracket opens on a Latin run. No brackets now. |
 | `printSheetTitle` | printSheetTitle: "ورقة الطباعة · A4 · 10 بطاقات" | printSheetTitle: "ورقة الطباعة · 10 بطاقات · A4" | «A4 · 10» formed one left-to-right run, so the order flipped for an Arabic reader; an Arabic word now sits between the two numbers. |
+| `printSheetTitle` (round 6) | printSheetTitle: "ورقة الطباعة · 10 بطاقات · A4" | printSheetTitle: "ورقة طباعة A4 · 10 بطاقات" | On a 390 px phone "A4" fell alone onto line 2 after a trailing dot. A4 now sits with its noun; the page isolates each part (`<bdi>`) and never breaks inside one. |
+| `ordersMonth` (new, round 6) | — | ordersMonth: "خارج الموسم · {m} {y}" | Orders recorded out of season are filed under the month they came in, not a season months away. |
 
 ### Checked and left as they are
 - Town names: ليوا، مدينة زايد، غياثي، الرويس، المرفأ، السلع، دلما match official Abu Dhabi / Al Dhafra Region spellings. مزيرعة became المزيرعة (see table).

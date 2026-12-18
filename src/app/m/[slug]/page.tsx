@@ -50,6 +50,9 @@ export default function Shop() {
   const remindRef = useRef<HTMLElement>(null);
   const { toast, schedule } = useUndo();
   const places = useListPlaces(wait ? [slug] : []);
+  // The server says this phone is no longer on the list (it left from another phone): drop the stale place.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (wait && places[slug]?.gone === wait.token) setWaitState(null); }, [places, slug, wait]);
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */

@@ -240,7 +240,7 @@ function Board() {
           <div className="orders-q" data-testid="orders">
             <div>
               <div className="t14 b6">{t.ordersQ}</div>
-              <div className="t12 mu">{fill(t.ordersRound, { m: t.monthsLong[round.month], y: round.year })}</div>
+              <div className="t12 mu">{fill(round.off ? t.ordersMonth : t.ordersRound, { m: t.monthsLong[round.month], y: round.year })}</div>
             </div>
             <div className="stepper" role="group" aria-label={t.ordersNow}>
               <button type="button" onClick={() => setOrders(orders - 1)} disabled={orders <= 0} aria-label={t.ordersLess}>−</button>

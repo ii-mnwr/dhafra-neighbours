@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Fragment } from "react";
 import { nameEn, nameIn } from "@/lib/names";
 import { useParams } from "next/navigation";
 import { TopBar } from "@/components/TopBar";
@@ -45,7 +46,10 @@ export default function PrintSheet() {
     <>
       <TopBar back={{ href: `/m/${slug}/edit`, label: t.back }} />
       <main className="wrap page no-print">
-        <h1 className="d32">{t.printSheetTitle}</h1>
+        {/* Each part keeps its leading dot and never breaks inside, so a wrap never strands "A4" or a trailing dot. */}
+        <h1 className="d32">{t.printSheetTitle.split(" · ").map((part, i) => (
+          <Fragment key={i}>{i ? " " : ""}<span style={{ whiteSpace: "nowrap" }}>{i ? "· " : ""}<bdi>{part}</bdi></span></Fragment>
+        ))}</h1>
         <ol className="t14 tx2 mt8" style={{ paddingInlineStart: 20 }}>
           {t.printSteps.map((s) => <li key={s} className="mt4">{s}</li>)}
         </ol>

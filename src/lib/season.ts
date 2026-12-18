@@ -67,11 +67,11 @@ export function rangeWords(months: boolean[], names: string[], to: string, and: 
   return runs(months).map(([a, b]) => (a === b ? names[a] : to.replace("{a}", names[a]).replace("{b}", names[b]))).join(and);
 }
 
-// The season round a count belongs to, as "YYYY-MM": the month the run began. In season: the run we are in.
-// A month before a run starts (the "season soon" message goes out then): that coming run. Otherwise the
-// run that ended most recently, so a family can still add the last orders after the season closes.
+// The season round a count belongs to, as "YYYY-MM". In season: the month the run we are in began. A month
+// before a run starts (the "season soon" message goes out then): that coming run. Out of season: the month we
+// are in (off: true), so an order taken in December is filed under December, never under a season months away.
 // All year, or no months set: the calendar year ("YYYY-01").
-export type Round = { key: string; month: number; year: number };
+export type Round = { key: string; month: number; year: number; off?: boolean };
 export function seasonRound(months: boolean[], now = new Date()): Round {
   const at = (year: number, month: number): Round => ({ key: `${year}-${String(month + 1).padStart(2, "0")}`, month, year });
   const on = months.filter(Boolean).length;
@@ -84,11 +84,5 @@ export function seasonRound(months: boolean[], now = new Date()): Round {
   };
   if (months[m]) return startOf(y, m);
   if (months[(m + 1) % 12]) return m === 11 ? at(y + 1, 0) : at(y, m + 1);
-  // Out of season: the round is the NEXT run (a Feb–Mar card in December is the coming February, not the last
-  // one), so orders taken before the season count for that season.
-  for (let d = 2; d < 12; d++) {
-    const mo = (m + d) % 12;
-    if (months[mo]) return at(mo < m ? y + 1 : y, mo);
-  }
-  return at(y, 0);
+  return { ...at(y, m), off: true };
 }

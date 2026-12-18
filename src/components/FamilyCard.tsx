@@ -151,7 +151,7 @@ export function FamilyCard({
       <div className={`card ${craft.cls}${flipped ? " flipped" : ""}${closed ? " closed" : ""}${draw ? " ring-draw" : ""}${twoLineSeason ? " seas2" : ""}`} style={{ transform: `scale(${s})`, ["--s" as string]: s }}>
         <div className="lift" ref={liftRef}>
         <div className="in">
-          <div className="f" inert={flipped || undefined}>
+          <div className="f" inert={flipped || undefined} aria-hidden={flipped || undefined}>
             {flip && <button type="button" className="hit" aria-label={aria} onClick={flip} />}
             <Material kind={d.kind} />
             <div className="names" style={{ ["--nm" as string]: `${nameSize(d)}px` }}>
@@ -175,7 +175,8 @@ export function FamilyCard({
             <div className="qrt"><Qr text={qrUrl} size={64} label={`QR: ${nameEn}`} /></div>
             <div className="edge" />
           </div>
-          <div className="b" inert={!flipped || undefined}>{back}</div>
+          {/* The hidden side is inert AND aria-hidden: some screen readers and test tools ignore inert alone. */}
+          <div className="b" inert={!flipped || undefined} aria-hidden={!flipped || undefined}>{back}</div>
         </div>
         {tilt && <div className="sheen" aria-hidden="true" />}
         </div>
