@@ -19,7 +19,7 @@ export default function NewMaker() {
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ slug: string; key: string; phone: string; maker: Maker } | null>(null);
+  const [done, setDone] = useState<{ slug: string; key: string; phone: string; pin?: string; maker: Maker } | null>(null);
   const [existing, setExisting] = useState<Row[]>([]);
   const asked = useRef(false);
 
@@ -75,8 +75,17 @@ export default function NewMaker() {
           )}
           <p className="t16 tx2 mt16">{t.doneBody}</p>
           <p className="linkbox mt12" data-testid="board-link">{link}</p>
+          {done.pin && (
+            <div className="mt16" data-testid="pin-made">
+              <p className="fl" style={{ marginTop: 0 }}>{t.pinMade}</p>
+              <p className="pin-made"><bdi dir="ltr">{done.pin}</bdi></p>
+              <p className="hint">{t.pinMadeHint}</p>
+            </div>
+          )}
           <div className="mt12"><BoardLinkActions link={link} phone={done.phone} name={name} /></div>
+          <p className="t14 tx2 mt20" data-testid="done-next">{t.doneNext}</p>
           <Link className="btn w mt12" href={`/m/${done.slug}/edit?k=${done.key}`}>{t.openBoard}</Link>
+          <Link className="btn q w mt8 acc" href={`/m/${done.slug}/print`}>{t.printLink}</Link>
         </main>
       </>
     );
@@ -91,7 +100,8 @@ export default function NewMaker() {
           <h1 className="d32">{t.newTitle}</h1>
           <button type="button" className="btn o s44" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
         </div>
-        <MakerForm initial={emptyForm} busy={busy} submitLabel={busy ? t.making : t.make} error={error} onSubmit={submit} pinRequired warn={warn} />
+        <p className="t14 tx2 mt8" data-testid="new-what">{t.newWhat}</p>
+        <MakerForm initial={emptyForm} busy={busy} submitLabel={busy ? t.making : t.make} error={error} onSubmit={submit} isNew warn={warn} />
       </main>
     </>
   );

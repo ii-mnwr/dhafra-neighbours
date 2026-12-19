@@ -46,6 +46,7 @@ export default function Shop() {
   const [wait, setWaitState] = useState<WaitEntry | null>(null);
   const [view, setView] = useState<"card" | "list">("card");
   const [asking, setAsking] = useState(false);
+  const [owner, setOwner] = useState(false); // the family's own phone (it holds the board key)
   const phoneRef = useRef<HTMLInputElement>(null);
   const remindRef = useRef<HTMLElement>(null);
   const { toast, schedule } = useUndo();
@@ -61,6 +62,7 @@ export default function Shop() {
     setKeptState(l.some((k) => k.slug === slug));
     setKeptAt(l.find((k) => k.slug === slug)?.t ?? null);
     setWaitState(getWait(slug));
+    setOwner(!!storedKey(slug));
     // Opened from the printed sheet's QR (?src=qr): the paper-to-phone moment, once per card per phone.
     // The marker leaves the address at once, so a reload, a bookmark or a shared link never carries it.
     const q = new URLSearchParams(location.search);
@@ -110,7 +112,7 @@ export default function Shop() {
   }, [paper, ready]);
 
   if (status === 404 || status === 0)
-    return (<><TopBar /><main className="wrap page"><p className="t20 mt24">{status === 0 ? t.offlineCard : t.notFound}</p><Link className="btn o w mt24" href="/kept">{t.myCards}</Link></main></>);
+    return (<><TopBar /><main className="wrap page"><p className="t20 mt24">{status === 0 ? t.offlineCard : t.notFound}</p><p className="t14 mu mt8">{t.missingWhat}</p><Link className="btn o w mt24" href="/kept">{t.myCards}</Link><Link className="btn q w mt8" href="/">{t.cardHow}</Link></main></>);
   if (!data) return (<><TopBar /><main className="wrap page" aria-busy="true" /></>);
 
   const m = data.maker;
@@ -283,7 +285,13 @@ export default function Shop() {
     <>
       <TopBar />
       <main className="wrap shop" style={{ paddingTop: 4 }}>
-        <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{m.town === "other" ? t.region : fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
+        {/* Whoever opens this cold (a friend's WhatsApp link, a tester) learns what the page is in one line. */}
+        {owner ? (
+          <p className="t14 tx2" style={{ margin: "4px 0 4px" }} data-testid="card-what">{t.ownView} <Link href={`/m/${slug}/edit`}>{t.openBoard}</Link></p>
+        ) : (
+          <p className="t14 tx2" style={{ margin: "4px 0 4px" }} data-testid="card-what">{t.cardWhat} <Link href="/" style={{ whiteSpace: "nowrap" }}>{t.cardHow}</Link></p>
+        )}
+        <p className="t12 mu" style={{ margin: "0 0 12px" }}>{m.town === "other" ? t.region : fill("{town} · {r}", { town: t.towns[m.town], r: t.region })}</p>
         <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
           <div ref={flyRef} className="flyer" style={{ position: "relative", transformOrigin: "0 0" }}>
             <div ref={paperRef} style={{ position: "relative", transformOrigin: "50% 60%" }}>

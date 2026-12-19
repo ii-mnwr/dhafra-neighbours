@@ -63,12 +63,18 @@ export default function Home() {
           <div id="how">
             <h1 className="j-h1">{t.h1}</h1>
             <p className="j-other" lang={lang === "ar" ? "en" : "ar"} dir={lang === "ar" ? "ltr" : "rtl"} style={{ textAlign: "start" }}>{t.h1Other}</p>
-            <p className="t16 tx2 mt16">{t.lede}</p>
+            <p className="t14 b6 mt16" data-testid="home-for">{t.homeFor}</p>
+            <p className="t16 tx2 mt8">{t.lede}</p>
             <ol className="j-steps t16">
               <li><i><Icon name="scan" size={16} /></i><span>{t.step1}</span></li>
               <li><i><Icon name="turn" size={16} /></i><span>{t.step2}</span></li>
               <li><i><Icon name="chat" size={16} /></i><span>{t.step3}</span></li>
             </ol>
+            <div className="box mt24" data-testid="try">
+              <h2 className="t16 b6">{t.tryTitle}</h2>
+              <p className="t14 tx2 mt4">{t.tryBody}</p>
+              <p className="t12 mu mt8">{t.tryNote}</p>
+            </div>
             <div className="stackv mt24 j-mobile-cta">
               <Link href="/new" className="btn w">{t.makeCard}</Link>
               <Link href="/kept" className="btn o w">{t.myCards}</Link>

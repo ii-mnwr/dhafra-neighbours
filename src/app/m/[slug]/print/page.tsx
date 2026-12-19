@@ -50,6 +50,7 @@ export default function PrintSheet() {
         <h1 className="d32">{t.printSheetTitle.split(" · ").map((part, i) => (
           <Fragment key={i}>{i ? " " : ""}<span style={{ whiteSpace: "nowrap" }}>{i ? "· " : ""}<bdi>{part}</bdi></span></Fragment>
         ))}</h1>
+        <p className="t14 b6 mt8" data-testid="print-what">{t.printWhat}</p>
         <ol className="t14 tx2 mt8" style={{ paddingInlineStart: 20 }}>
           {t.printSteps.map((s) => <li key={s} className="mt4">{s}</li>)}
         </ol>

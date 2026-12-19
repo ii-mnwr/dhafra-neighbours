@@ -10,7 +10,7 @@ import { FamilyCard } from "@/components/FamilyCard";
 import { Chip, Icon } from "@/components/Icons";
 import { fill, plural, useI18n, type Dict } from "@/lib/i18n";
 import { download, listVcf, localPhone, maskPhone, phoneInText, readyMessage, soonMessage, storedKey, useCardWidth, useOrigin, useUndo, waLink } from "@/lib/client";
-import { seasonRound } from "@/lib/season";
+import { season, seasonRound } from "@/lib/season";
 import type { Counts, Maker, Orders, Waiter } from "@/lib/store";
 
 type Data = { maker: Maker; keeps: number; owner?: boolean; counts?: Counts; orders?: Orders; waiters?: Waiter[] };
@@ -99,10 +99,10 @@ function Board() {
 
   const shell = (body: React.ReactNode) => <main className="wrap page">{body}</main>;
   if (state === "loading") return <main className="wrap page" aria-busy="true" />;
-  if (state === "missing") return shell(<><p className="t20 mt24">{t.pageMissing}</p><Link className="btn o w mt24" href="/">{t.back}</Link></>);
+  if (state === "missing") return shell(<><p className="t20 mt24">{t.pageMissing}</p><p className="t14 mu mt8">{t.missingWhat}</p><Link className="btn o w mt24" href="/">{t.cardHow}</Link></>);
   if (state === "deleted") return shell(<><h1 className="d32 mt24">{t.deleted}</h1><Link className="btn w mt24" href="/">{t.back}</Link></>);
   if (state === "badkey" || !data || !key)
-    return shell(<><p className="t20 mt24">{t.badKey}</p><Link className="btn w mt24" href="/recover">{t.lostLink}</Link></>);
+    return shell(<><p className="t20 mt24">{t.badKey}</p><p className="t14 tx2 mt8">{t.badKeyWhat}</p><Link className="btn w mt24" href="/recover">{t.lostLink}</Link><Link className="btn q w mt8" href="/">{t.cardHow}</Link></>);
 
   const m = data.maker;
   const c = data.counts!;
@@ -152,6 +152,9 @@ function Board() {
   // Orders that came in through Baqi, counted by the family, per season round. The stepper appears once
   // someone on the list has had the message (or a count exists); the ledger shows this round's count.
   const round = seasonRound(m.months);
+  // Out of season the count belongs to the coming season; all year (or no months) it is the calendar year.
+  const sk = season(m.months).kind;
+  const ord = sk === "now" ? { n: t.ordersN, hint: t.ordersHint, now: t.ordersNow } : sk === "next" ? { n: t.ordersNNext, hint: t.ordersHintNext, now: t.ordersNowNext } : { n: t.ordersNYear, hint: t.ordersHintYear, now: t.ordersNowYear };
   const orders = ordersN ?? data.orders?.[round.key] ?? 0;
   const sentAny = waiters.some((w) => w.notified);
   const showOrders = sentAny || orders > 0;
@@ -176,7 +179,12 @@ function Board() {
   return (
     <main className="wrap" style={{ paddingTop: 4, paddingBottom: 64 }}>
       <h1 className="sr">{display}</h1>
-      <p className="t12 mu" style={{ margin: "4px 0 12px" }}>{t.board}</p>
+      <p className="t12 mu" style={{ margin: "4px 0 4px" }}>{t.board}</p>
+      {/* Opened cold from WhatsApp (often by an older family member): what this page is and what the list does. */}
+      <div className="box mt4" style={{ marginBottom: 16 }} data-testid="board-what">
+        <p className="t14 b6">{t.boardWhat}</p>
+        <p className="t14 tx2 mt4">{t.boardHow}</p>
+      </div>
       <div className="row" style={{ justifyContent: "center" }}>
         <FamilyCard d={m} width={width} t={t} qrUrl={`${origin}/m/${slug}`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
       </div>
@@ -188,7 +196,7 @@ function Board() {
           <div><b>{c.wa}</b><span>{plural(t, t.waTaps, c.wa)}</span></div>
         </div>
         {showOrders && (
-          <div className="kp-o" data-testid="orders-ledger"><b>{orders}</b><span>{plural(t, t.ordersN, orders)}</span></div>
+          <div className="kp-o" data-testid="orders-ledger"><b>{orders}</b><span>{plural(t, ord.n, orders)}</span></div>
         )}
         <h2 className="t14 mt12" style={{ fontWeight: 650 }}>{pending.length === waiters.length ? fill(t.waitHead, { n: pending.length }) : fill(t.waitHeadSent, { n: waiters.length, w: pending.length, s: waiters.length - pending.length })}</h2>
         {waiters.length === 0 ? (
@@ -240,14 +248,14 @@ function Board() {
           <div className="orders-q" data-testid="orders">
             <div>
               <div className="t14 b6">{t.ordersQ}</div>
-              <div className="t12 mu">{fill(round.off ? t.ordersMonth : t.ordersRound, { m: t.monthsLong[round.month], y: round.year })}</div>
+              <div className="t12 mu">{fill(round.off ? t.ordersMonth : sk === "now" || sk === "next" ? t.ordersRound : t.ordersRoundYear, { m: t.monthsLong[round.month], y: round.year })}</div>
             </div>
-            <div className="stepper" role="group" aria-label={t.ordersNow}>
+            <div className="stepper" role="group" aria-label={ord.now}>
               <button type="button" onClick={() => setOrders(orders - 1)} disabled={orders <= 0} aria-label={t.ordersLess}>−</button>
-              <output aria-live="polite" aria-label={t.ordersNow}>{orders}</output>
+              <output aria-live="polite" aria-label={ord.now}>{orders}</output>
               <button type="button" onClick={() => setOrders(orders + 1)} disabled={orders >= 99} aria-label={t.ordersMore}>+</button>
             </div>
-            <p className="t12 mu" style={{ flexBasis: "100%" }}>{t.ordersHint}</p>
+            <p className="t12 mu" style={{ flexBasis: "100%" }}>{ord.hint}</p>
           </div>
         )}
 

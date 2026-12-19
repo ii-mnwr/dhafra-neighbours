@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 const COPY = {
   en: {
     title: "About Baqi and your number",
+    what: "Baqi keeps family cards from the Al Dhafra festivals on visitors' phones. This page says who runs it and what happens to your number.",
     who: ["Who runs it", "Baqi is a project for the Tatweer Hackathon (Edition 2, Al Dhafra), built by one person. It is not run by any company or government entity, and it has no advertising. The code is public:"],
     keeps: ["What it keeps", "A family's card: their name, craft, town, months and WhatsApp number, shown on the card so visitors can order. A visitor's kept cards stay on the visitor's own phone; Baqi has no visitor accounts."],
     number: ["Your number, if you join a list", "Only that family sees it, on their private board, so they can send you one WhatsApp message when the season is back. Baqi never messages you, sells or shares numbers. The family may also save the list in their own phone contacts; ask them to delete you there too."],
@@ -16,6 +17,7 @@ const COPY = {
   },
   ar: {
     title: "عن باقي وعن رقمك",
+    what: "باقي يحفظ بطاقات الأسر من مهرجانات الظفرة على هواتف الزوار. هذه الصفحة تبيّن من يديره وماذا يحدث لرقمك.",
     who: ["من يديره", "باقي مشروع في هاكاثون تطوير (النسخة الثانية، الظفرة)، بناه شخص واحد. لا تديره شركة ولا جهة حكومية، ولا إعلانات فيه. الشيفرة البرمجية منشورة للجميع:"],
     keeps: ["ما يحفظه", "بطاقة الأسرة: اسمها وحرفتها وبلدتها وأشهر موسمها ورقم واتساب، ويظهر الرقم على البطاقة ليطلب منها الزوار. أما البطاقات التي يحفظها الزائر فتبقى على هاتفه هو، ولا حسابات للزوار في باقي."],
     number: ["رقمك إن انضممت إلى قائمة", "لا تراه إلا تلك الأسرة، في لوحتها الخاصة، لترسل لك رسالة واتساب واحدة حين يعود الموسم. باقي لا يراسلك ولا يبيع الأرقام ولا يشاركها. وقد تحفظ الأسرة القائمة في جهات اتصال هاتفها، فاطلب منها أن تحذفك هناك أيضًا."],
@@ -39,6 +41,7 @@ export default function About() {
       <TopBar />
       <main className="wrap page">
         <h1 className="d32 mt24">{c.title}</h1>
+        <p className="t16 tx2 mt8" data-testid="about-what">{c.what}</p>
         {sec(c.who, <a href="https://github.com/ii-mnwr/dhafra-neighbours" target="_blank" rel="noopener" dir="ltr">github.com/ii-mnwr/dhafra-neighbours</a>)}
         {sec(c.keeps)}
         {sec(c.number)}

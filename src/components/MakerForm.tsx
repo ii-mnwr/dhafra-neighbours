@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOrigin } from "@/lib/client";
 import type { Kind, Town } from "@/lib/store";
 import { FamilyCard } from "./FamilyCard";
+import { Icon } from "./Icons";
 
 export type FormValue = { name: string; nameAr: string; kind: string; town: string; phone: string; line: string; photo?: string; months: boolean[]; pin?: string };
 export const emptyForm: FormValue = { name: "", nameAr: "", kind: "", town: "liwa", phone: "", line: "", months: Array(12).fill(false) };
@@ -25,23 +26,31 @@ async function resize(file: File): Promise<string> {
 }
 
 // The card builds as the family types: name, craft, town and months go straight onto the preview.
-export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequired, warn, onCancel, top = 64 }: {
-  initial: FormValue; busy: boolean; submitLabel: string; error?: string; onSubmit: (v: FormValue) => void; pinRequired?: boolean;
+// Only what a card needs is open: one name, craft, months, town and WhatsApp. The other-language name, the line,
+// the photo and the recovery PIN fold under "More (optional)". On a new card an empty PIN is made by the server.
+export function MakerForm({ initial, busy, submitLabel, error, onSubmit, isNew, warn, onCancel, top = 64 }: {
+  initial: FormValue; busy: boolean; submitLabel: string; error?: string; onSubmit: (v: FormValue) => void; isNew?: boolean;
   warn?: (v: FormValue) => React.ReactNode; onCancel?: () => void; top?: number;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const origin = useOrigin();
   const [v, setV] = useState<FormValue>(initial);
   const file = useRef<HTMLInputElement>(null);
+  const ar = lang === "ar";
+  // Open from the start when the card already uses a folded field (editing a card with a line or a photo).
+  const [more, setMore] = useState(() => !!(initial.line || initial.photo || (ar ? initial.name : initial.nameAr)));
   const set = <K extends keyof FormValue>(k: K, val: FormValue[K]) => setV((p) => ({ ...p, [k]: val }));
   // One name is enough, Arabic or English. When the button is grey, say what is still missing.
   const missing = [
     v.name.trim().length < 2 && v.nameAr.trim().length < 2 ? t.needName : null,
     !v.kind ? t.needCraft : null,
     !v.phone.trim() ? t.needPhone : null,
-    pinRequired && (v.pin ?? "").length < 4 ? t.needPin : null,
+    // The PIN is optional, but a half-typed one (1 to 3 digits) would be refused, so say so.
+    (v.pin ?? "").length > 0 && (v.pin ?? "").length < 4 ? t.needPin : null,
   ].filter((x): x is string => !!x);
   const ready = !busy && missing.length === 0;
+  const nameArInput = <input id="nmar" className="inp" value={v.nameAr} onChange={(e) => set("nameAr", e.target.value)} maxLength={60} dir="rtl" lang="ar" autoComplete="organization" aria-describedby="nmhint" />;
+  const nameEnInput = <input id="nm" className="inp" value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={60} dir="ltr" lang="en" aria-describedby="nmhint" />;
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit(v); }} noValidate>
       <div className="prev" style={{ top }} aria-label={t.previewName}>
@@ -51,11 +60,9 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
         />
       </div>
 
-      <label className="fl" htmlFor="nmar">{t.nameAr}</label>
+      <label className="fl" htmlFor={ar ? "nmar" : "nm"}>{ar ? t.nameAr : t.name}</label>
       <p className="hint" id="nmhint">{t.oneNameHint}</p>
-      <input id="nmar" className="inp" value={v.nameAr} onChange={(e) => set("nameAr", e.target.value)} maxLength={60} dir="rtl" lang="ar" autoComplete="organization" aria-describedby="nmhint" />
-      <label className="fl" htmlFor="nm">{t.name}</label>
-      <input id="nm" className="inp" value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={60} dir="ltr" lang="en" aria-describedby="nmhint" />
+      {ar ? nameArInput : nameEnInput}
 
       <div className="fl" id="craftL">{t.craft}</div>
       <div className="opts" role="group" aria-labelledby="craftL">
@@ -83,24 +90,34 @@ export function MakerForm({ initial, busy, submitLabel, error, onSubmit, pinRequ
       <input id="ph" className="inp" value={v.phone} onChange={(e) => set("phone", e.target.value)} placeholder={t.phonePh} inputMode="tel" autoComplete="tel" dir="ltr" required />
       <p className="hint">{t.phonePublic}</p>
 
-      <label className="fl" htmlFor="ln">{t.line}</label>
-      <textarea id="ln" className="inp" rows={2} maxLength={140} value={v.line} onChange={(e) => set("line", e.target.value)} placeholder={t.linePh} dir="auto" />
+      <button type="button" className="btn o w more-btn" aria-expanded={more} aria-controls="more" data-testid="more" onClick={() => setMore((x) => !x)}>
+        {t.moreOpt}<Icon name="more" size={18} />
+      </button>
+      {more && (
+        <div className="more-body" id="more">
+          <label className="fl" htmlFor={ar ? "nm" : "nmar"}>{ar ? t.name : t.nameAr}</label>
+          {ar ? nameEnInput : nameArInput}
 
-      <div className="fl">{t.photo}</div>
-      <p className="hint">{t.photoHint}</p>
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        {v.photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={v.photo} alt="" style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 8 }} />
-        )}
-        <button type="button" className="btn o s44" onClick={() => file.current?.click()}>{t.pickPhoto}</button>
-        {v.photo && <button type="button" className="btn q" onClick={() => set("photo", undefined)}>{t.removePhoto}</button>}
-        <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) set("photo", await resize(f)); e.target.value = ""; }} />
-      </div>
+          <label className="fl" htmlFor="ln">{t.line}</label>
+          <textarea id="ln" className="inp" rows={2} maxLength={140} value={v.line} onChange={(e) => set("line", e.target.value)} placeholder={t.linePh} dir="auto" />
 
-      <label className="fl" htmlFor="pin">{pinRequired ? t.pin : t.pinNew}</label>
-      <p className="hint">{t.pinHint}</p>
-      <input id="pin" className="inp pin" value={v.pin ?? ""} onChange={(e) => set("pin", e.target.value.replace(/[^0-9٠-٩]/g, "").slice(0, 6))} inputMode="numeric" autoComplete="off" dir="ltr" required={pinRequired} minLength={4} maxLength={6} />
+          <div className="fl">{t.photo}</div>
+          <p className="hint">{t.photoHint}</p>
+          <div className="row" style={{ flexWrap: "wrap" }}>
+            {v.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.photo} alt="" style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 8 }} />
+            )}
+            <button type="button" className="btn o s44" onClick={() => file.current?.click()}>{t.pickPhoto}</button>
+            {v.photo && <button type="button" className="btn q" onClick={() => set("photo", undefined)}>{t.removePhoto}</button>}
+            <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) set("photo", await resize(f)); e.target.value = ""; }} />
+          </div>
+
+          <label className="fl" htmlFor="pin">{isNew ? t.pin : t.pinNew}</label>
+          <p className="hint">{isNew ? t.pinAuto : t.pinHint}</p>
+          <input id="pin" className="inp pin" value={v.pin ?? ""} onChange={(e) => set("pin", e.target.value.replace(/[^0-9٠-٩]/g, "").slice(0, 6))} inputMode="numeric" autoComplete="off" dir="ltr" minLength={4} maxLength={6} />
+        </div>
+      )}
 
       {warn?.(v)}
       {error && <p className="err-msg" role="alert">{error}</p>}
