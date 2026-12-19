@@ -174,7 +174,7 @@ export default function Kept() {
           <h1 className="d32">{t.myCards}</h1>
           <PlaitCount n={items?.length ?? 0} h={16} label={plural(t, t.keptCount, items?.length ?? 0)} />
         </div>
-        <p className="t12 mu">{t.walletSub}</p>
+        <p className="t12 mu">{t.walletWhat}</p>
 
         {items && items.length === 0 && (
           <div className="box mt24">

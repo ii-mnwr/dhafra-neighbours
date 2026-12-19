@@ -206,6 +206,8 @@ bdi.ph, .ph { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-v
 .inp { width: 100%; min-height: 48px; border: 1px solid var(--edge); background: var(--g3); border-radius: 8px; padding: 12px; color: var(--tx); font-size: 16px; line-height: 24px; }
 .inp:lang(ar), [dir="rtl"] .inp:not([dir="ltr"]) { font-size: 18px; }
 .inp.pin { max-width: 200px; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+/* Phone numbers and PINs stay left-to-right, but on an Arabic page they line up with their Arabic label. */
+[dir="rtl"] .inp[dir="ltr"] { text-align: right; }
 /* "More (optional)": the fields a card can do without fold away under one button. */
 .more-btn { margin-top: 20px; }
 .more-btn svg { transition: transform 0.2s var(--ease); }
@@ -316,7 +318,7 @@ textarea.inp { resize: vertical; }
 .mini .mat { position: absolute; inset: 0; }
 /* names wrap at word boundaries and stop at whole lines: never an ellipsis */
 .mini .me { font-family: var(--f-card); font-stretch: 72%; font-weight: 750; font-size: 12px; line-height: 13px; position: relative; display: block; max-height: 26px; overflow: hidden; }
-.mini .ma { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: 12px; line-height: 16px; position: absolute; right: 8px; left: 8px; bottom: 6px; direction: rtl; max-height: 16px; overflow: hidden; }
+.mini .ma { font-family: var(--f-card-ar); font-stretch: 75%; font-weight: 700; font-size: 12px; line-height: 16px; position: absolute; right: 8px; left: 8px; bottom: 6px; direction: rtl; max-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mini .edge { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background-image: var(--plait); background-size: 16px 4px; }
 .mini.k-sadu .mat { top: auto; bottom: 4px; height: 12px; background-size: 6.5px 12px; }
 /* the sadu band takes the bottom 12 px: one line of each name above it */

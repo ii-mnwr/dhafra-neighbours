@@ -46,6 +46,7 @@ export default function PrintSheet() {
       <TopBar back={{ href: `/m/${slug}/edit`, label: t.back }} />
       <main className="wrap page no-print">
         <h1 className="d32">{t.printSheetTitle}</h1>
+        <p className="t14 b6 mt8" data-testid="print-what">{t.printWhat}</p>
         <ol className="t14 tx2 mt8" style={{ paddingInlineStart: 20 }}>
           {t.printSteps.map((s) => <li key={s} className="mt4">{s}</li>)}
         </ol>

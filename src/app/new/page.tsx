@@ -83,7 +83,9 @@ export default function NewMaker() {
             </div>
           )}
           <div className="mt12"><BoardLinkActions link={link} phone={done.phone} name={name} /></div>
+          <p className="t14 tx2 mt20" data-testid="done-next">{t.doneNext}</p>
           <Link className="btn w mt12" href={`/m/${done.slug}/edit?k=${done.key}`}>{t.openBoard}</Link>
+          <Link className="btn q w mt8 acc" href={`/m/${done.slug}/print`}>{t.printLink}</Link>
         </main>
       </>
     );
@@ -98,6 +100,7 @@ export default function NewMaker() {
           <h1 className="d32">{t.newTitle}</h1>
           <button type="button" className="btn o s44" onClick={toggleLang} lang={t.langCode}>{t.lang}</button>
         </div>
+        <p className="t14 tx2 mt8" data-testid="new-what">{t.newWhat}</p>
         <MakerForm initial={emptyForm} busy={busy} submitLabel={busy ? t.making : t.make} error={error} onSubmit={submit} isNew warn={warn} />
       </main>
     </>
